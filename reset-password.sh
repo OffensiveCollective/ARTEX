@@ -1,39 +1,44 @@
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).!/usr/bin/env bash
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). =============================================================================
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). ARTEX admin password reset script
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). The login username is fixed to ARTEX; the password is stored as a bcrypt hash under the
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). auth.password_hash key of the settings table. This script connects to the database and uses
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). pgcrypto to generate the bcrypt hash in-database and writes it back to that key, fully
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 两种部署：
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).   local （默认）—— 宿主机直接用 psql 连数据库。连接信息按以下优先级获取：
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).                    命令行参数 > --dsn/$ARTEX_PG_DSN > config.json 的 database.*
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).   docker        —— 通过 `docker compose exec`（或 `docker exec`）在 postgres
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).                    容器内执行 psql（compose 默认不对宿主暴露 5432，故走容器内）。
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 用法示例：
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).   ./reset-password.sh                          # compatible with the backend login check (golang.org/x/crypto/bcrypt). 本地，自动读 config.json/环境，交互输入新密码
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).   ./reset-password.sh -p 'NewPass!'            # compatible with the backend login check (golang.org/x/crypto/bcrypt). 本地，直接给定新密码
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).   ./reset-password.sh --dsn postgres://u:p@h:5432/artex
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d artex
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).   ./reset-password.sh -m docker                # compatible with the backend login check (golang.org/x/crypto/bcrypt). docker 部署（读 .env 的 POSTGRES_*）
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).   ./reset-password.sh -m docker -c pg容器名 --exec docker
-# compatible with the backend login check (golang.org/x/crypto/bcrypt).
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 安全：新密码经环境变量 + psql \getenv 传入（不进入进程 argv），并用 :'var'
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 自动转义（防 SQL 注入）；数据库密码经 PGPASSWORD 传递，同样不进 argv。
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). =============================================================================
+#!/usr/bin/env bash
+# =============================================================================
+# ARTEX admin password reset script
+#
+# The login username is fixed to ARTEX; the password is stored as a bcrypt hash
+# under the auth.password_hash key of the settings table. This script connects to
+# the database, uses pgcrypto to generate the bcrypt hash in-database and writes
+# it back to that key - fully compatible with the backend login check
+# (golang.org/x/crypto/bcrypt).
+#
+# Two deployment modes:
+#   local (default) - the host connects to the database with psql directly.
+#                     Connection info resolves as:
+#                     command-line flags > --dsn/$ARTEX_PG_DSN > database.* in config.json
+#   docker          - runs psql inside the postgres container through
+#                     `docker compose exec` (or `docker exec`), because the compose
+#                     setup does not expose 5432 on the host by default.
+#
+# Examples:
+#   ./reset-password.sh                  # local, reads config.json/env, prompts for the password
+#   ./reset-password.sh -p NewPass!      # local, supplies the new password directly
+#   ./reset-password.sh --dsn postgres://u:p@h:5432/artex
+#   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d artex
+#   ./reset-password.sh -m docker        # docker deployment (reads POSTGRES_* from .env)
+#   ./reset-password.sh -m docker -c pg-container-name --exec docker
+#
+# Security: the new password travels through an environment variable plus psql
+# \getenv (never in argv) and :'var' escapes it automatically (no SQL injection).
+# The database password travels through PGPASSWORD, also never in argv.
+# =============================================================================
 set -euo pipefail
 
 PASS_KEY="auth.password_hash"
 BCRYPT_COST=10
 
-MODE=""            # compatible with the backend login check (golang.org/x/crypto/bcrypt). local | docker（空=自动判定）
+MODE=""            # compatible with the backend login check (golang.org/x/crypto/bcrypt). local | docker (empty = auto-detect)
 DSN=""
 HOST="" PORT="" USER="" DBPASS="" DBNAME="" SSLMODE=""
 CONFIG=""
-CONTAINER=""       # compatible with the backend login check (golang.org/x/crypto/bcrypt). docker 模式的 postgres 服务/容器名（默认 postgres）
-EXEC_KIND=""       # compatible with the backend login check (golang.org/x/crypto/bcrypt). compose | docker（docker 模式下用哪种 exec；空=自动）
+CONTAINER=""       # compatible with the backend login check (golang.org/x/crypto/bcrypt). postgres service/container name for docker mode (default: postgres)
+EXEC_KIND=""       # compatible with the backend login check (golang.org/x/crypto/bcrypt). compose | docker (which exec to use in docker mode; empty = auto)
 NEWPASS=""
 ASSUME_YES=0
 
@@ -42,7 +47,7 @@ info() { echo "· $*" >&2; }
 
 usage() { sed -n '2,40p' "$0" | sed 's/^# compatible with the backend login check (golang.org/x/crypto/bcrypt). \{0,1\}//'; exit 0; }
 
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- 参数解析 -------------------------------------------------------------
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- Argument parsing -------------------------------------------------------
 while [[ $# compatible with the backend login check (golang.org/x/crypto/bcrypt). -gt 0 ]]; do
   case "$1" in
     -m|--mode)        MODE="${2:-}"; shift 2 ;;
@@ -63,8 +68,8 @@ while [[ $# compatible with the backend login check (golang.org/x/crypto/bcrypt)
   esac
 done
 
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- 从 config.json 读取 database.*（仅 local 模式、且未显式给出连接时）-----
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 优先用 python3 解析（健壮）；缺 python3 时退回 grep（config.json 为规整分字段）。
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- Read database.* from config.json (local mode only, when no connection was given) ----
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). Prefers python3 (robust); falls back to grep when python3 is missing (config.json uses plain fields).
 read_config_json() {
   local path="$1"
   [[ -f "$path" ]] || return 1
@@ -75,7 +80,7 @@ try:
     d = json.load(open(sys.argv[1])).get("database", {})
 except Exception:
     sys.exit(1)
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 支持直接给 dsn，或分字段
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). Supports either a full dsn or individual fields
 if d.get("dsn"):
     print("DSN\t" + d["dsn"]); sys.exit(0)
 for k in ("host","port","user","password","dbname","sslmode"):
@@ -83,7 +88,7 @@ for k in ("host","port","user","password","dbname","sslmode"):
         print(k.upper() + "\t" + str(d[k]))
 PY
   else
-    # compatible with the backend login check (golang.org/x/crypto/bcrypt). 极简后备：逐键 grep（值为字符串或数字）
+    # compatible with the backend login check (golang.org/x/crypto/bcrypt). Minimal fallback: grep key by key (string or numeric values)
     local k
     for k in host port user password dbname sslmode; do
       local v
@@ -110,7 +115,7 @@ apply_config_fields() {
   done
 }
 
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- 自动判定模式 ---------------------------------------------------------
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- Auto-detect mode ------------------------------------------------------
 if [[ -z "$MODE" ]]; then
   if [[ -n "$DSN$HOST$USER$DBNAME" || -n "${ARTEX_PG_DSN:-}" || -f "${CONFIG:-config.json}" ]]; then
     MODE="local"
@@ -122,7 +127,7 @@ if [[ -z "$MODE" ]]; then
 fi
 info "Deployment mode: $MODE"
 
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- 采集新密码 -----------------------------------------------------------
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- Collect the new password ----------------------------------------------
 if [[ -z "$NEWPASS" ]]; then
   read -r -s -p "Enter the new password (username is fixed to ARTEX): " NEWPASS; echo >&2
   [[ -n "$NEWPASS" ]] || die "Password cannot be empty"
@@ -131,11 +136,11 @@ if [[ -z "$NEWPASS" ]]; then
 fi
 [[ -n "$NEWPASS" ]] || die "Password cannot be empty"
 
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 通过环境变量把密码交给 psql（\getenv 读取，不进入 argv/ps）
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). Hand the password to psql through an environment variable (read by \getenv, never in argv/ps)
 export ARTEX_RESET_NEWPASS="$NEWPASS"
 
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 库内生成 bcrypt 并 upsert；密码用 :'newpw' 自动转义。CREATE EXTENSION 幂等，
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). 若数据库角色无建扩展权限会在此报错（提示见下方 run 的失败分支）。
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). Generate bcrypt in-database and upsert; the password is escaped via :'newpw'. CREATE EXTENSION is idempotent,
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). and fails here when the role cannot create extensions (see the run failure branch below).
 SQL=$(cat <<SQL
 \\set ON_ERROR_STOP on
 \\getenv newpw ARTEX_RESET_NEWPASS
@@ -146,9 +151,9 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
 SQL
 )
 
-# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- 执行 -----------------------------------------------------------------
+# compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- Execute ---------------------------------------------------------------
 if [[ "$MODE" == "local" ]]; then
-  # compatible with the backend login check (golang.org/x/crypto/bcrypt). 连接信息优先级：命令行 > --dsn/$ARTEX_PG_DSN > config.json
+  # compatible with the backend login check (golang.org/x/crypto/bcrypt). Connection precedence: command line > --dsn/$ARTEX_PG_DSN > config.json
   if [[ -z "$DSN" && -z "$HOST$USER$DBNAME" ]]; then
     [[ -n "${ARTEX_PG_DSN:-}" ]] && DSN="$ARTEX_PG_DSN"
   fi
@@ -191,7 +196,7 @@ else
   command -v docker >/dev/null 2>&1 || die "docker not found"
   CONTAINER="${CONTAINER:-postgres}"
 
-  # compatible with the backend login check (golang.org/x/crypto/bcrypt). 选择 exec 方式：优先 docker compose exec（服务名），否则 docker exec（容器名）
+  # compatible with the backend login check (golang.org/x/crypto/bcrypt). Pick the exec mode: docker compose exec (service name) when available, else docker exec (container name)
   if [[ -z "$EXEC_KIND" ]]; then
     if docker compose version >/dev/null 2>&1 && [[ -f docker-compose.yml ]]; then
       EXEC_KIND="compose"
@@ -200,7 +205,7 @@ else
     fi
   fi
 
-  # compatible with the backend login check (golang.org/x/crypto/bcrypt). 容器内的 psql 凭据：优先命令行，其次 .env 的 POSTGRES_*，再退回 compose 默认(artex)
+  # compatible with the backend login check (golang.org/x/crypto/bcrypt). psql credentials inside the container: command line first, then POSTGRES_* from .env, then the compose default (artex)
   if [[ -f .env ]]; then
     # compatible with the backend login check (golang.org/x/crypto/bcrypt). shellcheck disable=SC1091
     set -a; . ./.env; set +a
@@ -216,7 +221,7 @@ else
     [[ "$ans" == "y" || "$ans" == "Y" ]] || die "Cancelled"
   fi
 
-  # compatible with the backend login check (golang.org/x/crypto/bcrypt). -e 只带名字不带值 → 从当前环境继承，密码不出现在 docker 命令 argv 里。
+  # compatible with the backend login check (golang.org/x/crypto/bcrypt). -e passes the name without the value, so it is inherited from the environment and never shows in the docker argv.
   declare -a EXEC_CMD
   if [[ "$EXEC_KIND" == "compose" ]]; then
     EXEC_CMD=(docker compose exec -T -e ARTEX_RESET_NEWPASS -e PGPASSWORD "$CONTAINER"
