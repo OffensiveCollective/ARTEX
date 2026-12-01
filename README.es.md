@@ -1,1 +1,285 @@
-PGRpdiBhbGlnbj0iY2VudGVyIj4KCiMgQVJURVgKClNpc3RlbWEgQXV0w7Nub21vIGRlIFBlbnRlc3RpbmcgY29uIElBIChCYWNrZW5kIGVuIEdvICsgRnJvbnRlbmQgZW4gTmV4dC5qcykKCjxwPgogIDxhIGhyZWY9Imh0dHBzOi8vd3d3LmNoYWlucmVhY3RvcnMuYWkiIHRhcmdldD0iX2JsYW5rIiByZWw9Im5vb3BlbmVyIG5vcmVmZXJyZXIiPgogICAgPGltZyBzcmM9InNjcmVlbnNob3RzL2NoYWlucmVhY3RvcnMucG5nIiBhbHQ9IkNoYWluUmVhY3RvcnMiIGhlaWdodD0iNDUiIC8+CiAgPC9hPgo8L3A+Cgo8cD4KICA8c3Ryb25nPkRlbW8gZW4gdml2bzo8L3N0cm9uZz4gPGEgaHJlZj0iaHR0cHM6Ly9hcnRleC1kZW1vLXJ1b2ppNi52ZXJjZWwuYXBwLyIgdGFyZ2V0PSJfYmxhbmsiIHJlbD0ibm9vcGVuZXIgbm9yZWZlcnJlciI+aHR0cHM6Ly9hcnRleC1kZW1vLXJ1b2ppNi52ZXJjZWwuYXBwLzwvYT4KPC9wPgoKPHA+CiAgPGEgaHJlZj0iUkVBRE1FLm1kIj48c3Ryb25nPkVuZ2xpc2g8L3N0cm9uZz48L2E+IHwKICA8YSBocmVmPSJSRUFETUUuZXMubWQiPjxzdHJvbmc+RXNwYcOxb2w8L3N0cm9uZz48L2E+IHwKICA8YSBocmVmPSJSRUFETUUucHQubWQiPjxzdHJvbmc+UG9ydHVndcOqczwvc3Ryb25nPjwvYT4gfAogIDxhIGhyZWY9IlJFQURNRS56aC5tZCI+PHN0cm9uZz7kuK3mloc8L3N0cm9uZz48L2E+CjwvcD4KCjwvZGl2PgoKLS0tCgpFc3RlIHJlcG9zaXRvcmlvIChbUnVvSmk2L0FSVEVYXShodHRwczovL2dpdGh1Yi5jb20vUnVvSmk2L0FSVEVYKSkgZXMgdW4gZm9yayBkZSBbQXV0dW1uLTI3L0FSVEVYXShodHRwczovL2dpdGh1Yi5jb20vQXV0dW1uLTI3L0FSVEVYKSwgcHJlc2VydmFuZG8gZWwgaGlzdG9yaWFsIGRlIGNvbW1pdHMgb3JpZ2luYWwgeSBsYSBsaWNlbmNpYSBBR1BMLTMuMCwgYWhvcmEgbWFudGVuaWRvIHBvciBbQ2hhaW5SZWFjdG9yc10oaHR0cHM6Ly93d3cuY2hhaW5yZWFjdG9ycy5haSkuIExvcyBwYXF1ZXRlcyBkZSByZWxlYXNlIGVzdMOhbiBkaXNwb25pYmxlcyBlbiBsb3MgUmVsZWFzZXMgZGUgZXN0ZSByZXBvc2l0b3JpbywgeSBsYXMgaW3DoWdlbmVzIERvY2tlciBbcnVvamk2L2FydGV4XShodHRwczovL2h1Yi5kb2NrZXIuY29tL3IvcnVvamk2L2FydGV4KSBzZSBjb25zdHJ1eWVuIHkgcHVibGljYW4gbWVkaWFudGUgR2l0SHViIEFjdGlvbnMuCgotLS0KCiMjIENyw6lkaXRvcwoKTWlzdCBTZWN1cml0eSBUZWFtIMK3IE1pbmd4aSDCtyB3b3dvCgotLS0KCiMjIENhcHR1cmFzIGRlIHBhbnRhbGxhCgo+IERlbW8gaW50ZXJhY3RpdmEgY29tcGxldGEgZW4gW0RlbW8gZW4gdml2b10oaHR0cHM6Ly9hcnRleC1kZW1vLXJ1b2ppNi52ZXJjZWwuYXBwLykuCgo8dGFibGU+Cjx0cj4KPHRkIHdpZHRoPSI1MCUiIGFsaWduPSJjZW50ZXIiPjxzdHJvbmc+UGFuZWw8L3N0cm9uZz48YnIvPihSZXN1bWVuIC8gVXNvIGRlIFRva2VucyAvIEFjdGl2aWRhZCk8L3RkPgo8dGQgd2lkdGg9IjUwJSIgYWxpZ249ImNlbnRlciI+PHN0cm9uZz5MaXN0YSBkZSBUYXJlYXM8L3N0cm9uZz48L3RkPgo8L3RyPgo8dHI+Cjx0ZD48aW1nIHNyYz0ic2NyZWVuc2hvdHMvZGFzaGJvYXJkLnBuZyIgYWx0PSJQYW5lbCIgd2lkdGg9IjEwMCUiLz48L3RkPgo8dGQ+PGltZyBzcmM9InNjcmVlbnNob3RzL3Rhc2tzLnBuZyIgYWx0PSJUYXJlYXMiIHdpZHRoPSIxMDAlIi8+PC90ZD4KPC90cj4KPHRyPgo8dGQgd2lkdGg9IjUwJSIgYWxpZ249ImNlbnRlciI+PHN0cm9uZz5UYXJlYSDCtyBFamVjdWNpw7NuPC9zdHJvbmc+PGJyLz4oU2VzaW9uZXMgLyBMbGFtYWRhcyBhIEhlcnJhbWllbnRhcyk8L3RkPgo8dGQgd2lkdGg9IjUwJSIgYWxpZ249ImNlbnRlciI+PHN0cm9uZz5DYWRlbmEgZGUgRXhwbG9yYWNpw7NuPC9zdHJvbmc+PC90ZD4KPC90cj4KPHRyPgo8dGQ+PGltZyBzcmM9InNjcmVlbnNob3RzL3Nlc3Npb25zLnBuZyIgYWx0PSJFamVjdWNpw7NuIiB3aWR0aD0iMTAwJSIvPjwvdGQ+Cjx0ZD48aW1nIHNyYz0ic2NyZWVuc2hvdHMvZ3JhcGgucG5nIiBhbHQ9IkdyYWZvIiB3aWR0aD0iMTAwJSIvPjwvdGQ+CjwvdHI+Cjx0cj4KPHRkIHdpZHRoPSI1MCUiIGFsaWduPSJjZW50ZXIiPjxzdHJvbmc+SGFsbGF6Z29zPC9zdHJvbmc+PC90ZD4KPHRkIHdpZHRoPSI1MCUiIGFsaWduPSJjZW50ZXIiPjxzdHJvbmc+QWN0aXZvczwvc3Ryb25nPjwvdGQ+CjwvdHI+Cjx0cj4KPHRkPjxpbWcgc3JjPSJzY3JlZW5zaG90cy9maW5kaW5ncy5wbmciIGFsdD0iSGFsbGF6Z29zIiB3aWR0aD0iMTAwJSIvPjwvdGQ+Cjx0ZD48aW1nIHNyYz0ic2NyZWVuc2hvdHMvYXNzZXRzLnBuZyIgYWx0PSJBY3Rpdm9zIiB3aWR0aD0iMTAwJSIvPjwvdGQ+CjwvdHI+Cjx0cj4KPHRkIGNvbHNwYW49IjIiIGFsaWduPSJjZW50ZXIiPjxzdHJvbmc+R3JhZm8gZGUgQ29iZXJ0dXJhIGRlIEFjdGl2b3M8L3N0cm9uZz48YnIvPihMYXlvdXQgZGUgZnVlcnphIGRpcmlnaWRhKTwvdGQ+CjwvdHI+Cjx0cj4KPHRkIGNvbHNwYW49IjIiPjxpbWcgc3JjPSJzY3JlZW5zaG90cy9hc3NldHNfdGVzdC5wbmciIGFsdD0iQ29iZXJ0dXJhIiB3aWR0aD0iMTAwJSIvPjwvdGQ+CjwvdHI+Cjx0cj4KPHRkIHdpZHRoPSI1MCUiIGFsaWduPSJjZW50ZXIiPjxzdHJvbmc+R3JhYmFjacOzbiBkZSBUcsOhZmljbzwvc3Ryb25nPjwvdGQ+Cjx0ZCB3aWR0aD0iNTAlIiBhbGlnbj0iY2VudGVyIj48c3Ryb25nPkRpw6Fsb2dvIEh1bWFuby1lbi1lbC1idWNsZTwvc3Ryb25nPjwvdGQ+CjwvdHI+Cjx0cj4KPHRkPjxpbWcgc3JjPSJzY3JlZW5zaG90cy90cmFmZmljLnBuZyIgYWx0PSJUcsOhZmljbyIgd2lkdGg9IjEwMCUiLz48L3RkPgo8dGQ+PGltZyBzcmM9InNjcmVlbnNob3RzL2NoYXQucG5nIiBhbHQ9IkNoYXQiIHdpZHRoPSIxMDAlIi8+PC90ZD4KPC90cj4KPHRyPgo8dGQgd2lkdGg9IjUwJSIgYWxpZ249ImNlbnRlciI+PHN0cm9uZz5HZXN0acOzbiBkZSBBZ2VudGVzPC9zdHJvbmc+PC90ZD4KPHRkIHdpZHRoPSI1MCUiIGFsaWduPSJjZW50ZXIiPjxzdHJvbmc+Q29uZmlndXJhY2nDs24gTExNPC9zdHJvbmc+PC90ZD4KPC90cj4KPHRyPgo8dGQ+PGltZyBzcmM9InNjcmVlbnNob3RzL2FnZW50cy5wbmciIGFsdD0iQWdlbnRlcyIgd2lkdGg9IjEwMCUiLz48L3RkPgo8dGQ+PGltZyBzcmM9InNjcmVlbnNob3RzL2xsbS5wbmciIGFsdD0iTExNIiB3aWR0aD0iMTAwJSIvPjwvdGQ+CjwvdHI+Cjx0cj4KPHRkIHdpZHRoPSI1MCUiIGFsaWduPSJjZW50ZXIiPjxzdHJvbmc+QXByb2JhY2nDs24gZGUgSW50ZXJjZXB0YWNpw7NuPC9zdHJvbmc+PC90ZD4KPHRkIHdpZHRoPSI1MCUiIGFsaWduPSJjZW50ZXIiPjxzdHJvbmc+TG9ncyBkZWwgQmFja2VuZDwvc3Ryb25nPjwvdGQ+CjwvdHI+Cjx0cj4KPHRkPjxpbWcgc3JjPSJzY3JlZW5zaG90cy9pbnRlcmNlcHQucG5nIiBhbHQ9IkludGVyY2VwdGFjacOzbiIgd2lkdGg9IjEwMCUiLz48L3RkPgo8dGQ+PGltZyBzcmM9InNjcmVlbnNob3RzL2xvZ3MucG5nIiBhbHQ9IkxvZ3MiIHdpZHRoPSIxMDAlIi8+PC90ZD4KPC90cj4KPC90YWJsZT4KCi0tLQoKIyMgSW5zdGFsYWNpw7NuCgo+IFJlcXVpZXJlIHVuYSBiYXNlIGRlIGRhdG9zIDxzdHJvbmc+UG9zdGdyZVNRTDwvc3Ryb25nPjsgbGEgZXhwbG9yYWNpw7NuIHJlcXVpZXJlIGNvbmZpZ3VyYXIgdW4gPHN0cm9uZz5MTE08L3N0cm9uZz4gKGBBTlRIUk9QSUNfQVBJX0tFWWAgbyBgT1BFTkFJX0FQSV9LRVlgLCB0YW1iacOpbiBjb25maWd1cmFibGUgZGVzZGUgbGEgVUkpLgoKIyMjIE9wY2nDs24gMTogU2NyaXB0IGRlIGluc3RhbGFjacOzbiBjb24gdW4gY2xpYyAoUmVjb21lbmRhZG8pCgpgYGBiYXNoCmdpdCBjbG9uZSBodHRwczovL2dpdGh1Yi5jb20vUnVvSmk2L0FSVEVYLmdpdApjZCBBUlRFWAouL2luc3RhbGwuc2gKYGBgCgpFbCBzY3JpcHQ6IGRldGVjdGEgLyBpbnN0YWxhIERvY2tlciBhdXRvbcOhdGljYW1lbnRlLCBsdWVnbyB0ZSBkZWphIGVsZWdpciA8c3Ryb25nPuKRoCBEb2NrZXIgY29tcGxldG88L3N0cm9uZz4gbyA8c3Ryb25nPuKRoSBDb21waWxhY2nDs24geSBlamVjdWNpw7NuIGxvY2FsPC9zdHJvbmc+OgoKLSA8c3Ryb25nPuKRoCBEb2NrZXIgY29tcGxldG88L3N0cm9uZz46IEVzdGFibGVjZSB1bmEgY29udHJhc2XDsWEgZGUgUG9zdGdyZXMgKG8gRW50ZXIgcGFyYSBhbGVhdG9yaWEpLCBnZW5lcmEgYC5lbnZgIGF1dG9tw6F0aWNhbWVudGUsIGVqZWN1dGEgYGRvY2tlciBjb21wb3NlIHVwIC1kYC4KLSA8c3Ryb25nPuKRoSBFamVjdWNpw7NuIGxvY2FsPC9zdHJvbmc+OiBFbGlnZSBiYXNlIGRlIGRhdG9zIChjb25lY3RhciBleGlzdGVudGUgbyBjcmVhciBjb24gRG9ja2VyKSwgZ2VuZXJhIGBjb25maWcuanNvbmAsIGNvbXBpbGEgYmluYXJpbyDDum5pY28gY29uIGBnb2AsIGxhbnphLgoKRGVzcHXDqXMgZGUgbGEgaW5zdGFsYWNpw7NuLCBhYnJlIDxzdHJvbmc+aHR0cDovL2xvY2FsaG9zdDo4Nzg3PC9zdHJvbmc+IChsYSBwcmltZXJhIHZpc2l0YSB2YSBhIGAvc2V0dXBgIHBhcmEgZXN0YWJsZWNlciBsYSBjb250cmFzZcOxYSBkZSBhZG1pbmlzdHJhZG9yKS4KCiMjIyBPcGNpw7NuIDI6IERvY2tlciBDb21wb3NlIChNYW51YWwpCgpgYGBiYXNoCmdpdCBjbG9uZSBodHRwczovL2dpdGh1Yi5jb20vUnVvSmk2L0FSVEVYLmdpdApjZCBBUlRFWApjcCAuZW52LmV4YW1wbGUgLmVudiAgICAgICAgICAjIFJlbGxlbmEgUE9TVEdSRVNfUEFTU1dPUkQsIG9wY2lvbmFsbWVudGUgQU5USFJPUElDX0FQSV9LRVkKZG9ja2VyIGNvbXBvc2UgdXAgLWQgICAgICAgICAgIyBEZXNjYXJnYSBsYSBpbWFnZW4gcnVvamk2L2FydGV4ICsgcG9zdGdyZXMKIyBodHRwOi8vbG9jYWxob3N0Ojg3ODcKYGBgCgpMYSBpbWFnZW4gaW5jbHV5ZSBoZXJyYW1pZW50YXMgY29tdW5lcyAocmlwZ3JlcC9jdXJsL3ZpbS9ucG0vbm1hcCk7IGAuL3NraWxsc2AgeSBgLi9kYXRhYCBzZSBtb250YW4gY29tbyB2b2zDum1lbmVzIHBhcmEgcGVyc2lzdGVuY2lhLgoKIyMjIE9wY2nDs24gMzogRGVzY2FyZ2FyIGJpbmFyaW8gcHJlY29tcGlsYWRvIChSZWxlYXNlcykKCkRlc2NhcmdhIGVsIHppcCBwYXJhIHR1IHBsYXRhZm9ybWEgZGVzZGUgW1JlbGVhc2VzXShodHRwczovL2dpdGh1Yi5jb20vUnVvSmk2L0FSVEVYL3JlbGVhc2VzKSwgZGVzY29tcHJpbWUgcGFyYSBvYnRlbmVyIGBhcnRleGAgKyBgc3RhcnQuc2hgIChXaW5kb3dzOiBgc3RhcnQuYmF0YCkgKyBgc2tpbGxzL2AgKyBgY29uZmlnLmV4YW1wbGUuanNvbmA6CgpgYGBiYXNoCmNwIGNvbmZpZy5leGFtcGxlLmpzb24gY29uZmlnLmpzb24gICAjIFJlbGxlbmEgbGEgY29uZXhpw7NuIGEgbGEgYmFzZSBkZSBkYXRvcwouL3N0YXJ0LnNoICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBodHRwOi8vbG9jYWxob3N0Ojg3ODcKYGBgCgojIyMgT3BjacOzbiA0OiBDb21waWxhciBkZXNkZSBlbCBjw7NkaWdvIGZ1ZW50ZQoKYGBgYmFzaAojIDEpIEV4cG9ydGFjacOzbiBlc3TDoXRpY2EgZGVsIGZyb250ZW5kCmNkIHdlYiAmJiBucG0gY2kgJiYgbnBtIHJ1biBidWlsZDpzdGF0aWMgJiYgY2QgLi4KIyAyKSBDcmVhciBkaXJlY3RvcmlvIGRlIGVtYmViaWRvCm1rZGlyIC1wIHNlcnZlci93ZWJ1aS9kaXN0CiMgMykgQ29waWFyIGxhIHNhbGlkYSBlc3TDoXRpY2EKY3AgLXIgd2ViL291dC8uIHNlcnZlci93ZWJ1aS9kaXN0CiMgNCkgQ29tcGlsYXIgKHVzYXIgLXRhZ3MgZW1iZWR1aSBwYXJhIGVtYmViZXIgZWwgZnJvbnRlbmQpCkNHT19FTkFCTEVEPTAgZ28gYnVpbGQgLXRhZ3MgZW1iZWR1aSAtbyBhcnRleCAuL2NtZC9hcnRleAouL3N0YXJ0LnNoCmBgYAoKIyMjIE9wY2nDs24gNTogQnVpbGQgZGUgcmVsZWFzZSBtdWx0aXBsYXRhZm9ybWEKCmBgYGJhc2gKLi9idWlsZC5zaCAtLXJlbGVhc2UKIyBTYWxpZGE6IGRpc3QvYXJ0ZXgtMC4zLjMtKi56aXAKYGBgCgotLS0KCiMjIENvbmZpZ3VyYWNpw7NuCgo8c3Ryb25nPkJhc2UgZGUgZGF0b3M8L3N0cm9uZz4gKGBjb25maWcuanNvbmAsIG8gc29icmVlc2NyaWJpciBjb24gbGEgdmFyaWFibGUgZGUgZW50b3JubyBgQVJURVhfUEdfRFNOYCk6CgpgYGBqc29uCnsKICAiZGF0YWJhc2UiOiB7CiAgICAiaG9zdCI6ICIxMjcuMC4wLjEiLCAicG9ydCI6IDU0MzIsCiAgICAidXNlciI6ICJhcnRleCIsICJwYXNzd29yZCI6ICJ0dXBhc3MiLAogICAgImRibmFtZSI6ICJhcnRleCIsICJzc2xtb2RlIjogImRpc2FibGUiCiAgfQp9CmBgYAoKPHN0cm9uZz5MTE08L3N0cm9uZz46IGBleHBvcnQgQU5USFJPUElDX0FQSV9LRVk9c2stLi4uYCAobyBgT1BFTkFJX0FQSV9LRVlgKSwgdGFtYmnDqW4gY29uZmlndXJhYmxlIGVuIGxhIFVJIGJham8gQ29uZmlndXJhY2nDs24gTExNLgpPcGNpb25hbDogYEFSVEVYX0xMTV9QUk9WSURFUmAgLyBgQVJURVhfTExNX01PREVMYCAvIGBBUlRFWF9MTE1fQkFTRV9VUkxgIC8gYEFSVEVYX0xMTV9QUk9YWWAuCgo8c3Ryb25nPkNvbmN1cnJlbmNpYTwvc3Ryb25nPjogRWwgbsO6bWVybyBkZSB3b3JrIGFnZW50cyBwb3IgdGFyZWEgc2UgY29uZmlndXJhIGVuIEFqdXN0ZXMgZGVsIFNpc3RlbWEgKHBvciBkZWZlY3RvOiAzKS4KCjxzdHJvbmc+UGFyw6FtZXRyb3MgY29tdW5lczwvc3Ryb25nPjogYC4vc3RhcnQuc2ggLWFkZHIgOjg3ODcgLXByb3h5IDo4Nzg4YCAoYC1hZGRyYCBwYXJhIGZyb250ZW5kK0FQSSwgYC1wcm94eWAgcGFyYSBwcm94eSBkZSBncmFiYWNpw7NuIGRlIHRyw6FmaWNvKS4KCi0tLQoKIyMgQWN0dWFsaXphY2nDs24geSBVcGdyYWRlCgo+IExhcyBhY3R1YWxpemFjaW9uZXMgc29sbyByZWVtcGxhemFuIGVsIGJpbmFyaW8sIG5vIGxvcyBkYXRvczogZWwgdm9sdW1lbiBkZSBQb3N0Z3JlcyBgcGdkYXRhYCwgYC4vZGF0YWAgKGp3dC5rZXkgLyBTUUxpdGUgZXRjLikgeSBgLi9za2lsbHNgIHNlIGNvbnNlcnZhbi4gPHN0cm9uZz5MYSBtaWdyYWNpw7NuIGRlIGJhc2UgZGUgZGF0b3MgZXMgYXV0b23DoXRpY2E8L3N0cm9uZz4g4oCUIGBhcnRleGAgZWplY3V0YSBgc2NoZW1hLnNxbGAgZGUgZm9ybWEgaWRlbXBvdGVudGUgZW4gY2FkYSBpbmljaW8uCgojIyMgT3BjacOzbiAxOiBBY3R1YWxpemFjacOzbiBjb24gdW4gY2xpYyB2aWEgVUkgKFJlY29tZW5kYWRvKQoKRW4gbGEgcMOhZ2luYSBkZSA8c3Ryb25nPkFqdXN0ZXMgZGVsIFNpc3RlbWE8L3N0cm9uZz4gKGJhcnJhIGxhdGVyYWwg4oaSIGAvc3lzdGVtL3NldHRpbmdzYCksIGxhIHRhcmpldGEgPHN0cm9uZz5WZXJzacOzbiB5IEFjdHVhbGl6YWNpw7NuPC9zdHJvbmc+IHRlIHBlcm1pdGUgY29tcHJvYmFyIGUgaW5zdGFsYXIgbnVldmFzIHZlcnNpb25lcyBzaW4gaW5pY2lhciBzZXNpw7NuIGVuIGVsIHNlcnZpZG9yLgoKIyMjIE9wY2nDs24gMjogU2NyaXB0IGRlIGFjdHVhbGl6YWNpw7NuCgpgYGBiYXNoCmNkIEFSVEVYCi4vdXBkYXRlLnNoCmBgYAoKIyMjIE9wY2nDs24gMzogRG9ja2VyIENvbXBvc2UgKE1hbnVhbCkKCmBgYGJhc2gKY2QgQVJURVgKZ2l0IHB1bGwKZG9ja2VyIGNvbXBvc2UgcHVsbCBhcnRleApkb2NrZXIgY29tcG9zZSB1cCAtZCBhcnRleApkb2NrZXIgaW1hZ2UgcHJ1bmUgLWYKYGBgCgotLS0KCiMjIENvcGlhIGRlIHNlZ3VyaWRhZCB5IE1pZ3JhY2nDs24KCkVuIDxzdHJvbmc+QWp1c3RlcyBkZWwgU2lzdGVtYSDihpIgU2lzdGVtYSB5IEN1ZW50YSDihpIgQ29waWEgZGUgc2VndXJpZGFkIHkgTWlncmFjacOzbjwvc3Ryb25nPjoKCi0gPHN0cm9uZz5EZXNjYXJnYXIgY29waWE8L3N0cm9uZz46IEdlbmVyYSB1biDDum5pY28gYXJjaGl2byBgYXJ0ZXgtYmFja3VwLTx0aW1lc3RhbXA+LnRhci56c3RgLiBJbmNsdXllIHRvZGFzIGxhcyB0YWJsYXMgZGUgbmVnb2NpbyBkZSBQb3N0Z3JlU1FMLCBlbCBkaXJlY3RvcmlvIGRlIGRhdG9zIHkgZWwgZGlyZWN0b3JpbyBkZSBza2lsbHMuCi0gPHN0cm9uZz5SZXN0YXVyYXIgZGVzZGUgY29waWE8L3N0cm9uZz46IEluc3RhbGEgQVJURVggZW4gdW5hIG3DoXF1aW5hIG51ZXZhLCBpbmljaWEgc2VzacOzbiwgc3ViZSBlbCBhcmNoaXZvIGRlIGNvcGlhLiBFbCBzZXJ2aWRvciBsbyBkZXNlbXBhcXVldGEsIHZhbGlkYSB5IHJlaW5pY2lhLgoKLS0tCgojIyBEZXNhcnJvbGxvCgpgYGBiYXNoCi4vZGV2LnNoICAgICMgQmFja2VuZCg6ODc4NykgKyBQcm94eSBkZSB0csOhZmljbyg6ODc4OCkgKyBGcm9udGVuZCBuZXh0IGRldig6NTE3MykKYGBgCgotIEJhY2tlbmQ6IGBnbyBydW4gLi9jbWQvYXJ0ZXhgIChzaW4gYC10YWdzIGVtYmVkdWlgLCBlbCBmcm9udGVuZCBubyBzZSBlbWJlYmUpCi0gRnJvbnRlbmQ6IGBjZCB3ZWIgJiYgbnBtIHJ1biBkZXZgIChgL2FwaWAgaGFjZSByZXZlcnNlLXByb3h5IGFsIGJhY2tlbmQsIGNvbiBob3QgcmVsb2FkKQotIFRlc3RzOiBgZ28gdGVzdCAuLy4uLmAKLSBNb2NrIHByZXZpZXcgKHNpbiBiYWNrZW5kKTogYGNkIHdlYiAmJiBORVhUX1BVQkxJQ19NT0NLPTEgbnBtIHJ1biBkZXZgCgotLS0KCiMjIEFycXVpdGVjdHVyYSBkZWwgU2lzdGVtYQoKQVJURVggZXMgdW4gPHN0cm9uZz5zaXN0ZW1hIGRlIHBlbnRlc3RpbmcgYXV0w7Nub21vIGltcHVsc2FkbyBwb3IgbcO6bHRpcGxlcyBhZ2VudGVzIExMTTwvc3Ryb25nPjogYmFja2VuZCBtb25vbMOtdGljbyBlbiBHbyAoZnJvbnRlbmQgTmV4dC5qcyBlbWJlYmlkbykgKyBQb3N0Z3JlU1FMLiBMYXMgY2FwYWNpZGFkZXMgZGVsIGFnZW50IGxhcyBwcm9wb3JjaW9uYSBlbCBTREsgW2Bub3JtYWBdKGh0dHBzOi8vZ2l0aHViLmNvbS9BdXR1bW4tMjcvbm9ybWEpLiBFbCBuw7pjbGVvIGVzIHVuYSA8c3Ryb25nPmFycXVpdGVjdHVyYSBkZSBkb2JsZSBncmFmbzwvc3Ryb25nPiBjb24gZG9zIG1lY2FuaXNtb3MgZGUgYXV0b25vbcOtYTogPHN0cm9uZz5pbnRlcmNhbWJpbyBkZSBpbmZvcm1hY2nDs24gYSBuaXZlbCBkZSBwcm9jZXNvIGVudHJlIHdvcmtlcnM8L3N0cm9uZz4geSA8c3Ryb25nPnRvZG9saXN0IGNvbXBhcnRpZG8gbXVsdGktcm9uZGEgZGVsIHBsYW5uZXIgcGFyYSBjYWRlbmFzIGRlIGF0YXF1ZSBlc3RhYmxlczwvc3Ryb25nPi4KCiMjIyBBcnF1aXRlY3R1cmEgZGUgZG9ibGUgZ3JhZm86IEdyYWZvIGRlIEV4cGxvcmFjacOzbiArIEdyYWZvIGRlIEFjdGl2b3MKCi0gPHN0cm9uZz5HcmFmbyBkZSBBY3Rpdm9zIChnbG9iYWwsIGNvbXBhcnRpZG8pPC9zdHJvbmc+OiBGdWVudGUgw7puaWNhIGRlIHZlcmRhZCBwYXJhIGFjdGl2b3MgZW50cmUgdG9kYXMgbGFzIHRhcmVhcy4gTm9kb3M6IGByb290X2RvbWFpbiAvIHN1YmRvbWFpbiAvIGlwIC8gc2VydmljZSAvIGFwcCAvIGVuZHBvaW50YCwgYXNvY2lhZG9zIGEgZW1wcmVzYXMuCi0gPHN0cm9uZz5HcmFmbyBkZSBFeHBsb3JhY2nDs24gKHBvciB0YXJlYSwgaW5kZXBlbmRpZW50ZSk8L3N0cm9uZz46IEVsIHByb2Nlc28gZGUgcGVuc2FtaWVudG8geSBwcm9ncmVzbyBkZSB1bmEgw7puaWNhIHRhcmVhLiBOb2RvczogYGdvYWwgLyBpbnRlbnQgLyBmYWN0IC8gZmluZGluZyAvIGhpbnRgLCBjb25lY3RhZG9zIHBvciBhcmlzdGFzIGNvbW8gYHNwYXducyAvIGRlcml2ZWRfZnJvbSAvIHlpZWxkcyAvIHByb3Zlc2AgcGFyYSBmb3JtYXIgdW5hIGNhZGVuYSBkZSBsaW5hamUuCi0gPHN0cm9uZz5Db25lY3RhZG9zIHZpYSBhbmNob3JzPC9zdHJvbmc+OiBgZXhwbG9yYXRpb25fYW5jaG9ycyhub2RlX2lkLCBhc3NldF9pZClgIHZpbmN1bGEgaW50ZW50cy9mYWN0cy9maW5kaW5ncyBhIGFjdGl2b3MgZXNwZWPDrWZpY29zLgoKIyMjIE1vdG9yIHkgQ2ljbG8gZGUgdmlkYSBkZSBJbnRlbnRzCgpFbCBtb3RvciBlcyA8c3Ryb25nPmV2ZW50LWRyaXZlbjwvc3Ryb25nPjogY3VhbHF1aWVyIGNhbWJpbyBlbiBlbCBncmFmbyBkZXNwaWVydGEgYWwgcGxhbm5lciwgcXVlIGRlc3BhY2hhIGludGVudHMsIGxvcyB3b3JrZXJzIGxvcyB0b21hbiB5IGVqZWN1dGFuLCBlc2NyaWJpZW5kbyByZXN1bHRhZG9zIGVuIGFtYm9zIGdyYWZvcyBoYXN0YSBxdWUgZWwgb2JqZXRpdm8gc2UgZGVtdWVzdHJhIChgcHJvdmVfZ29hbGApLgoKIyMjIEludGVyY2FtYmlvIGRlIGluZm9ybWFjacOzbiBhIG5pdmVsIGRlIHByb2Nlc28gZW50cmUgd29ya2VycwoKTG9zIHdvcmtlcnMgcHVlZGVuIGJ1c2NhciBlbiBsYXMgdHJhemFzIGRlIGVqZWN1Y2nDs24gZGUgb3Ryb3Mgd29ya2VycyBkZW50cm8gZGUgbGEgbWlzbWEgdGFyZWEgdXNhbmRvIGBzZWFyY2hfYWxsX3dvcmtlcl90cmFjZXMocSlgIHkgYGdldF93b3JrZXJfdHJhY2UoaW50ZW50X2lkLCBzdGVwX2lkcylgLCBwZXJtaXRpZW5kbyBmbHVqbyBkZSBpbmZvcm1hY2nDs24gZW50cmUgd29ya2VycyBzaW4gcm9tcGVyIGzDrW1pdGVzLgoKIyMjIFRvZG9saXN0IGNvbXBhcnRpZG8gbXVsdGktcm9uZGEgZGVsIFBsYW5uZXIKCkVsIHBsYW5uZXIgbWFudGllbmUgdW4gPHN0cm9uZz50b2RvbGlzdCBjb21wYXJ0aWRvIHBvciB0YXJlYSB5IGVudHJlIGRlc3BlcnRhcmVzPC9zdHJvbmc+IHF1ZSByZWdpc3RyYSB1bmEgY2FkZW5hIGRlIGV4cGxvdGFjacOzbiBlbiBzZXJpZSB1bmEgdmV6LCBsdWVnbyBkZXNwYWNoYSBpbnRlbnRzIHBhc28gYSBwYXNvIGEgdHJhdsOpcyBkZSBtw7psdGlwbGVzIGRlc3BlcnRhcmVzIGEgbWVkaWRhIHF1ZSBzZSBzYXRpc2ZhY2VuIGxhcyBkZXBlbmRlbmNpYXMuCgotLS0KCiMjIENvbXVuaWRhZAoKU2lndWUgbGEgY3VlbnRhIG9maWNpYWwgZGUgV2VDaGF0IDxzdHJvbmc+U2VjU2VudHJ5PC9zdHJvbmc+IHBhcmEgdW5pcnRlIGFsIGdydXBvIGRlIGRpc2N1c2nDs24uCgo8ZGl2IGFsaWduPSJjZW50ZXIiPgoKPGltZyBzcmM9InNjcmVlbnNob3RzL3d4LnBuZyIgYWx0PSJXZUNoYXQgU2VjU2VudHJ5IiB3aWR0aD0iNDgwIiAvPgoKPC9kaXY+CgotLS0KIyMgUmVmZXJlbmNpYXMKCmh0dHBzOi8vZ2l0aHViLmNvbS9vcml0ZXJhL0NhaXJuCgotLS0KCiMjIExpY2VuY2lhIHkgRXhlbmNpw7NuIGRlIHJlc3BvbnNhYmlsaWRhZAoKRXN0ZSBwcm95ZWN0byBlcyB1biBmb3JrIGRlIFtBdXR1bW4tMjcvQVJURVhdKGh0dHBzOi8vZ2l0aHViLmNvbS9BdXR1bW4tMjcvQVJURVgpLCBwcmVzZXJ2YW5kbyBlbCBoaXN0b3JpYWwgZGUgY29tbWl0cyBvcmlnaW5hbCB5IGxvcyBkZXJlY2hvcyBkZSBhdXRvciBkZWwgdXBzdHJlYW0sIGFob3JhIG1hbnRlbmlkbyBwb3IgW0NoYWluUmVhY3RvcnNdKGh0dHBzOi8vd3d3LmNoYWlucmVhY3RvcnMuYWkpLiBMaWNlbmNpYWRvIGJham8gPHN0cm9uZz5HTlUgQWZmZXJvIEdlbmVyYWwgUHVibGljIExpY2Vuc2UgdjMuMCAoQUdQTC0zLjApPC9zdHJvbmc+IHBhcmEgZXN0dWRpbyBwZXJzb25hbCBlIGludmVzdGlnYWNpw7NuIGVkdWNhdGl2YS4gVsOpYXNlIFtMSUNFTlNFXShMSUNFTlNFKSBwYXJhIGxvcyB0w6lybWlub3MgY29tcGxldG9zLgoKPHN0cm9uZz5Vc28gY29tZXJjaWFsPC9zdHJvbmc+OiBQYXJhIHVzbyBjb21lcmNpYWwgbyBkZSBjw7NkaWdvIGNlcnJhZG8gc2luIG9ibGlnYWNpb25lcyBBR1BMLTMuMCwgY29udGFjdGEgY29uIFtidXNpbmVzc0BjaGFpbnJlYWN0b3JzLmFpXShtYWlsdG86YnVzaW5lc3NAY2hhaW5yZWFjdG9ycy5haSkuCgo8c3Ryb25nPkFSVEVYIChmb3JrIGRlIFtBdXR1bW4tMjcvQVJURVhdKGh0dHBzOi8vZ2l0aHViLmNvbS9BdXR1bW4tMjcvQVJURVgpKSwgbWFudGVuaWRvIHBvciBbQ2hhaW5SZWFjdG9yc10oaHR0cHM6Ly93d3cuY2hhaW5yZWFjdG9ycy5haSk8L3N0cm9uZz4KCj4g4pqg77iPIEFSVEVYIGVzdMOhIGRlc3RpbmFkbyDDum5pY2FtZW50ZSBwYXJhIGFwcmVuZGl6YWplIHBlcnNvbmFsLCBpbnZlc3RpZ2FjacOzbiBkZSBjw7NkaWdvIHkgdmFsaWRhY2nDs24gdMOpY25pY2EgbG9jYWwuIE5vIGRlYmUgdXNhcnNlIHBhcmEgbGFuemFyIHBydWViYXMgcmVhbGVzIGNvbnRyYSBuaW5nw7puIHNpc3RlbWEgbyBzaXRpbyB3ZWIgZW4gbMOtbmVhLgo=
+<div align="center">
+
+# ARTEX
+
+Sistema Autónomo de Pentesting con IA (Backend en Go + Frontend en Next.js)
+
+<p>
+  <a href="https://www.chainreactors.ai" target="_blank" rel="noopener noreferrer">
+    <img src="screenshots/chainreactors.png" alt="ChainReactors" height="45" />
+  </a>
+</p>
+
+<p>
+  <strong>Demo en vivo:</strong> <a href="https://artex-demo-ruoji6.vercel.app/" target="_blank" rel="noopener noreferrer">https://artex-demo-ruoji6.vercel.app/</a>
+</p>
+
+<p>
+  <a href="README.md"><strong>English</strong></a> |
+  <a href="README.es.md"><strong>Español</strong></a> |
+  <a href="README.pt.md"><strong>Português</strong></a> |
+  <a href="README.zh.md"><strong>中文</strong></a>
+</p>
+
+</div>
+
+---
+
+Este repositorio ([RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX)) es un fork de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX), preservando el historial de commits original y la licencia AGPL-3.0, ahora mantenido por [ChainReactors](https://www.chainreactors.ai). Los paquetes de release están disponibles en los Releases de este repositorio, y las imágenes Docker [ruoji6/artex](https://hub.docker.com/r/ruoji6/artex) se construyen y publican mediante GitHub Actions.
+
+---
+
+## Créditos
+
+Mist Security Team · Mingxi · wowo
+
+---
+
+## Capturas de pantalla
+
+> Demo interactiva completa en [Demo en vivo](https://artex-demo-ruoji6.vercel.app/).
+
+<table>
+<tr>
+<td width="50%" align="center"><strong>Panel</strong><br/>(Resumen / Uso de Tokens / Actividad)</td>
+<td width="50%" align="center"><strong>Lista de Tareas</strong></td>
+</tr>
+<tr>
+<td><img src="screenshots/dashboard.png" alt="Panel" width="100%"/></td>
+<td><img src="screenshots/tasks.png" alt="Tareas" width="100%"/></td>
+</tr>
+<tr>
+<td width="50%" align="center"><strong>Tarea · Ejecución</strong><br/>(Sesiones / Llamadas a Herramientas)</td>
+<td width="50%" align="center"><strong>Cadena de Exploración</strong></td>
+</tr>
+<tr>
+<td><img src="screenshots/sessions.png" alt="Ejecución" width="100%"/></td>
+<td><img src="screenshots/graph.png" alt="Grafo" width="100%"/></td>
+</tr>
+<tr>
+<td width="50%" align="center"><strong>Hallazgos</strong></td>
+<td width="50%" align="center"><strong>Activos</strong></td>
+</tr>
+<tr>
+<td><img src="screenshots/findings.png" alt="Hallazgos" width="100%"/></td>
+<td><img src="screenshots/assets.png" alt="Activos" width="100%"/></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><strong>Grafo de Cobertura de Activos</strong><br/>(Layout de fuerza dirigida)</td>
+</tr>
+<tr>
+<td colspan="2"><img src="screenshots/assets_test.png" alt="Cobertura" width="100%"/></td>
+</tr>
+<tr>
+<td width="50%" align="center"><strong>Grabación de Tráfico</strong></td>
+<td width="50%" align="center"><strong>Diálogo Humano-en-el-bucle</strong></td>
+</tr>
+<tr>
+<td><img src="screenshots/traffic.png" alt="Tráfico" width="100%"/></td>
+<td><img src="screenshots/chat.png" alt="Chat" width="100%"/></td>
+</tr>
+<tr>
+<td width="50%" align="center"><strong>Gestión de Agentes</strong></td>
+<td width="50%" align="center"><strong>Configuración LLM</strong></td>
+</tr>
+<tr>
+<td><img src="screenshots/agents.png" alt="Agentes" width="100%"/></td>
+<td><img src="screenshots/llm.png" alt="LLM" width="100%"/></td>
+</tr>
+<tr>
+<td width="50%" align="center"><strong>Aprobación de Interceptación</strong></td>
+<td width="50%" align="center"><strong>Logs del Backend</strong></td>
+</tr>
+<tr>
+<td><img src="screenshots/intercept.png" alt="Interceptación" width="100%"/></td>
+<td><img src="screenshots/logs.png" alt="Logs" width="100%"/></td>
+</tr>
+</table>
+
+---
+
+## Instalación
+
+> Requiere una base de datos <strong>PostgreSQL</strong>; la exploración requiere configurar un <strong>LLM</strong> (`ANTHROPIC_API_KEY` o `OPENAI_API_KEY`, también configurable desde la UI).
+
+### Opción 1: Script de instalación con un clic (Recomendado)
+
+```bash
+git clone https://github.com/RuoJi6/ARTEX.git
+cd ARTEX
+./install.sh
+```
+
+El script: detecta / instala Docker automáticamente, luego te deja elegir <strong>① Docker completo</strong> o <strong>② Compilación y ejecución local</strong>:
+
+- <strong>① Docker completo</strong>: Establece una contraseña de Postgres (o Enter para aleatoria), genera `.env` automáticamente, ejecuta `docker compose up -d`.
+- <strong>② Ejecución local</strong>: Elige base de datos (conectar existente o crear con Docker), genera `config.json`, compila binario único con `go`, lanza.
+
+Después de la instalación, abre <strong>http://localhost:8787</strong> (la primera visita va a `/setup` para establecer la contraseña de administrador).
+
+### Opción 2: Docker Compose (Manual)
+
+```bash
+git clone https://github.com/RuoJi6/ARTEX.git
+cd ARTEX
+cp .env.example .env          # Rellena POSTGRES_PASSWORD, opcionalmente ANTHROPIC_API_KEY
+docker compose up -d          # Descarga la imagen ruoji6/artex + postgres
+# http://localhost:8787
+```
+
+La imagen incluye herramientas comunes (ripgrep/curl/vim/npm/nmap); `./skills` y `./data` se montan como volúmenes para persistencia.
+
+### Opción 3: Descargar binario precompilado (Releases)
+
+Descarga el zip para tu plataforma desde [Releases](https://github.com/RuoJi6/ARTEX/releases), descomprime para obtener `artex` + `start.sh` (Windows: `start.bat`) + `skills/` + `config.example.json`:
+
+```bash
+cp config.example.json config.json   # Rellena la conexión a la base de datos
+./start.sh                           # http://localhost:8787
+```
+
+### Opción 4: Compilar desde el código fuente
+
+```bash
+# 1) Exportación estática del frontend
+cd web && npm ci && npm run build:static && cd ..
+# 2) Crear directorio de embebido
+mkdir -p server/webui/dist
+# 3) Copiar la salida estática
+cp -r web/out/. server/webui/dist
+# 4) Compilar (usar -tags embedui para embeber el frontend)
+CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
+./start.sh
+```
+
+### Opción 5: Build de release multiplataforma
+
+```bash
+./build.sh --release
+# Salida: dist/artex-0.3.3-*.zip
+```
+
+---
+
+## Configuración
+
+<strong>Base de datos</strong> (`config.json`, o sobreescribir con la variable de entorno `ARTEX_PG_DSN`):
+
+```json
+{
+  "database": {
+    "host": "127.0.0.1", "port": 5432,
+    "user": "artex", "password": "tupass",
+    "dbname": "artex", "sslmode": "disable"
+  }
+}
+```
+
+<strong>LLM</strong>: `export ANTHROPIC_API_KEY=sk-...` (o `OPENAI_API_KEY`), también configurable en la UI bajo Configuración LLM.
+Opcional: `ARTEX_LLM_PROVIDER` / `ARTEX_LLM_MODEL` / `ARTEX_LLM_BASE_URL` / `ARTEX_LLM_PROXY`.
+
+<strong>Concurrencia</strong>: El número de work agents por tarea se configura en Ajustes del Sistema (por defecto: 3).
+
+<strong>Parámetros comunes</strong>: `./start.sh -addr :8787 -proxy :8788` (`-addr` para frontend+API, `-proxy` para proxy de grabación de tráfico).
+
+---
+
+## Actualización y Upgrade
+
+> Las actualizaciones solo reemplazan el binario, no los datos: el volumen de Postgres `pgdata`, `./data` (jwt.key / SQLite etc.) y `./skills` se conservan. <strong>La migración de base de datos es automática</strong> — `artex` ejecuta `schema.sql` de forma idempotente en cada inicio.
+
+### Opción 1: Actualización con un clic via UI (Recomendado)
+
+En la página de <strong>Ajustes del Sistema</strong> (barra lateral → `/system/settings`), la tarjeta <strong>Versión y Actualización</strong> te permite comprobar e instalar nuevas versiones sin iniciar sesión en el servidor.
+
+### Opción 2: Script de actualización
+
+```bash
+cd ARTEX
+./update.sh
+```
+
+### Opción 3: Docker Compose (Manual)
+
+```bash
+cd ARTEX
+git pull
+docker compose pull artex
+docker compose up -d artex
+docker image prune -f
+```
+
+---
+
+## Copia de seguridad y Migración
+
+En <strong>Ajustes del Sistema → Sistema y Cuenta → Copia de seguridad y Migración</strong>:
+
+- <strong>Descargar copia</strong>: Genera un único archivo `artex-backup-<timestamp>.tar.zst`. Incluye todas las tablas de negocio de PostgreSQL, el directorio de datos y el directorio de skills.
+- <strong>Restaurar desde copia</strong>: Instala ARTEX en una máquina nueva, inicia sesión, sube el archivo de copia. El servidor lo desempaqueta, valida y reinicia.
+
+---
+
+## Desarrollo
+
+```bash
+./dev.sh    # Backend(:8787) + Proxy de tráfico(:8788) + Frontend next dev(:5173)
+```
+
+- Backend: `go run ./cmd/artex` (sin `-tags embedui`, el frontend no se embebe)
+- Frontend: `cd web && npm run dev` (`/api` hace reverse-proxy al backend, con hot reload)
+- Tests: `go test ./...`
+- Mock preview (sin backend): `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
+
+---
+
+## Arquitectura del Sistema
+
+ARTEX es un <strong>sistema de pentesting autónomo impulsado por múltiples agentes LLM</strong>: backend monolítico en Go (frontend Next.js embebido) + PostgreSQL. Las capacidades del agent las proporciona el SDK [`norma`](https://github.com/Autumn-27/norma). El núcleo es una <strong>arquitectura de doble grafo</strong> con dos mecanismos de autonomía: <strong>intercambio de información a nivel de proceso entre workers</strong> y <strong>todolist compartido multi-ronda del planner para cadenas de ataque estables</strong>.
+
+### Arquitectura de doble grafo: Grafo de Exploración + Grafo de Activos
+
+- <strong>Grafo de Activos (global, compartido)</strong>: Fuente única de verdad para activos entre todas las tareas. Nodos: `root_domain / subdomain / ip / service / app / endpoint`, asociados a empresas.
+- <strong>Grafo de Exploración (por tarea, independiente)</strong>: El proceso de pensamiento y progreso de una única tarea. Nodos: `goal / intent / fact / finding / hint`, conectados por aristas como `spawns / derived_from / yields / proves` para formar una cadena de linaje.
+- <strong>Conectados via anchors</strong>: `exploration_anchors(node_id, asset_id)` vincula intents/facts/findings a activos específicos.
+
+### Motor y Ciclo de vida de Intents
+
+El motor es <strong>event-driven</strong>: cualquier cambio en el grafo despierta al planner, que despacha intents, los workers los toman y ejecutan, escribiendo resultados en ambos grafos hasta que el objetivo se demuestra (`prove_goal`).
+
+### Intercambio de información a nivel de proceso entre workers
+
+Los workers pueden buscar en las trazas de ejecución de otros workers dentro de la misma tarea usando `search_all_worker_traces(q)` y `get_worker_trace(intent_id, step_ids)`, permitiendo flujo de información entre workers sin romper límites.
+
+### Todolist compartido multi-ronda del Planner
+
+El planner mantiene un <strong>todolist compartido por tarea y entre despertares</strong> que registra una cadena de explotación en serie una vez, luego despacha intents paso a paso a través de múltiples despertares a medida que se satisfacen las dependencias.
+
+---
+
+## Comunidad
+
+Sigue la cuenta oficial de WeChat <strong>SecSentry</strong> para unirte al grupo de discusión.
+
+<div align="center">
+
+<img src="screenshots/wx.png" alt="WeChat SecSentry" width="480" />
+
+</div>
+
+---
+## Referencias
+
+https://github.com/oritera/Cairn
+
+---
+
+## Licencia y Exención de responsabilidad
+
+Este proyecto es un fork de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX), preservando el historial de commits original y los derechos de autor del upstream, ahora mantenido por [ChainReactors](https://www.chainreactors.ai). Licenciado bajo <strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> para estudio personal e investigación educativa. Véase [LICENSE](LICENSE) para los términos completos.
+
+<strong>Uso comercial</strong>: Para uso comercial o de código cerrado sin obligaciones AGPL-3.0, contacta con [business@chainreactors.ai](mailto:business@chainreactors.ai).
+
+<strong>ARTEX (fork de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)), mantenido por [ChainReactors](https://www.chainreactors.ai)</strong>
+
+> ⚠️ ARTEX está destinado únicamente para aprendizaje personal, investigación de código y validación técnica local. No debe usarse para lanzar pruebas reales contra ningún sistema o sitio web en línea.
