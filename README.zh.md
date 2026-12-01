@@ -23,7 +23,7 @@
 
 ## 在线 Demo
 
-<a href="https://artex-demo-ruoji6.vercel.app/"><img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-Demo-00c853?style=for-the-badge" alt="Demo"/></a>
+<a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-Demo-00c853?style=for-the-badge" alt="Demo"/></a>
 
 ---
 
