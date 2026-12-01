@@ -48,7 +48,7 @@ info() { echo "· $*" >&2; }
 usage() { sed -n '2,40p' "$0" | sed 's/^# compatible with the backend login check (golang.org/x/crypto/bcrypt). \{0,1\}//'; exit 0; }
 
 # compatible with the backend login check (golang.org/x/crypto/bcrypt). ---- Argument parsing -------------------------------------------------------
-while [[ $# compatible with the backend login check (golang.org/x/crypto/bcrypt). -gt 0 ]]; do
+while [[ $# -gt 0 ]]; do
   case "$1" in
     -m|--mode)        MODE="${2:-}"; shift 2 ;;
     --dsn)            DSN="${2:-}"; shift 2 ;;
