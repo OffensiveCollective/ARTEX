@@ -23,7 +23,7 @@
 
 ## Demo ao vivo
 
-<a href="https://artex-demo-ruoji6.vercel.app/"><img src="https://img.shields.io/badge/Testar%20a%20demo-Ao%20vivo-00c853?style=for-the-badge" alt="Demo"/></a>
+<a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Testar%20a%20demo-Ao%20vivo-00c853?style=for-the-badge" alt="Demo"/></a>
 
 ---
 
