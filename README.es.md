@@ -1,56 +1,46 @@
-<div align="center">
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=200&section=header&text=ARTEX%20Reloaded&fontSize=70&fontColor=ffffff&animation=twinkling" width="100%" alt="header banner"/>
 
-# ARTEX
+<p align="center"><strong>Sistema autónomo de pentesting con IA</strong><br/>Backend en Go · Frontend Next.js · PostgreSQL</p>
 
-Sistema Autónomo de Pentesting con IA (Backend en Go + Frontend en Next.js)
-
-<p>
-  <a href="https://www.chainreactors.ai" target="_blank" rel="noopener noreferrer">
-    <img src="screenshots/chainreactors.png" alt="ChainReactors" height="45" />
-  </a>
+<p align="center">
+  <a href="README.md"><img src="https://img.shields.io/badge/English-0f0c29?style=for-the-badge" alt="English"/></a>
+  <a href="README.es.md"><img src="https://img.shields.io/badge/Espa%C3%B1ol-0f0c29?style=for-the-badge" alt="Espanol"/></a>
+  <a href="README.pt.md"><img src="https://img.shields.io/badge/Portugu%C3%AAs-0f0c29?style=for-the-badge" alt="Portugues"/></a>
+  <a href="README.zh.md"><img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-0f0c29?style=for-the-badge" alt="Chinese"/></a>
 </p>
 
-<p>
-  <strong>Demo en vivo:</strong> <a href="https://artex-demo-ruoji6.vercel.app/" target="_blank" rel="noopener noreferrer">https://artex-demo-ruoji6.vercel.app/</a>
+<p align="center">
+  <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&logo=protonmail&logoColor=white" alt="Email"/></a>
+  <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram"/></a>
+  <a href="https://github.com/OffensiveCollective"><img src="https://img.shields.io/badge/GitHub-OffensiveCollective-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
 </p>
-
-<p>
-  <a href="README.md"><strong>English</strong></a> |
-  <a href="README.es.md"><strong>Español</strong></a> |
-  <a href="README.pt.md"><strong>Português</strong></a> |
-  <a href="README.zh.md"><strong>中文</strong></a>
-</p>
-
-</div>
 
 ---
 
-Este repositorio ([RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX)) es un fork de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX), preservando el historial de commits original y la licencia AGPL-3.0, ahora mantenido por [ChainReactors](https://www.chainreactors.ai). Los paquetes de release están disponibles en los Releases de este repositorio, y las imágenes Docker [ruoji6/artex](https://hub.docker.com/r/ruoji6/artex) se construyen y publican mediante GitHub Actions.
+> **Aviso de fork** — ARTEX Reloaded es un fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Los avisos de copyright y licencia originales se conservan en [LICENSE](LICENSE) según exige la licencia. Modificado y mantenido por OffensiveCollective desde el 2026-12-01.
 
 ---
 
-## Créditos
+## Demo en vivo
 
-Mist Security Team · Mingxi · wowo
+<a href="https://artex-demo-ruoji6.vercel.app/"><img src="https://img.shields.io/badge/Probar%20la%20demo-En%20vivo-00c853?style=for-the-badge" alt="Demo"/></a>
 
 ---
 
-## Capturas de pantalla
-
-> Demo interactiva completa en [Demo en vivo](https://artex-demo-ruoji6.vercel.app/).
+## Capturas
 
 <table>
 <tr>
-<td width="50%" align="center"><strong>Panel</strong><br/>(Resumen / Uso de Tokens / Actividad)</td>
-<td width="50%" align="center"><strong>Lista de Tareas</strong></td>
+<td width="50%" align="center"><strong>Panel</strong><br/>(Resumen / Tokens / Actividad)</td>
+<td width="50%" align="center"><strong>Lista de tareas</strong></td>
 </tr>
 <tr>
 <td><img src="screenshots/dashboard.png" alt="Panel" width="100%"/></td>
 <td><img src="screenshots/tasks.png" alt="Tareas" width="100%"/></td>
 </tr>
 <tr>
-<td width="50%" align="center"><strong>Tarea · Ejecución</strong><br/>(Sesiones / Llamadas a Herramientas)</td>
-<td width="50%" align="center"><strong>Cadena de Exploración</strong></td>
+<td width="50%" align="center"><strong>Ejecución de tarea</strong><br/>(Sesiones / Llamadas a herramientas)</td>
+<td width="50%" align="center"><strong>Cadena de exploración</strong></td>
 </tr>
 <tr>
 <td><img src="screenshots/sessions.png" alt="Ejecución" width="100%"/></td>
@@ -65,30 +55,30 @@ Mist Security Team · Mingxi · wowo
 <td><img src="screenshots/assets.png" alt="Activos" width="100%"/></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><strong>Grafo de Cobertura de Activos</strong><br/>(Layout de fuerza dirigida)</td>
+<td colspan="2" align="center"><strong>Grafo de cobertura de activos</strong><br/>(Layout de fuerzas)</td>
 </tr>
 <tr>
 <td colspan="2"><img src="screenshots/assets_test.png" alt="Cobertura" width="100%"/></td>
 </tr>
 <tr>
-<td width="50%" align="center"><strong>Grabación de Tráfico</strong></td>
-<td width="50%" align="center"><strong>Diálogo Humano-en-el-bucle</strong></td>
+<td width="50%" align="center"><strong>Grabación de tráfico</strong></td>
+<td width="50%" align="center"><strong>Diálogo humano en el bucle</strong></td>
 </tr>
 <tr>
 <td><img src="screenshots/traffic.png" alt="Tráfico" width="100%"/></td>
 <td><img src="screenshots/chat.png" alt="Chat" width="100%"/></td>
 </tr>
 <tr>
-<td width="50%" align="center"><strong>Gestión de Agentes</strong></td>
-<td width="50%" align="center"><strong>Configuración LLM</strong></td>
+<td width="50%" align="center"><strong>Gestión de agentes</strong></td>
+<td width="50%" align="center"><strong>Configuración de LLM</strong></td>
 </tr>
 <tr>
 <td><img src="screenshots/agents.png" alt="Agentes" width="100%"/></td>
 <td><img src="screenshots/llm.png" alt="LLM" width="100%"/></td>
 </tr>
 <tr>
-<td width="50%" align="center"><strong>Aprobación de Interceptación</strong></td>
-<td width="50%" align="center"><strong>Logs del Backend</strong></td>
+<td width="50%" align="center"><strong>Aprobación de interceptación</strong></td>
+<td width="50%" align="center"><strong>Logs del backend</strong></td>
 </tr>
 <tr>
 <td><img src="screenshots/intercept.png" alt="Interceptación" width="100%"/></td>
@@ -100,70 +90,59 @@ Mist Security Team · Mingxi · wowo
 
 ## Instalación
 
-> Requiere una base de datos <strong>PostgreSQL</strong>; la exploración requiere configurar un <strong>LLM</strong> (`ANTHROPIC_API_KEY` o `OPENAI_API_KEY`, también configurable desde la UI).
+> Requiere <strong>PostgreSQL</strong>. La exploración necesita un <strong>LLM</strong> (`ANTHROPIC_API_KEY` o `OPENAI_API_KEY`, también configurable desde la interfaz).
 
-### Opción 1: Script de instalación con un clic (Recomendado)
+### Opción 1 — Instalación con un clic (recomendada)
 
 ```bash
-git clone https://github.com/RuoJi6/ARTEX.git
+git clone https://github.com/OffensiveCollective/ARTEX.git
 cd ARTEX
 ./install.sh
 ```
 
-El script: detecta / instala Docker automáticamente, luego te deja elegir <strong>① Docker completo</strong> o <strong>② Compilación y ejecución local</strong>:
+El script detecta o instala Docker y ofrece <strong>Docker completo</strong> o <strong>Compilación local</strong>:
 
-- <strong>① Docker completo</strong>: Establece una contraseña de Postgres (o Enter para aleatoria), genera `.env` automáticamente, ejecuta `docker compose up -d`.
-- <strong>② Ejecución local</strong>: Elige base de datos (conectar existente o crear con Docker), genera `config.json`, compila binario único con `go`, lanza.
+- <strong>Docker completo</strong>: contraseña de Postgres (Enter = aleatoria), genera `.env` y ejecuta `docker compose up -d`.
+- <strong>Compilación local</strong>: elige base de datos, genera `config.json`, compila el binario embebido con `go` y arranca.
 
-Después de la instalación, abre <strong>http://localhost:8787</strong> (la primera visita va a `/setup` para establecer la contraseña de administrador).
+Después abre <strong>http://localhost:8787</strong>; la primera visita va a `/setup` para crear la contraseña de administrador.
 
-### Opción 2: Docker Compose (Manual)
+### Opción 2 — Docker Compose
 
 ```bash
-git clone https://github.com/RuoJi6/ARTEX.git
+git clone https://github.com/OffensiveCollective/ARTEX.git
 cd ARTEX
-cp .env.example .env          # Rellena POSTGRES_PASSWORD, opcionalmente ANTHROPIC_API_KEY
-docker compose up -d          # Descarga la imagen ruoji6/artex + postgres
+cp .env.example .env          # POSTGRES_PASSWORD, opcionalmente ANTHROPIC_API_KEY
+docker compose up -d
 # http://localhost:8787
 ```
 
-La imagen incluye herramientas comunes (ripgrep/curl/vim/npm/nmap); `./skills` y `./data` se montan como volúmenes para persistencia.
+La imagen incluye herramientas habituales (ripgrep, curl, vim, npm, nmap); `./skills` y `./data` se montan como volúmenes.
 
-### Opción 3: Descargar binario precompilado (Releases)
+### Opción 3 — Binario precompilado
 
-Descarga el zip para tu plataforma desde [Releases](https://github.com/RuoJi6/ARTEX/releases), descomprime para obtener `artex` + `start.sh` (Windows: `start.bat`) + `skills/` + `config.example.json`:
+Descarga el zip de tu plataforma desde [Releases](https://github.com/OffensiveCollective/ARTEX/releases), descomprime y ejecuta:
 
 ```bash
-cp config.example.json config.json   # Rellena la conexión a la base de datos
+cp config.example.json config.json   # conexión a la base de datos
 ./start.sh                           # http://localhost:8787
 ```
 
-### Opción 4: Compilar desde el código fuente
+### Opción 4 — Compilar desde el código fuente
 
 ```bash
-# 1) Exportación estática del frontend
 cd web && npm ci && npm run build:static && cd ..
-# 2) Crear directorio de embebido
 mkdir -p server/webui/dist
-# 3) Copiar la salida estática
 cp -r web/out/. server/webui/dist
-# 4) Compilar (usar -tags embedui para embeber el frontend)
 CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 ./start.sh
-```
-
-### Opción 5: Build de release multiplataforma
-
-```bash
-./build.sh --release
-# Salida: dist/artex-0.3.3-*.zip
 ```
 
 ---
 
 ## Configuración
 
-<strong>Base de datos</strong> (`config.json`, o sobreescribir con la variable de entorno `ARTEX_PG_DSN`):
+<strong>Base de datos</strong> — `config.json` o `ARTEX_PG_DSN`:
 
 ```json
 {
@@ -175,111 +154,89 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 }
 ```
 
-<strong>LLM</strong>: `export ANTHROPIC_API_KEY=sk-...` (o `OPENAI_API_KEY`), también configurable en la UI bajo Configuración LLM.
-Opcional: `ARTEX_LLM_PROVIDER` / `ARTEX_LLM_MODEL` / `ARTEX_LLM_BASE_URL` / `ARTEX_LLM_PROXY`.
+<strong>LLM</strong> — `export ANTHROPIC_API_KEY=sk-...` (o `OPENAI_API_KEY`), o configúralo en la interfaz.
+Opcional: `ARTEX_LLM_PROVIDER`, `ARTEX_LLM_MODEL`, `ARTEX_LLM_BASE_URL`, `ARTEX_LLM_PROXY`.
 
-<strong>Concurrencia</strong>: El número de work agents por tarea se configura en Ajustes del Sistema (por defecto: 3).
+<strong>Concurrencia</strong> — agentes de trabajo por tarea, en Ajustes del sistema (por defecto 3).
 
-<strong>Parámetros comunes</strong>: `./start.sh -addr :8787 -proxy :8788` (`-addr` para frontend+API, `-proxy` para proxy de grabación de tráfico).
-
----
-
-## Actualización y Upgrade
-
-> Las actualizaciones solo reemplazan el binario, no los datos: el volumen de Postgres `pgdata`, `./data` (jwt.key / SQLite etc.) y `./skills` se conservan. <strong>La migración de base de datos es automática</strong> — `artex` ejecuta `schema.sql` de forma idempotente en cada inicio.
-
-### Opción 1: Actualización con un clic via UI (Recomendado)
-
-En la página de <strong>Ajustes del Sistema</strong> (barra lateral → `/system/settings`), la tarjeta <strong>Versión y Actualización</strong> te permite comprobar e instalar nuevas versiones sin iniciar sesión en el servidor.
-
-### Opción 2: Script de actualización
-
-```bash
-cd ARTEX
-./update.sh
-```
-
-### Opción 3: Docker Compose (Manual)
-
-```bash
-cd ARTEX
-git pull
-docker compose pull artex
-docker compose up -d artex
-docker image prune -f
-```
+<strong>Puertos</strong> — `./start.sh -addr :8787 -proxy :8788`.
 
 ---
 
-## Copia de seguridad y Migración
+## Actualización
 
-En <strong>Ajustes del Sistema → Sistema y Cuenta → Copia de seguridad y Migración</strong>:
+> Las actualizaciones sustituyen solo el binario. Se conservan `pgdata` de Postgres, `./data` y `./skills`. La migración del esquema es automática en cada arranque.
 
-- <strong>Descargar copia</strong>: Genera un único archivo `artex-backup-<timestamp>.tar.zst`. Incluye todas las tablas de negocio de PostgreSQL, el directorio de datos y el directorio de skills.
-- <strong>Restaurar desde copia</strong>: Instala ARTEX en una máquina nueva, inicia sesión, sube el archivo de copia. El servidor lo desempaqueta, valida y reinicia.
+```bash
+cd ARTEX && ./update.sh
+```
+
+O desde <strong>Ajustes del sistema → Versión y actualización</strong> en la interfaz.
+
+---
+
+## Copia de seguridad y migración
+
+<strong>Ajustes del sistema → Sistema y cuenta → Copia de seguridad y migración</strong>:
+
+- <strong>Descargar</strong> — un único `artex-backup-<timestamp>.tar.zst` con todas las tablas de negocio, `data/` y `skills/`.
+- <strong>Restaurar</strong> — instala en un host nuevo, inicia sesión y sube el archivo; el servidor lo descomprime, valida y reinicia.
 
 ---
 
 ## Desarrollo
 
 ```bash
-./dev.sh    # Backend(:8787) + Proxy de tráfico(:8788) + Frontend next dev(:5173)
+./dev.sh    # backend :8787 + proxy de tráfico :8788 + frontend :5173
 ```
 
-- Backend: `go run ./cmd/artex` (sin `-tags embedui`, el frontend no se embebe)
-- Frontend: `cd web && npm run dev` (`/api` hace reverse-proxy al backend, con hot reload)
+- Backend: `go run ./cmd/artex` (sin `-tags embedui` el frontend no se embebe)
+- Frontend: `cd web && npm run dev`
 - Tests: `go test ./...`
-- Mock preview (sin backend): `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
+- Vista previa con datos falsos: `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
 
 ---
 
-## Arquitectura del Sistema
+## Arquitectura
 
-ARTEX es un <strong>sistema de pentesting autónomo impulsado por múltiples agentes LLM</strong>: backend monolítico en Go (frontend Next.js embebido) + PostgreSQL. Las capacidades del agent las proporciona el SDK [`norma`](https://github.com/Autumn-27/norma). El núcleo es una <strong>arquitectura de doble grafo</strong> con dos mecanismos de autonomía: <strong>intercambio de información a nivel de proceso entre workers</strong> y <strong>todolist compartido multi-ronda del planner para cadenas de ataque estables</strong>.
+ARTEX Reloaded es un <strong>sistema autónomo de pentesting multiagente con LLM</strong>: backend monolítico en Go con frontend Next.js embebido, sobre PostgreSQL. Las capacidades del agente vienen del SDK `norma`. El núcleo es un <strong>diseño de doble grafo</strong> con dos mecanismos de autonomía: <strong>intercambio de información a nivel de proceso entre workers</strong> y un <strong>todolist compartido multironda del planner</strong> para cadenas de ataque estables.
 
-### Arquitectura de doble grafo: Grafo de Exploración + Grafo de Activos
+### Doble grafo — exploración y activos
 
-- <strong>Grafo de Activos (global, compartido)</strong>: Fuente única de verdad para activos entre todas las tareas. Nodos: `root_domain / subdomain / ip / service / app / endpoint`, asociados a empresas.
-- <strong>Grafo de Exploración (por tarea, independiente)</strong>: El proceso de pensamiento y progreso de una única tarea. Nodos: `goal / intent / fact / finding / hint`, conectados por aristas como `spawns / derived_from / yields / proves` para formar una cadena de linaje.
-- <strong>Conectados via anchors</strong>: `exploration_anchors(node_id, asset_id)` vincula intents/facts/findings a activos específicos.
+- <strong>Grafo de activos</strong> (global, compartido): fuente única de verdad entre tareas. Nodos `root_domain / subdomain / ip / service / app / endpoint`, agrupados por empresa.
+- <strong>Grafo de exploración</strong> (por tarea): el rastro de razonamiento de una tarea. Nodos `goal / intent / fact / finding / hint`, unidos por aristas como `spawns / derived_from / yields / proves`.
+- <strong>Anclas</strong> que unen ambos: `exploration_anchors(node_id, asset_id)`.
 
-### Motor y Ciclo de vida de Intents
+### Motor y ciclo de vida de los intents
 
-El motor es <strong>event-driven</strong>: cualquier cambio en el grafo despierta al planner, que despacha intents, los workers los toman y ejecutan, escribiendo resultados en ambos grafos hasta que el objetivo se demuestra (`prove_goal`).
+Orientado a eventos: cualquier cambio en el grafo despierta al planner, que despacha intents; los workers los reclaman y ejecutan, escribiendo resultados en ambos grafos hasta que el objetivo queda probado (`prove_goal`).
 
-### Intercambio de información a nivel de proceso entre workers
+### Intercambio de información entre workers
 
-Los workers pueden buscar en las trazas de ejecución de otros workers dentro de la misma tarea usando `search_all_worker_traces(q)` y `get_worker_trace(intent_id, step_ids)`, permitiendo flujo de información entre workers sin romper límites.
+Los workers consultan las trazas de los demás dentro de una tarea mediante `search_all_worker_traces(q)` y `get_worker_trace(intent_id, step_ids)`.
 
-### Todolist compartido multi-ronda del Planner
+### Todolist multironda del planner
 
-El planner mantiene un <strong>todolist compartido por tarea y entre despertares</strong> que registra una cadena de explotación en serie una vez, luego despacha intents paso a paso a través de múltiples despertares a medida que se satisfacen las dependencias.
+El planner mantiene un todolist por tarea y entre despertares: una cadena de explotación serial registrada una vez y despachada paso a paso conforme se resuelven las dependencias.
 
 ---
 
 ## Comunidad
 
-Sigue la cuenta oficial de WeChat <strong>SecSentry</strong> para unirte al grupo de discusión.
-
-<div align="center">
-
-<img src="screenshots/wx.png" alt="WeChat SecSentry" width="480" />
-
-</div>
-
----
-## Referencias
-
-https://github.com/oritera/Cairn
+<p align="center">
+  <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&logo=protonmail&logoColor=white" alt="Email"/></a>
+  <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram"/></a>
+  <a href="https://github.com/OffensiveCollective"><img src="https://img.shields.io/badge/GitHub-OffensiveCollective-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
+</p>
 
 ---
 
-## Licencia y Exención de responsabilidad
+## Licencia
 
-Este proyecto es un fork de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX), preservando el historial de commits original y los derechos de autor del upstream, ahora mantenido por [ChainReactors](https://www.chainreactors.ai). Licenciado bajo <strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> para estudio personal e investigación educativa. Véase [LICENSE](LICENSE) para los términos completos.
+<strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — consulta [LICENSE](LICENSE) para el texto completo, incluido el aviso de copyright original del upstream, que este fork conserva según exige la licencia.
 
-<strong>Uso comercial</strong>: Para uso comercial o de código cerrado sin obligaciones AGPL-3.0, contacta con [business@chainreactors.ai](mailto:business@chainreactors.ai).
+> **Aviso de fork** — ARTEX Reloaded es un fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Los avisos de copyright y licencia originales se conservan en [LICENSE](LICENSE) según exige la licencia. Modificado y mantenido por OffensiveCollective desde el 2026-12-01.
 
-<strong>ARTEX (fork de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)), mantenido por [ChainReactors](https://www.chainreactors.ai)</strong>
+> ARTEX Reloaded está destinado únicamente a pruebas de seguridad autorizadas, estudio personal y validación técnica local. No lo uses contra sistemas que no sean tuyos o para los que no tengas permiso escrito.
 
-> ⚠️ ARTEX está destinado únicamente para aprendizaje personal, investigación de código y validación técnica local. No debe usarse para lanzar pruebas reales contra ningún sistema o sitio web en línea.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=120&section=footer" width="100%" alt="footer banner"/>
