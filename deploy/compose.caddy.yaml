@@ -1,0 +1,50 @@
+name: artex
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: artex
+      POSTGRES_PASSWORD: ${ARTEX_PG_PASSWORD}
+      POSTGRES_DB: artex
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artex -d artex"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  artex:
+    image: ghcr.io/offensivecollective/artex-panel:${ARTEX_VERSION}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ARTEX_PG_DSN: ${ARTEX_PG_DSN:-postgres://artex:${ARTEX_PG_PASSWORD}@postgres:5432/artex?sslmode=disable}
+      ARTEX_HOST_DATA_DIR: ${ARTEX_DIR}/data
+    volumes:
+      - ${ARTEX_DIR}/data:/app/data
+    # Sin "ports": el panel no se publica, solo Caddy lo alcanza.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - artex
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      ARTEX_DOMAIN: ${ARTEX_DOMAIN}
+    volumes:
+      - ${ARTEX_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${ARTEX_DIR}/caddy/data:/data
+      - ${ARTEX_DIR}/caddy/config:/config
+
+volumes:
+  pgdata:

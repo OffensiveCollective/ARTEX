@@ -1,0 +1,63 @@
+name: artex
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: artex
+      POSTGRES_PASSWORD: ${ARTEX_PG_PASSWORD}
+      POSTGRES_DB: artex
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artex -d artex"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  artex:
+    image: ghcr.io/offensivecollective/artex-panel:${ARTEX_VERSION}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ARTEX_PG_DSN: ${ARTEX_PG_DSN:-postgres://artex:${ARTEX_PG_PASSWORD}@postgres:5432/artex?sslmode=disable}
+      ARTEX_HOST_DATA_DIR: ${ARTEX_DIR}/data
+    volumes:
+      - ${ARTEX_DIR}/data:/app/data
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      - artex
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ARTEX_DOMAIN: ${ARTEX_DOMAIN}
+    volumes:
+      - ${ARTEX_DIR}/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ${ARTEX_DIR}/nginx/entrypoint.sh:/entrypoint.sh:ro
+      - ${ARTEX_DIR}/nginx/certbot/conf:/etc/letsencrypt
+      - ${ARTEX_DIR}/nginx/certbot/www:/var/www/certbot
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+
+  certbot:
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    depends_on:
+      - nginx
+    environment:
+      ARTEX_DOMAIN: ${ARTEX_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ${ARTEX_DIR}/nginx/entrypoint-certbot.sh:/entrypoint.sh:ro
+      - ${ARTEX_DIR}/nginx/certbot/conf:/etc/letsencrypt
+      - ${ARTEX_DIR}/nginx/certbot/www:/var/www/certbot
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+
+volumes:
+  pgdata:

@@ -1,5 +1,8 @@
 name: artex
 
+# Sin proxy ni TLS: el panel se publica directamente en el 8787.
+# Para un servidor de pruebas o una red interna. No lo uses en internet abierto.
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -23,28 +26,12 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      ARTEX_PG_DSN: postgres://artex:${ARTEX_PG_PASSWORD}@postgres:5432/artex?sslmode=disable
+      ARTEX_PG_DSN: ${ARTEX_PG_DSN:-postgres://artex:${ARTEX_PG_PASSWORD}@postgres:5432/artex?sslmode=disable}
       ARTEX_HOST_DATA_DIR: ${ARTEX_DIR}/data
+    ports:
+      - "8787:8787"
     volumes:
       - ${ARTEX_DIR}/data:/app/data
-    # Sin "ports": el panel no se expone. Solo Caddy puede hablar con el.
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    depends_on:
-      - artex
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    environment:
-      ACME_EMAIL: ${ACME_EMAIL}
-      ARTEX_DOMAIN: ${ARTEX_DOMAIN}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ${ARTEX_DIR}/caddy/data:/data
-      - ${ARTEX_DIR}/caddy/config:/config
 
 volumes:
   pgdata:
