@@ -93,3 +93,27 @@ VERSION=dev PLATFORMS=linux/arm64 PUSH=0 ./scripts/build-images.sh
 ```
 
 and a test panel pointed at it. No release, no tag, no publication.
+
+---
+
+## Reporter: a finding must end with its report - fixed in code, not yet seen live
+
+**What was wrong.** On a clean install the first LLM profile saved was not marked active, so
+`applyLLM` never built the chat agent; `startTriggeredRun` then returned on a nil chat agent
+without a log line while the trigger had already been marked as fired. The reporter's trigger was
+also seeded with `OnToolCall` only.
+
+**What changed.** The first profile saved becomes the active one; a missing provider is logged; the
+reporter trigger fires `OnFinding` as well (commit a883e9a).
+
+**How to verify, on a deployment built from this branch:**
+
+1. Load a clean database and start the panel with no LLM profile configured.
+2. Create one profile through the UI. The log must show `[llm] sin perfil activo: el perfil N pasa
+   a ser el global`.
+3. Run a task that records a finding.
+4. Check: `select id, status, length(report) from findings` - the report must be non-empty and the
+   status must leave `pending`; `select count(*) from activity where worker like '%report%'` must be
+   greater than zero.
+5. Negative case: start with no profile at all and confirm the activity shows the dropped trigger
+   instead of silence.
