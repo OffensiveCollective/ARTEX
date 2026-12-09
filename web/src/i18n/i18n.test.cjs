@@ -48,23 +48,26 @@ test("translation resources are complete and preserve interpolation parameters",
   }
 });
 
-test("instances start in Chinese, switch synchronously and remain isolated", async () => {
+test("instances start in English, switch synchronously and remain isolated", async () => {
   const first = createAppI18n();
   const second = createAppI18n();
-  assert.equal(first.t("auth.login"), "登录");
-  await first.changeLanguage("en");
   assert.equal(first.t("auth.login"), "Sign in");
-  assert.equal(second.t("auth.login"), "登录");
+  assert.equal(second.t("auth.login"), "Sign in");
+  await first.changeLanguage("zh-CN");
+  assert.equal(first.t("auth.login"), "登录");
+  assert.equal(second.t("auth.login"), "Sign in");
+  await first.changeLanguage("en");
   assert.equal(first.t("mention.searchType", { kind: "Endpoint" }), "Search Endpoint");
   assert.equal(first.t("pagination.range", { from: 1, to: 10, total: 23 }), "1–10 of 23 records");
   assert.equal(first.t("pagination.range", { from: 1, to: 1, total: 1, count: 1 }), "1–1 of 1 record");
   assert.equal(first.t("mention.all", { count: 1 }), "Showing 1 record");
-  await first.changeLanguage("zh-CN");
-  assert.equal(first.t("auth.login"), "登录");
 });
 
 test("unsupported saved locale values use the deterministic static default", () => {
-  for (const value of [undefined, null, "", "fr", "corrupted", "zh-TW"]) assert.equal(resolveLocale(value), "zh-CN");
+  // English is the default: anything unknown must land there, and Chinese only when asked.
+  for (const value of [undefined, null, "", "fr", "corrupted"]) assert.equal(resolveLocale(value), "en");
+  assert.equal(resolveLocale("zh-TW"), "zh-CN");
+  assert.equal(resolveLocale("en-GB"), "en");
   for (const value of ["en", "en-US", "EN-gb"]) assert.equal(resolveLocale(value), "en");
 });
 
@@ -98,7 +101,7 @@ test("settings translation callbacks read the active provider's language after s
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
   const { I18nextProvider } = require("react-i18next");
-  const i18n = createAppI18n();
+  const i18n = createAppI18n("zh-CN");
   let callback;
   function Probe() {
     callback = useLiveTranslation().liveT;
@@ -196,7 +199,7 @@ test("overview and conversation counts use English singular and plural forms", a
 });
 
 test("render translations invalidate caches while lifecycle translations keep a stable identity", async () => {
-  const i18n = createAppI18n();
+  const i18n = createAppI18n("zh-CN");
   let memo;
   let memoDependencies;
   const exports = {};
@@ -234,7 +237,7 @@ test("render translations invalidate caches while lifecycle translations keep a 
 
 test("execution labels switch language without translating cached commands or tool output", async () => {
   const { formatToolDetail, toolInputText } = loadSource("../lib/execution-display.ts");
-  const i18n = createAppI18n();
+  const i18n = createAppI18n("zh-CN");
   const command = 'printf "用户输入"';
   const output = "原始工具输出\nAI 输出也保持原文";
   const parts = [
@@ -411,7 +414,7 @@ test("task summaries, archive eligibility and category scope labels switch witho
       compilerOptions: { target: ts.ScriptTarget.ES2022 },
     }).outputText,
   );
-  const i18n = createAppI18n();
+  const i18n = createAppI18n("zh-CN");
   const translate = i18n.t.bind(i18n);
   const counts = {
     assets_deleted: 1,
