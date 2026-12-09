@@ -103,6 +103,7 @@ type Engine struct {
 	paused   sync.Map // taskID -> bool, user-paused (planner + workers idle but loops alive)
 	deleting sync.Map // taskID -> bool, delete barrier (no new task-owned writes)
 	dropCnt  sync.Map // taskID -> *int64, running count of dropped (unpersistable) activity records
+	debtWarned sync.Map // taskID -> bool, we already warned that findings had no report
 
 	// deleteMu makes installing the delete barrier atomic with registering a new
 	// task operation. Once BeginDelete returns, every admitted writer is reflected
@@ -895,6 +896,29 @@ func goallessDone(hasOpenGoal, hasActiveIntent, everHadIntent bool) bool {
 	return !hasOpenGoal && !hasActiveIntent && everHadIntent
 }
 
+// closeBlockedByFindingDebt decides whether the task must stay open because it still has
+// findings without a written report (P-07).
+//
+// It warns once, so the operator and the reporter see why the task is not closing, and lets it
+// close on the next evaluation: a reporter that never answers must not be able to keep a task
+// alive for ever. When it closes with debt left, the caller records how much.
+func (e *Engine) closeBlockedByFindingDebt(t *Task) (int, bool) {
+	n, err := t.Store.CountUndocumentedFindings()
+	if err != nil {
+		log.Printf("[close] task %s: no pude contar los hallazgos sin informe: %v", t.ID, err)
+		return 0, false
+	}
+	if n == 0 {
+		return 0, false
+	}
+	if _, warned := e.debtWarned.LoadOrStore(t.ID, true); !warned {
+		e.emitActivity(t, db.Activity{Worker: "system", Kind: "text",
+			Summary: fmt.Sprintf("%d hallazgo(s) sin informe: la tarea no se cierra hasta que se documenten", n)})
+		return n, true
+	}
+	return n, false
+}
+
 func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 	interval := plannerHeartbeatInterval(t)
 	// 心跳定时器在 loop 入口臂 = 从任务 start 计时:即使是跳过首轮 planner 的 seed 任务
@@ -947,6 +971,11 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 			if aerr != nil || serr != nil {
 				log.Printf("[goalless] task %s 读取意图失败: %v / %v", t.ID, aerr, serr)
 			} else if goallessDone(open, active, started) {
+				if n, blocked := e.closeBlockedByFindingDebt(t); blocked {
+					return
+				} else if n > 0 {
+					log.Printf("[close] task %s se cierra con %d hallazgo(s) sin informe", t.ID, n)
+				}
 				// frontier 抽干且无在跑意图 → 收尾。用 Guarded 版做 CAS，避免踩到并发的
 				// pause/delete/超时收尾的状态转换。
 				if won, err := e.m.SetTaskStatusGuarded(t.ID, "done"); err != nil {
