@@ -1,0 +1,83 @@
+#!/bin/bash
+# curl wrapper for the ARTEX panel image.
+#
+# Why this exists (measured 2026-11-29): the agents run `curl` inside the panel container, and
+# that traffic left through the server's own IP. Against a target behind a WAF that is a
+# 403 or a timeout (breakingsecurity.net: direct 000 after 20 s; through the pool, 200 in
+# 0.84 s). This wrapper sends the request through the internal recording proxy (:8788), which
+# is the only path that egresses through the proxy pool, and trusts the MITM CA.
+#
+# Escapes, so nothing breaks:
+#   ARTEX_RAW=1                -> straight to the real curl
+#   -x/--proxy already passed  -> the caller chose, we do not override
+#   local or private target    -> direct, the pool cannot reach your LAN
+#   no CA or no proxy          -> direct, with a warning on stderr
+#
+set -u
+
+REAL_CURL=/usr/bin/curl
+CA=${ARTEX_MITM_CA:-/app/data/traffic/_ca/mitmproxy-ca-cert.pem}
+PROXY=${ARTEX_RECORDING_PROXY:-http://127.0.0.1:8788}
+
+[ -x "$REAL_CURL" ] || REAL_CURL=$(command -v curl 2>/dev/null || true)
+if [ -z "$REAL_CURL" ] || [ "$REAL_CURL" = "$0" ]; then
+    echo 'curl-wrapper: no real curl found' >&2
+    exit 127
+fi
+
+: "${ARTEX_RAW:=0}"   # set -u: default without breaking when unset
+if [ "$ARTEX_RAW" = "1" ]; then
+    exec "$REAL_CURL" "$@"
+fi
+
+# 1) the caller already picked a proxy
+for a in "$@"; do
+    case "$a" in
+        -x|--proxy|--proxy=*|-x*|--socks5|--socks5=*|--socks5-hostname|--socks5-hostname=*|--socks4*|--preproxy*)
+            exec "$REAL_CURL" "$@" ;;
+    esac
+done
+
+# 2) find the URL (first argument that is not an option nor an option's value)
+TAKES_VALUE=' -o -d -H -X -m --max-time --connect-timeout -A -e -u -b -c -T -F -w -r --cacert --cert --key --resolve --retry --limit-rate --data --data-raw --data-binary --data-urlencode --header --user-agent --referer --form --output --write-out '
+URL=''; skip=0
+for a in "$@"; do
+    if [ "$skip" = "1" ]; then skip=0; continue; fi
+    case "$a" in
+        --*=*) continue ;;
+        --*) case "$TAKES_VALUE" in *" $a "*) skip=1 ;; esac; continue ;;
+        -*)
+            opt="-$(printf '%s' "$a" | cut -c2)"
+            case "$TAKES_VALUE" in
+                *" $opt "*) if [ "$(printf '%s' "$a" | wc -c)" -le 2 ]; then skip=1; fi ;;
+            esac
+            continue ;;
+    esac
+    URL="$a"; break
+done
+
+if [ -z "$URL" ]; then exec "$REAL_CURL" "$@"; fi
+
+# 3) local or private target -> direct
+HOST=$(printf '%s' "$URL" | sed -e 's#^[A-Za-z][A-Za-z0-9+.-]*://##' -e 's#/.*$##' -e 's#^[^@]*@##' -e 's#:[0-9]*$##')
+case "$HOST" in
+    localhost|127.*|::1|0.0.0.0|10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[0-1].*)
+        exec "$REAL_CURL" "$@" ;;
+esac
+
+# 4) proxy and CA available?
+if [ ! -r "$CA" ]; then
+    echo "curl-wrapper: no MITM CA at $CA; going direct" >&2
+    exec "$REAL_CURL" "$@"
+fi
+PROXY_HOST=${PROXY#http://}
+PROXY_HOST=${PROXY_HOST%%:*}
+PROXY_PORT=${PROXY##*:}
+if ! (exec 3<>/dev/tcp/"$PROXY_HOST"/"$PROXY_PORT") 2>/dev/null; then
+    echo "curl-wrapper: recording proxy $PROXY is not answering; going direct" >&2
+    exec "$REAL_CURL" "$@"
+fi
+exec 3<&- 3>&- 2>/dev/null || true
+
+# 5) through the pool, trusting the MITM CA
+exec "$REAL_CURL" --proxy "$PROXY" --cacert "$CA" "$@"

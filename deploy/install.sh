@@ -189,7 +189,7 @@ ok "requisitos cubiertos"
 
 # ---------------------------------------------------------------- 5. ficheros
 say "5/7 preparando $INSTALL_DIR"
-mkdir -p "$INSTALL_DIR"/data
+mkdir -p "$INSTALL_DIR"/data "$INSTALL_DIR"/tools
 [ "$PROXY" = "caddy" ] && mkdir -p "$INSTALL_DIR"/caddy/{data,config}
 [ "$PROXY" = "nginx" ] && mkdir -p "$INSTALL_DIR"/nginx/{conf.d,certbot/{conf,www}}
 
@@ -216,6 +216,10 @@ pick() { # pick <nombre>: copia desde ./deploy si existe, si no lo descarga
   dst="$INSTALL_DIR/$(basename "$name")"
   if [ -f "$src" ]; then cp "$src" "$dst"; else curl -fsS "$REPO_RAW/deploy/$name" -o "$dst" || die "no pude obtener $name"; fi
 }
+
+pick_to tools/curl                tools/curl
+chmod +x "$INSTALL_DIR/tools/curl"
+ok "envoltorio de curl instalado (el trafico de los agentes egresa por el pool)"
 
 pick_to() { # pick_to <nombre en deploy/> <ruta destino relativa>
   local name="$1" dst="$INSTALL_DIR/$2" src

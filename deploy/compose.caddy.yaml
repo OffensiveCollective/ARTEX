@@ -27,6 +27,8 @@ services:
       ARTEX_HOST_DATA_DIR: ${ARTEX_DIR}/data
     volumes:
       - ${ARTEX_DIR}/data:/app/data
+      # El curl del contenedor sale por el proxy de captura, que egresa por el pool.
+      - ${ARTEX_DIR}/tools/curl:/usr/local/bin/curl:ro
     # Sin "ports": el panel no se publica, solo Caddy lo alcanza.
 
   caddy:

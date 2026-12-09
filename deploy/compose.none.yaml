@@ -32,6 +32,8 @@ services:
       - "8787:8787"
     volumes:
       - ${ARTEX_DIR}/data:/app/data
+      # El curl del contenedor sale por el proxy de captura, que egresa por el pool.
+      - ${ARTEX_DIR}/tools/curl:/usr/local/bin/curl:ro
 
 volumes:
   pgdata:
