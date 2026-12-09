@@ -50,6 +50,20 @@ func nowStr() string { return time.Now().Format("2006-01-02 15:04:05 MST") }
 // default template, then to the raw default string — an agent never starts with a
 // half-rendered prompt. Callers append the code-owned tail (trafficTool / 中间产物
 // 输出规约) AFTER this, so those can't be edited away via the DB body.
+// languagePolicyBlock is code-owned and appended to every agent's system prompt. The prompt
+// templates ship in Chinese, so without this the agents answer in Chinese no matter what
+// language the operator used - goals, intents, facts and reports all came back in Chinese on a
+// task written in English.
+const languagePolicyBlock = `
+LANGUAGE (code-owned, overrides anything above).
+Write everything the operator reads - goals, intents, facts, findings and reports - in the
+language the operator used in the objective. If the objective is in English, or you cannot tell,
+write in English. Reply in Chinese only when the operator wrote in Chinese.
+
+Never translate command output, file paths, HTTP headers, JSON keys or tool output: quote them
+exactly as they came.
+`
+
 func renderSystem(agentKey, def string, vars any) string {
 	tmpl := def
 	if PromptOverride != nil {
@@ -58,22 +72,23 @@ func renderSystem(agentKey, def string, vars any) string {
 		}
 	}
 	if out, err := renderTmpl(tmpl, vars); err == nil {
-		if OpsecEnabled != nil && OpsecEnabled() {
-			return out + "\n\n" + opsecPromptBlock
-		}
-		return out
+		return withSystemTails(out)
 	}
 	// DB template broke (e.g. references an out-of-catalog var) → code default.
 	if out, err := renderTmpl(def, vars); err == nil {
-		if OpsecEnabled != nil && OpsecEnabled() {
-			return out + "\n\n" + opsecPromptBlock
-		}
-		return out
+		return withSystemTails(out)
 	}
+	return withSystemTails(def)
+}
+
+// withSystemTails adds the code-owned blocks every agent must carry: the opsec rules when
+// enabled, and the language policy, which is not optional - the prompt templates ship in
+// Chinese and without it the agents answered in Chinese even on English objectives.
+func withSystemTails(s string) string {
 	if OpsecEnabled != nil && OpsecEnabled() {
-		return def + "\n\n" + opsecPromptBlock
+		s += "\n\n" + opsecPromptBlock
 	}
-	return def
+	return s + languagePolicyBlock
 }
 
 func renderTmpl(tmpl string, vars any) (string, error) {
