@@ -1,0 +1,27 @@
+# Caddyfile - TLS automatico con Let's Encrypt.
+#
+# El dominio se sustituye al instalar (deploy/install.sh escribe este fichero con el tuyo).
+# El panel nunca se publica directamente: solo Caddy habla con el.
+{
+	email {$ACME_EMAIL}
+	# Para pruebas sin dominio real se puede usar el CA interno:
+	# acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+}
+
+{$ARTEX_DOMAIN} {
+	encode zstd gzip
+
+	# Cabeceras razonables para un panel autohospedado.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# El panel es una SPA con SSE: no se cachea y se deja pasar el stream.
+	reverse_proxy artex:8787 {
+		flush_interval -1
+	}
+}
