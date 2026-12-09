@@ -100,6 +100,10 @@ See [FORK.md](FORK.md) for what this fork adds and what it does not claim.
 
 > Requires <strong>PostgreSQL</strong>. Exploration needs an <strong>LLM</strong> (`ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, also settable in the UI).
 
+> **Fresh server, ARM64?** [docs/ARM64.md](docs/ARM64.md) walks through a clean
+> Ubuntu 24.04 aarch64 install end to end, with the exact requirements, ports and the
+> problems you will hit (ufw closed by default, arm64-only image).
+
 ### Option 0 - Container images (fastest)
 
 Three public images: the panel, the sandbox that runs the tools, and the gateway that gives the
