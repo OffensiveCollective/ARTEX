@@ -36,12 +36,15 @@ export function LanguageSwitcher() {
           <span className="hidden sm:inline">{locale === "en" ? "English" : "简体中文"}</span>
         </Button>
       </DropdownMenuTrigger>
+      {/* Each language is written in its own script, and the default comes first: whoever lands
+          here sees "English" and knows where to switch, and a Chinese reader recognises 简体中文
+          without needing to read the current language. */}
       <DropdownMenuContent align="end" aria-label={t("language.label")}>
-        <DropdownMenuItem onClick={() => selectLanguage("zh-CN")} aria-current={locale === "zh-CN"}>
-          简体中文
-        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => selectLanguage("en")} aria-current={locale === "en"}>
-          English
+          {locale === "en" ? "English (current)" : "English"}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => selectLanguage("zh-CN")} aria-current={locale === "zh-CN"}>
+          {locale === "zh-CN" ? "简体中文 (当前)" : "简体中文"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
