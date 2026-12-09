@@ -8,6 +8,12 @@ its original language.
 
 ### Fixed
 
+- **`go vet ./...` failed: the agent tests did not compile.** `workerSystem` gained a run-budget
+  argument and the three calls in `agent/prompt_test.go` were left behind, so package `agent`
+  failed to build and its whole suite was unrunnable - `go build ./...` was green, which is why
+  it went unnoticed. The calls pass the budget again. A second assertion failed as soon as the
+  package compiled: the default planner prompt now ends with the code-owned language rule, so
+  it is no longer exactly `DEFAULT`. `go vet ./...` is clean on this branch again.
 - **The published image answered `/api/version` with `dev`.** The binary inside the image was
   built without `-X main.version`, so it could not tell you what you were running. The build
   now stamps the version and refuses to continue if the binary does not carry it.

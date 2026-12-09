@@ -7,6 +7,9 @@
 #   sudo ./deploy/install.sh                    # wizard: asks and explains
 #   sudo ./deploy/install.sh --yes --domain=panel.example.com --email=you@example.com
 #
+# Flags: --domain= --email= --proxy=caddy|nginx|none --db=container|external --db-dsn=
+#        --sandbox=docker|local  --dir= --version= --ufw=auto|yes|no  --yes
+#
 # It is idempotent: something already done is not repeated. Before changing anything it prints
 # what it is going to do, and in wizard mode it asks for confirmation.
 #
@@ -62,7 +65,7 @@ for arg in "$@"; do
     --version=*)  VERSION="${arg#*=}" ;;
     --ufw=*)      UFW_MODE="${arg#*=}" ;;
     --yes|-y)     ASSUME_YES=1; INTERACTIVE=0 ;;
-    --help|-h)    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --help|-h)    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)            die "unknown argument: $arg (try --help)" ;;
   esac
 done
