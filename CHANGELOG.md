@@ -1,74 +1,8 @@
-# Changelog
+# 更新日志
 
-All notable changes to this fork are documented here. Format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the upstream history below is kept in
-its original language.
+本项目的重要变更记录在此文件中，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-## [Unreleased] - next image (1.0.1)
-
-### Fixed
-
-- **`go vet ./...` failed: the agent tests did not compile.** `workerSystem` gained a run-budget
-  argument and the three calls in `agent/prompt_test.go` were left behind, so package `agent`
-  failed to build and its whole suite was unrunnable - `go build ./...` was green, which is why
-  it went unnoticed. The calls pass the budget again. A second assertion failed as soon as the
-  package compiled: the default planner prompt now ends with the code-owned language rule, so
-  it is no longer exactly `DEFAULT`. `go vet ./...` is clean on this branch again.
-- **The published image answered `/api/version` with `dev`.** The binary inside the image was
-  built without `-X main.version`, so it could not tell you what you were running. The build
-  now stamps the version and refuses to continue if the binary does not carry it.
-- **The published image was `linux/arm64` only.** It was built on an ARM host, so `amd64`
-  machines found no matching image. `scripts/build-images.sh` builds one binary per architecture
-  and asks buildx for a manifest list.
-- **The UI opened in Chinese.** `DEFAULT_LOCALE` was `zh-CN`, `resolveLocale()` mapped every
-  unknown value to Chinese, the tab read "ARTEX — 自主渗透测试控制台" and `<html lang>` said
-  `zh-CN`. English is now the default and Chinese is available on demand.
-- **The agents wrote in Chinese regardless of the task.** The prompt templates ship in Chinese;
-  a code-owned language rule now makes them answer in the language of the objective, English by
-  default, without translating tool output.
-- **`deploy/install.sh` could not finish a clean install.** It called `pick_to` before defining
-  it, so under `set -e` the installer died right after writing `.env`, before pulling a single
-  file: no compose, no stack. Every install from the published repository stopped at step 5.
-  The helper is defined before its first use now, and the installer runs to the end on a clean
-  Ubuntu 24.04 arm64 host.
-- **The installer printed mojibake and mixed languages.** The Spanish strings were double-encoded
-  (`Â¿Tienes`, `levÃ¡ntame`), and the release ships documentation in English, so the wizard,
-  its messages and the final summary are in English now.
-
-### Added
-
-- `deploy/`: installer with a wizard (checks the machine, asks for domain, TLS with Caddy or
-  nginx, ACME email, new or existing PostgreSQL), three compose variants, a Caddyfile and an
-  nginx + certbot setup. `--yes` and flags for unattended installs; idempotent.
-- `docs/DEPLOYMENT.md`: requirements, installer reference, manual path, amd64 vs arm64 notes and
-  the two firewall layers on Oracle Cloud.
-- `docs/TEST-TARGETS.md`: which public playgrounds a functional test may use, the mandatory
-  "check the target from the host first" step, and what each one answered on 2026-12-09 -
-  including two targets that are not usable today (`testphp.vulnweb.com` is down, `scanme.nmap.org`
-  is unreachable from the datacentre even without ARTEX in the path) so the next run does not
-  mistake a dead target for a product defect. Also records how to prove egress goes through the
-  proxy pool (the exit IP has to change) and why `mullvad_exit_ip: false` is expected there.
-- **Container sandbox as the default deployment.** `deploy/compose.sandbox.yaml` adds the
-  topology the panel needs to run every tool call in a throwaway `artex-sbx-*` container: two
-  networks with fixed subnets (`artex-internal`, `artex-sandbox`), a fixed panel IP so the
-  gateway reaches the recording proxy at `172.16.16.10:8788` without publishing 8788, the
-  docker-socket-proxy and the gateway with `/dev/net/tun`. The proxy containers are compose
-  profiles (`--profile caddy|nginx`), so one file covers all three TLS choices.
-- **`deploy/install.sh --sandbox=docker|local`** (default `docker`): generates the two internal
-  tokens, chooses subnets that do not collide with the host routes, creates the sandbox network
-  with the fixed subnet and ICC disabled, enables and persists `net.ipv4.ip_forward`, pulls the
-  sandbox image on the host (the Docker API proxy does not allow pulls, so a missing image was a
-  404 at the first task), and then verifies socket-proxy health, the gateway container, the
-  panel's `[sandbox] mode=docker` line and the absence of gateway policy-sync errors.
-- `docs/ARM64.md`: a full clean-install walkthrough on an Oracle Ampere instance, with measured
-  resource use and the traps we hit.
-- `scripts/build-images.sh`: multi-arch image builds with the version stamped in.
-
-### Known limitations
-
-- Spanish and Portuguese UI are not translated yet: work happens on `i18n/es` and `i18n/pt`.
-- Container sandbox mode (`ARTEX_SANDBOX_MODE=docker`) is verified on the development host but
-  not yet on the ARM64 test server.
+## [Unreleased]
 
 ## [0.3.39] - 2026-12-09
 
@@ -1118,6 +1052,15 @@ its original language.
 - [@neouks](https://github.com/neouks)
 
 ## [0.3.2] - 2026-08-20
+
+### Fixed
+
+- **Findings were recorded and never written up.** On a fresh install the first LLM profile saved
+  was not marked active, so there was no global provider, the chat agent was never built, and every
+  triggered run - the reporter above all - was dropped without a log line while its trigger still
+  showed a fresh `last_fire`. The first profile saved is now the active one, a missing provider is
+  logged, and the reporter's trigger also fires `on_finding` so a finding recorded by any path asks
+  for its report.
 
 ### Added
 
