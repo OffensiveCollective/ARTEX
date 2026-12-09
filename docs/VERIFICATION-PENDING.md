@@ -117,3 +117,24 @@ reporter trigger fires `OnFinding` as well (commit a883e9a).
    greater than zero.
 5. Negative case: start with no profile at all and confirm the activity shows the dropped trigger
    instead of silence.
+
+---
+
+## Version stamp - verified 2026-12-09
+
+Built from this branch with `VERSION=1.0.1` and started against a throwaway database:
+
+```
+$ ./dist/release/artex-linux-arm64 -addr 127.0.0.1:18087
+  版本 1.0.1  ·  linux/arm64  ·  go1.26.11  ·  监听 127.0.0.1:18087
+
+$ curl -s http://127.0.0.1:18087/api/health
+  {"ok":true}
+```
+
+Both architectures compile from the same tree (`linux/arm64` 46,858,402 bytes, `linux/amd64`
+49,279,138 bytes, 23 occurrences of `1.0.1` in each), so the image built on top will not answer
+`dev` again. `/api/version` needs a token (401 without it), which is why the banner above is the
+evidence.
+
+Still to check on the built image: `docker manifest inspect` showing `amd64` and `arm64`.
