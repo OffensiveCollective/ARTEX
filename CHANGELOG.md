@@ -42,6 +42,12 @@ its original language.
   nginx + certbot setup. `--yes` and flags for unattended installs; idempotent.
 - `docs/DEPLOYMENT.md`: requirements, installer reference, manual path, amd64 vs arm64 notes and
   the two firewall layers on Oracle Cloud.
+- `docs/TEST-TARGETS.md`: which public playgrounds a functional test may use, the mandatory
+  "check the target from the host first" step, and what each one answered on 2026-12-09 -
+  including two targets that are not usable today (`testphp.vulnweb.com` is down, `scanme.nmap.org`
+  is unreachable from the datacentre even without ARTEX in the path) so the next run does not
+  mistake a dead target for a product defect. Also records how to prove egress goes through the
+  proxy pool (the exit IP has to change) and why `mullvad_exit_ip: false` is expected there.
 - **Container sandbox as the default deployment.** `deploy/compose.sandbox.yaml` adds the
   topology the panel needs to run every tool call in a throwaway `artex-sbx-*` container: two
   networks with fixed subnets (`artex-internal`, `artex-sandbox`), a fixed panel IP so the
