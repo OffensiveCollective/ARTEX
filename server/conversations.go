@@ -765,7 +765,14 @@ func (s *Server) StartTriggeredRunWithConversation(agentKey, title, message stri
 }
 
 func (s *Server) startTriggeredRun(agentKey, title, message string, taskID int64, mergeable bool, taskDesc, taskGoal string, conversationID int64) {
-	if s.m.pg == nil || s.chatAgentRef() == nil {
+	if s.m.pg == nil {
+		return
+	}
+	// No global provider means no chat agent, and a triggered run (the reporter above all) would
+	// vanish: the trigger is already marked as fired, so the operator sees a fired trigger and
+	// nothing else. Say it out loud instead of returning in silence.
+	if s.chatAgentRef() == nil {
+		log.Printf("[trigger] %s: run dropped, no LLM provider active (configure and activate a profile)", agentKey)
 		return
 	}
 	// A trigger body can outlive a prompt/trigger migration when it was queued

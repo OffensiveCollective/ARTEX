@@ -1070,9 +1070,13 @@ func (s *Server) seedReporterAgent() {
 	}
 	// 触发器：report_finding 被调用即触发（工具返回 "finding recorded: <id>" 带上 finding_id，
 	// 任务 id 也在触发消息里）。
+	// OnToolCall covers report_finding; OnFinding covers every other path that records a finding
+	// (a worker writing it directly, an import). Without it a finding could sit in the database
+	// with no report for ever - which is exactly what happened on a fresh install.
 	if _, err := s.m.pg.CreateTrigger(&db.AgentTrigger{
 		AgentKey:        "reporter",
 		Enabled:         true,
+		OnFinding:       true,
 		OnToolCall:      true,
 		ToolNames:       []string{"report_finding"},
 		ToolCallMessage: reporterToolCallMessage,

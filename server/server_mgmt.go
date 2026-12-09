@@ -1864,6 +1864,17 @@ func (s *Server) pgSaveProfile(w http.ResponseWriter, r *http.Request) {
 	// the active profile too: the global fallback and explicit task chains must
 	// repopulate the same provider-cache entry and therefore share one limiter.
 	s.invalidateProfileAgents()
+	// A fresh install has no active profile, and without one there is no global provider:
+	// applyLLM never builds the chat agent, so every triggered run (the reporter included)
+	// is dropped without a trace and findings are recorded but never written up. The first
+	// profile saved becomes the active one, which is what the operator means anyway.
+	if act, aerr := pg.ActiveProfile(); aerr == nil && act == nil {
+		if err := pg.SetActiveProfile(id); err != nil {
+			log.Printf("[llm] no pude marcar el perfil %d como activo: %v", id, err)
+		} else {
+			log.Printf("[llm] sin perfil activo: el perfil %d pasa a ser el global", id)
+		}
+	}
 	// Hot-apply. Not just when the ACTIVE profile changed: with failover on, any
 	// profile's key/model/priority/pool_exclude edit reshapes the chain, so the
 	// engine's provider has to be rebuilt either way.
