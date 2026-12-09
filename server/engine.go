@@ -835,15 +835,24 @@ func (e *Engine) Run(ctx context.Context, t *Task) {
 	runTaskRoutine(rt, func(loopCtx context.Context) { e.plannerLoop(loopCtx, t) })
 	e.ReconcileWorkers(t)
 	e.startDeadlineCoordinator(ctx, t) // 任务级超时定时器(仅 timeout>0;去重)
-	// 仅在「完全没有活动意图(open+running)」时才 kick 首轮规划。带种子意图的任务:种子已
-	// 是 open,或已被上面刚起的 worker 抢先 claim 成 running——两种都算「有活干」,一律跳过
-	// 首轮 planner,worker 直接领种子意图开跑,跑完由 NotifyDone/心跳唤醒 planner。
-	// ⚠️ 不能用 Frontier(只数 open):worker 领取(open→running)与本检查存在竞态,会误 kick。
-	// 重启自动恢复时也可能只剩 running 意图,同样应跳过。
-	if has, _ := t.Store.HasActiveIntent(); !has {
+	// The first planning round always runs, seed intent or not (P-01).
+	//
+	// It used to be skipped whenever an intent was already open or running, which is exactly
+	// what a seeded task looks like: the worker grabbed the seed and the planner never planned.
+	// A task whose only intent is "do the whole engagement" then burned its run trying to
+	// execute an objective as if it were one step, and nothing ever decomposed it.
+	//
+	// The seed is only a starting point now: the worker starts on it while the planner does its
+	// own round, so the task gets real goals and intents instead of one impossible one.
+	if firstPlanningRoundWanted() {
 		t.Notify() // kick the first planning round (acted on once LLM is ready)
 	}
 }
+
+// firstPlanningRoundWanted reports whether a task should get its first planning round as soon
+// as it starts. It is a function, not a literal true, so the intent is named and testable: the
+// answer no longer depends on whether something is already running.
+func firstPlanningRoundWanted() bool { return true }
 
 // workerSlotsForTask preserves an explicit task concurrency override. Tasks
 // using the global default inherit its model pools and their pinned profiles.
