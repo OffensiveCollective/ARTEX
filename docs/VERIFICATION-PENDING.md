@@ -138,3 +138,27 @@ Both architectures compile from the same tree (`linux/arm64` 46,858,402 bytes, `
 evidence.
 
 Still to check on the built image: `docker manifest inspect` showing `amd64` and `arm64`.
+
+---
+
+## Release assets - built and verified 2026-12-09
+
+```
+artex-darwin-amd64.zip     910b239dd835df0aec324a9900377473a36878ba447c73123f815f754bfda6a8
+artex-darwin-arm64.zip     a624d009ff5cb3196d8fb3b3f6a6ec1773189e13a7f84564bb2278e2ff1ea8a2
+artex-linux-amd64.zip      54b440ecdfc38aac7b5490c5f61e0cc43c9a807f845595dc3b2b4c843610c97c
+artex-linux-arm64.zip      9dead931beafffdef539a051e3291a3d031850454409340e0d2c11016dab4878
+artex-windows-amd64.zip    d5916e8a8340cad8d820cbeb6636a407c04cd26f406bdce6fabf458b4211855a
+```
+
+`sha256sum -c SHA256SUMS` on all five: OK. Built from this branch with `VERSION=1.0.1`, so the
+release upload is a matter of attaching them.
+
+## What still blocks the release
+
+Two gates and the publication itself need the panel image:
+
+1. `docker manifest inspect` must list `amd64` and `arm64` for the three images.
+2. The reporter fix has to be seen writing a report on a deployment built from this branch.
+
+Both wait for the operator's authorisation to build. Nothing else is pending.
