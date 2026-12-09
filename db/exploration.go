@@ -811,6 +811,16 @@ WHERE exploration_id=$1 AND kind='intent' AND state IN ('done','blocked','exhaus
 // CountOpenIntents counts this exploration's open intents — graph_overview's
 // frontier_open, so the planner knows open_intents (capped at the top-N by
 // priority) is a truncated view and there may be more claimable work.
+// HasAnyIntent reports whether the exploration ever had an intent, in any state.
+// It separates a task that ran and drained its frontier (safe to close) from one
+// that never planned at all - goals agent not finished, or the operator abandoned
+// every goal - which must not be closed as if it were done.
+func (s *ExplorationStore) HasAnyIntent() (bool, error) {
+	var n int
+	err := s.db.QueryRow(`SELECT count(*) FROM exploration_nodes WHERE exploration_id=$1 AND kind=$2`, s.expID, KindIntent).Scan(&n)
+	return n > 0, err
+}
+
 func (s *ExplorationStore) CountOpenIntents() (int, error) {
 	var n int
 	err := s.db.QueryRow(`SELECT COUNT(*) FROM exploration_nodes
@@ -2104,4 +2114,13 @@ func (s *ExplorationStore) ActivityByIDsForTerminalIntents(ids []int64) ([]Activ
 // exploration node is deleted). taskID and nodeID may be 0 (stored as NULL).
 func (s *ExplorationStore) AddStandaloneFinding(taskID, nodeID int64, vulnclass, name, severity, summary, evidence, worker string, assetIDs []int64) (int64, error) {
 	return s.db.AddFinding(taskID, nodeID, vulnclass, name, severity, summary, evidence, worker, assetIDs)
+}
+
+// FindingReportByNodeID returns the stored report of the finding attached to an
+// exploration node. prove_goal uses it to refuse proving a goal with a finding
+// nobody has documented: a finding with an empty report is a note, not proof.
+func (s *ExplorationStore) FindingReportByNodeID(nodeID int64) (string, error) {
+	var report string
+	err := s.db.QueryRow(`SELECT coalesce(report,'') FROM findings WHERE node_id=$1`, nodeID).Scan(&report)
+	return report, err
 }

@@ -112,6 +112,37 @@ func (e *Engine) stampFirstRun(t *Task) {
 	}
 }
 
+
+// refreshDeadline re-reads deadline_at from PG and updates the cached value, so
+// extending a running task in the database takes effect without a restart. The
+// coordinator used to work from a deadline cached at load time.
+func (e *Engine) refreshDeadline(t *Task) {
+	if t == nil || e.m == nil || e.m.pg == nil {
+		return
+	}
+	id, err := strconv.ParseInt(t.ID, 10, 64)
+	if err != nil {
+		return
+	}
+	pt, err := e.m.pg.GetTask(id)
+	if err != nil || pt == nil {
+		return
+	}
+	var dl int64
+	if pt.DeadlineAt != nil {
+		dl = pt.DeadlineAt.Unix()
+	}
+	if dl == e.taskDeadline(t) {
+		return
+	}
+	if dl > 0 {
+		e.deadline.Store(t.ID, dl)
+	} else {
+		e.deadline.Delete(t.ID)
+	}
+	t.updateLifecycle(func(state *taskLifecycleState) { state.DeadlineAt = dl })
+}
+
 // clockCtx layers the task's TaskClock (absolute deadline) onto a run's context so
 // worker/planner can clamp their wall-clock budget and pick per-run vs task-timeout
 // wrap-up words. final marks the coordinator-driven terminal planner round.
@@ -127,7 +158,7 @@ func (e *Engine) clockCtx(base context.Context, t *Task, final bool) context.Con
 
 func needsNoResultCoordinator(t *Task) bool {
 	state := t.lifecycleSnapshot()
-	return t.NoResultSeconds > 0 && (state.NoResultCheckedAt == 0 || state.StopReason == db.StopReasonNoResult)
+	return state.NoResultSeconds > 0 && (state.NoResultCheckedAt == 0 || state.StopReason == db.StopReasonNoResult)
 }
 
 // startDeadlineCoordinator launches the per-task deadline timer once (idempotent).
@@ -161,6 +192,29 @@ func (e *Engine) startDeadlineCoordinator(ctx context.Context, t *Task) {
 	})
 }
 
+// refreshNoResultOptions re-reads the no_result_* options from PG so a change made
+// while the task runs takes effect without a restart. The values used to be read
+// once when the task was loaded, which meant an operator had to restart the panel
+// to change its mind about an in-flight task.
+func (e *Engine) refreshNoResultOptions(t *Task) {
+	if t == nil || e.m == nil || e.m.pg == nil {
+		return
+	}
+	id, err := strconv.ParseInt(t.ID, 10, 64)
+	if err != nil {
+		return
+	}
+	pt, err := e.m.pg.GetTask(id)
+	if err != nil || pt == nil {
+		return
+	}
+	t.updateLifecycle(func(s *taskLifecycleState) {
+		s.NoResultSeconds = pt.NoResultSeconds
+		s.NoResultMinFindings = pt.NoResultMinFindings
+		s.NoResultMinSeverity = pt.NoResultMinSeverity
+	})
+}
+
 // deadlineCoordinator watches both the absolute deadline and the one-shot active
 // runtime checkpoint. Only the absolute deadline keeps counting through pauses.
 func (e *Engine) deadlineCoordinator(ctx context.Context, t *Task) {
@@ -168,6 +222,10 @@ func (e *Engine) deadlineCoordinator(ctx context.Context, t *Task) {
 		if ctx.Err() != nil || isTerminalStatus(e.m.TaskStatus(t.ID)) {
 			return
 		}
+		// Re-read the mutable task options from PG on every tick: a value changed
+		// while the task runs must take effect without a restart.
+		e.refreshNoResultOptions(t)
+		e.refreshDeadline(t)
 		state := t.lifecycleSnapshot()
 		if state.NoResultCheckedAt > 0 && state.StopReason == db.StopReasonNoResult {
 			// Recover a committed failed checkpoint interrupted during settling.
@@ -185,8 +243,8 @@ func (e *Engine) deadlineCoordinator(ctx context.Context, t *Task) {
 		} else if t.TimeoutSeconds > 0 {
 			nap = deadlinePollInterval
 		}
-		if t.NoResultSeconds > 0 && state.NoResultCheckedAt == 0 {
-			remaining := noResultRemaining(t.NoResultSeconds, state, time.Now().Unix())
+		if state.NoResultSeconds > 0 && state.NoResultCheckedAt == 0 {
+			remaining := noResultRemaining(state.NoResultSeconds, state, time.Now().Unix())
 			if remaining <= 0 {
 				stop, err := e.checkNoResultCheckpoint(t)
 				if err != nil {
@@ -200,7 +258,7 @@ func (e *Engine) deadlineCoordinator(ctx context.Context, t *Task) {
 				nap = min(nap, remaining)
 			}
 		}
-		if t.TimeoutSeconds <= 0 && (t.NoResultSeconds <= 0 || t.lifecycleSnapshot().NoResultCheckedAt > 0) {
+		if t.TimeoutSeconds <= 0 && (state.NoResultSeconds <= 0 || t.lifecycleSnapshot().NoResultCheckedAt > 0) {
 			return
 		}
 		if sleepCtx(ctx, nap) {
@@ -215,15 +273,15 @@ func (e *Engine) checkNoResultCheckpoint(t *Task) (bool, error) {
 	e.m.taskStateMu.Lock()
 	defer e.m.taskStateMu.Unlock()
 	state := t.lifecycleSnapshot()
-	if state.NoResultCheckedAt > 0 || isTerminalStatus(state.Status) || noResultRemaining(t.NoResultSeconds, state, time.Now().Unix()) > 0 {
+	if state.NoResultCheckedAt > 0 || isTerminalStatus(state.Status) || noResultRemaining(state.NoResultSeconds, state, time.Now().Unix()) > 0 {
 		return false, nil
 	}
 	id, err := strconv.ParseInt(t.ID, 10, 64)
 	if err != nil {
 		return false, err
 	}
-	minimum := max(1, t.NoResultMinFindings)
-	count, stop, checked, err := e.m.pg.CheckNoResultCheckpoint(context.Background(), id, minimum, t.NoResultMinSeverity)
+	minimum := max(1, state.NoResultMinFindings)
+	count, stop, checked, err := e.m.pg.CheckNoResultCheckpoint(context.Background(), id, minimum, state.NoResultMinSeverity)
 	if err != nil || checked == nil {
 		return false, err
 	}
@@ -233,7 +291,7 @@ func (e *Engine) checkNoResultCheckpoint(t *Task) (bool, error) {
 			s.StopReason = db.StopReasonNoResult
 		}
 	})
-	severity := t.NoResultMinSeverity
+	severity := state.NoResultMinSeverity
 	if severity == "" {
 		severity = "不限"
 	} else {
