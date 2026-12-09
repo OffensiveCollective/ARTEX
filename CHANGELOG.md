@@ -1,8 +1,42 @@
-# 更新日志
+# Changelog
 
-本项目的重要变更记录在此文件中，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
+All notable changes to this fork are documented here. Format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the upstream history below is kept in
+its original language.
 
-## [Unreleased]
+## [Unreleased] - next image (1.0.1)
+
+### Fixed
+
+- **The published image answered `/api/version` with `dev`.** The binary inside the image was
+  built without `-X main.version`, so it could not tell you what you were running. The build
+  now stamps the version and refuses to continue if the binary does not carry it.
+- **The published image was `linux/arm64` only.** It was built on an ARM host, so `amd64`
+  machines found no matching image. `scripts/build-images.sh` builds one binary per architecture
+  and asks buildx for a manifest list.
+- **The UI opened in Chinese.** `DEFAULT_LOCALE` was `zh-CN`, `resolveLocale()` mapped every
+  unknown value to Chinese, the tab read "ARTEX — 自主渗透测试控制台" and `<html lang>` said
+  `zh-CN`. English is now the default and Chinese is available on demand.
+- **The agents wrote in Chinese regardless of the task.** The prompt templates ship in Chinese;
+  a code-owned language rule now makes them answer in the language of the objective, English by
+  default, without translating tool output.
+
+### Added
+
+- `deploy/`: installer with a wizard (checks the machine, asks for domain, TLS with Caddy or
+  nginx, ACME email, new or existing PostgreSQL), three compose variants, a Caddyfile and an
+  nginx + certbot setup. `--yes` and flags for unattended installs; idempotent.
+- `docs/DEPLOYMENT.md`: requirements, installer reference, manual path, amd64 vs arm64 notes and
+  the two firewall layers on Oracle Cloud.
+- `docs/ARM64.md`: a full clean-install walkthrough on an Oracle Ampere instance, with measured
+  resource use and the traps we hit.
+- `scripts/build-images.sh`: multi-arch image builds with the version stamped in.
+
+### Known limitations
+
+- Spanish and Portuguese UI are not translated yet: work happens on `i18n/es` and `i18n/pt`.
+- Container sandbox mode (`ARTEX_SANDBOX_MODE=docker`) is verified on the development host but
+  not yet on the ARM64 test server.
 
 ## [0.3.39] - 2026-12-09
 
