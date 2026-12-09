@@ -1,0 +1,95 @@
+# Verification pending a production-like environment
+
+This page exists so nothing is left waiting in someone's head. Everything below is **already
+implemented and committed** in this branch; what is missing is running it against a real
+environment and recording the result.
+
+The test panel runs the published `1.0.0` image, which does not contain these changes. A dev image
+built from this branch is enough to run them; it does not have to be published.
+
+---
+
+## P-01 - the first planning round runs with a seed intent
+
+**Status:** fixed in code (`server/engine.go`, `firstPlanningRoundWanted`).
+**Why it was wrong:** a seeded task skipped the first planner round, so the worker executed the
+operator's objective as if it were one step and nothing decomposed it.
+
+**To verify:**
+
+1. Create a task with `seed_first_intent: true` and a broad objective.
+2. Watch the panel log: the planning round must appear (`[planner] ... 规划中`) **and** the worker
+   must claim the seed intent at the same time.
+3. Confirm the task ends with several goals written by the goals agent, not just the seed.
+
+**Pass:** planner round logged before the seed intent finishes, and goals > 1 for a broad
+objective. **Fail:** no planner round until the seed finishes.
+
+---
+
+## P-07 - a task does not close with findings that have no report
+
+**Status:** fixed in code (`server/engine.go`, `ExplorationStore.CountUndocumentedFindings`).
+**Why it was wrong:** closing only required "no open goal, no active intent, ever had one", so a
+task could close in seconds with findings nobody had written up.
+
+**To verify:**
+
+1. Run a task until it produces a finding and write no report for it.
+2. Cancel or let the goals drain so the close condition is reached.
+3. The task must stay open and show once: "*N hallazgo(s) sin informe: la tarea no se cierra hasta
+   que se documenten*".
+4. Write the report: the next evaluation closes the task.
+5. To check the safety valve: leave the findings undocu­mented and confirm the task closes on the
+   second evaluation with the log line `[close] task N se cierra con M hallazgo(s) sin informe`.
+
+**Pass:** blocked once, message present, closes after the report. **Fail:** closes while the report
+is missing, or never closes at all.
+
+---
+
+## P-08 - exhausted intents: measure before and after
+
+**Status:** half done. The reason is recorded (#261), the worker is told its run budget (#268) and
+the agent budgets from the old test stack are ported (worker 40 turns / 1800 s, planner 30 / 1800,
+reporter 30 / 1200, and the rest). **The measurement is missing.**
+
+**Baseline to beat** (old test stack, upstream defaults): task 30 had 28 exhausted intents against
+29 done; task 28 had 11 exhausted. Roughly half the workers' work was thrown away.
+
+**To measure:**
+
+1. With the new budget in place, run 3 tasks of similar scope against an allowed target.
+2. For each, record: intents done, intents exhausted, and the reason recorded for each exhausted
+   one (`exhausted_reason`).
+3. Compare against the baseline above.
+
+**Pass:** exhausted intents clearly below half, and every exhausted intent has a reason an operator
+can act on. **Fail:** ratio unchanged - then the next step is the criterion itself: split the intent
+before it runs out, or hand the partial result back as a fact the planner can reuse.
+
+---
+
+## Also waiting on an image
+
+| Change | What to verify |
+|---|---|
+| Multi-arch build | `docker pull` + `docker manifest inspect` shows `amd64` and `arm64`; boot on one of each |
+| Version stamp | `/api/version` answers `1.0.1`, not `dev` |
+| English by default | UI opens in English, tab title in English, Chinese only when selected |
+| Agent language | a task with an English objective produces English goals, facts and reports |
+| Agent names | the twelve agents have English names in the agent manager |
+| curl wrapper | `docker exec artex curl https://api.ipify.org` answers with a pool address, `ARTEX_RAW=1` with the server's |
+| Sandbox mode | `ARTEX_SANDBOX_MODE=docker` on the ARM64 host: sandbox created by the panel, tools run inside, egress through the pool |
+
+---
+
+## What is needed to run all of this
+
+A dev image from this branch, pushed nowhere:
+
+```bash
+VERSION=dev PLATFORMS=linux/arm64 PUSH=0 ./scripts/build-images.sh
+```
+
+and a test panel pointed at it. No release, no tag, no publication.
