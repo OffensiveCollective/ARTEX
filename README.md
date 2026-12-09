@@ -1,3 +1,9 @@
+<!-- fork notice -->
+> **ARTEX** - this repository is a fork maintained by [OffensiveCollective], based on
+> [ARTEX](https://github.com/RuoJi6/ARTEX) by **RuoJi6** (upstream v0.3.39, commit 74bdd6d).
+> Own version line starts at **1.0.0**. License AGPL-3.0, same as upstream.
+> See [FORK.md](FORK.md) for what this fork adds and what it does not claim.
+
 <div align="center">
 
 # ARTEX
