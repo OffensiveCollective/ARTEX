@@ -28,13 +28,14 @@ func TestRenderSystemOverrideAndFallback(t *testing.T) {
 		}
 		return "", false
 	}
-	if got := renderSystem("planner", "DEFAULT", PlannerVars{Goal: "拿下X", Scope: "*.x.com"}); got != "目标:拿下X 范围:*.x.com" {
+	// The rendered body is what the override says; the language rule is appended after it.
+	if got := renderSystem("planner", "DEFAULT", PlannerVars{Goal: "拿下X", Scope: "*.x.com"}); !strings.HasPrefix(got, "目标:拿下X 范围:*.x.com") {
 		t.Fatalf("override render: %q", got)
 	}
 
 	// override referencing a non-catalog var → execution error → fallback to default
 	PromptOverride = func(k string) (string, bool) { return "{{.NotInCatalog}}", true }
-	if got := renderSystem("planner", "DEFAULT", PlannerVars{Goal: "x"}); got != "DEFAULT" {
+	if got := renderSystem("planner", "DEFAULT", PlannerVars{Goal: "x"}); !strings.HasPrefix(got, "DEFAULT") {
 		t.Fatalf("bad var should fall back to default, got %q", got)
 	}
 
