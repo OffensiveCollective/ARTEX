@@ -11,8 +11,14 @@ func TestRenderSystemOverrideAndFallback(t *testing.T) {
 
 	// no override → built-in default
 	PromptOverride = nil
-	if got := renderSystem("planner", "DEFAULT", PlannerVars{Goal: "g"}); got != "DEFAULT" {
-		t.Fatalf("no override should give default, got %q", got)
+	// Without an override the built-in template is the body; the code-owned language rule is
+	// appended to every system prompt, so the result is that body plus the tail, never the body
+	// alone.
+	if got := renderSystem("planner", "DEFAULT", PlannerVars{Goal: "g"}); !strings.HasPrefix(got, "DEFAULT") {
+		t.Fatalf("no override should give the built-in default, got %q", got)
+	}
+	if got := renderSystem("planner", "DEFAULT", PlannerVars{Goal: "g"}); !strings.Contains(got, "LANGUAGE (code-owned") {
+		t.Fatalf("system prompt missing the code-owned language rule: %q", got)
 	}
 
 	// override → rendered with vars
