@@ -1,0 +1,210 @@
+name: artex
+
+# ARTEX with the container sandbox.
+#
+#   artex-internal : postgres + docker-socket-proxy + panel (and nothing else)
+#   artex-sandbox  : the network where the panel creates the ephemeral artex-sbx-* containers
+#
+# The tool chain lives in the sandbox image, not in the panel image, so every agent command runs
+# in a throwaway container instead of inside the control plane.
+#
+# Why the fixed addresses:
+#   - artex-internal gets a fixed subnet because the gateway runs with network_mode: host and has
+#     to know which ranges belong to ARTEX itself (it blocks them for the sandbox).
+#   - the panel gets a fixed IP so the gateway can hand the captured traffic to the recording proxy
+#     at ARTEX_PANEL_IP:8788 without publishing 8788 on the host.
+#
+# The proxy containers are profiles: `--profile caddy`, `--profile nginx`, or none of them.
+# deploy/install.sh picks the profile from --proxy=.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: artex
+      POSTGRES_PASSWORD: ${ARTEX_PG_PASSWORD}
+      POSTGRES_DB: artex
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [artex-internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artex -d artex"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Narrows the Docker API the panel can use: authentication, read-only socket, no host ports, only
+  # the calls needed to manage artex-sbx-* containers. It is never reachable from artex-sandbox.
+  docker-socket-proxy:
+    image: ghcr.io/offensivecollective/artex-panel:${ARTEX_VERSION}
+    entrypoint: ["/app/artex"]
+    command: ["docker-proxy"]
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      ARTEX_DOCKER_PROXY_LISTEN: ":2375"
+      ARTEX_DOCKER_PROXY_SOCKET: "/var/run/docker.sock"
+      ARTEX_DOCKER_PROXY_TOKEN: ${ARTEX_DOCKER_PROXY_TOKEN:?ARTEX_DOCKER_PROXY_TOKEN is missing - run deploy/install.sh}
+      ARTEX_HOST_DATA_DIR: ${ARTEX_DIR}/data
+      ARTEX_SANDBOX_NETWORK: ${ARTEX_SANDBOX_NETWORK:-artex-sandbox}
+      ARTEX_SANDBOX_ALLOW_NET_RAW: ${ARTEX_SANDBOX_ALLOW_NET_RAW:-true}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      artex-internal:
+        aliases: [docker-socket-proxy]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    mem_limit: 128m
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD-SHELL", "curl --noproxy '*' -fsS --max-time 3 -H \"X-Artex-Docker-Token: $${ARTEX_DOCKER_PROXY_TOKEN}\" http://127.0.0.1:2375/_ping >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  artex:
+    image: ghcr.io/offensivecollective/artex-panel:${ARTEX_VERSION}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      docker-socket-proxy:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      # Written by deploy/install.sh: container mode points at the postgres service, external mode
+      # carries the DSN you supplied.
+      ARTEX_PG_DSN: ${ARTEX_PG_DSN:?ARTEX_PG_DSN is missing - run deploy/install.sh}
+      ARTEX_HOST_DATA_DIR: ${ARTEX_DIR}/data
+      # container sandbox
+      ARTEX_SANDBOX_MODE: docker
+      ARTEX_DOCKER_HOST: http://docker-socket-proxy:2375
+      ARTEX_DOCKER_PROXY_TOKEN: ${ARTEX_DOCKER_PROXY_TOKEN:?ARTEX_DOCKER_PROXY_TOKEN is missing - run deploy/install.sh}
+      ARTEX_SANDBOX_IMAGE: ${ARTEX_SANDBOX_IMAGE:?ARTEX_SANDBOX_IMAGE is missing - run deploy/install.sh}
+      ARTEX_SANDBOX_NETWORK: ${ARTEX_SANDBOX_NETWORK:-artex-sandbox}
+      ARTEX_SANDBOX_ALLOW_NET_RAW: ${ARTEX_SANDBOX_ALLOW_NET_RAW:-true}
+      ARTEX_SANDBOX_SUBNET: ${ARTEX_SANDBOX_SUBNET:-172.16.100.0/24}
+      ARTEX_SANDBOX_GATEWAY: ${ARTEX_SANDBOX_GATEWAY:-172.16.100.1}
+      ARTEX_SANDBOX_PROXY_URL: ${ARTEX_SANDBOX_PROXY_URL:-auto}
+      ARTEX_TOOL_MEMORY_LIMIT_MB: ${ARTEX_TOOL_MEMORY_LIMIT_MB:-2048}
+      ARTEX_TOOL_TIMEOUT_S: ${ARTEX_TOOL_TIMEOUT_S:-120}
+      ARTEX_TOOL_PIDS_LIMIT: ${ARTEX_TOOL_PIDS_LIMIT:-256}
+      # shared secret with the gateway for /api/internal/gateway/*
+      ARTEX_GATEWAY_TOKEN: ${ARTEX_GATEWAY_TOKEN:?ARTEX_GATEWAY_TOKEN is missing - run deploy/install.sh}
+    volumes:
+      - ${ARTEX_DIR}/data:/app/data
+      # the panel's curl egresses through the recording proxy, which egresses through the proxy pool
+      - ${ARTEX_DIR}/tools/curl:/usr/local/bin/curl:ro
+    networks:
+      artex-internal:
+        ipv4_address: ${ARTEX_PANEL_IP:-172.16.16.10}
+    # Loopback only: the proxy container reaches the panel over artex-internal, and the gateway
+    # (host network) reaches it on 127.0.0.1. With --proxy=none the installer sets
+    # ARTEX_BIND_ADDR=0.0.0.0 so the panel is published on :8787.
+    ports:
+      - "${ARTEX_BIND_ADDR:-127.0.0.1}:8787:8787"
+
+  # Transparent gateway: the only container with CAP_NET_ADMIN and a TUN device. It captures the
+  # TCP/DNS/UDP traffic of artex-sandbox, feeds the panel's recording proxy and enforces the policy
+  # the panel serves on /api/internal/gateway/policy.
+  gateway:
+    image: ghcr.io/offensivecollective/artex-gateway:${ARTEX_VERSION}
+    restart: unless-stopped
+    depends_on:
+      artex:
+        condition: service_started
+    network_mode: host
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add: [NET_ADMIN]
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      ARTEX_GATEWAY_CONTROL_URL: http://127.0.0.1:8787
+      ARTEX_GATEWAY_MITM_ADDR: ${ARTEX_PANEL_IP:-172.16.16.10}:8788
+      ARTEX_GATEWAY_MODE: ${ARTEX_GATEWAY_MODE:-tun}
+      ARTEX_GATEWAY_TOKEN: ${ARTEX_GATEWAY_TOKEN:?ARTEX_GATEWAY_TOKEN is missing - run deploy/install.sh}
+      ARTEX_SANDBOX_SUBNET: ${ARTEX_SANDBOX_SUBNET:-172.16.100.0/24}
+      ARTEX_SANDBOX_GATEWAY: ${ARTEX_SANDBOX_GATEWAY:-172.16.100.1}
+      ARTEX_SANDBOX_NETWORK: ${ARTEX_SANDBOX_NETWORK:-artex-sandbox}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+  caddy:
+    profiles: [caddy]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      artex:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      ARTEX_DOMAIN: ${ARTEX_DOMAIN}
+    volumes:
+      - ${ARTEX_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${ARTEX_DIR}/caddy/data:/data
+      - ${ARTEX_DIR}/caddy/config:/config
+    networks: [artex-internal]
+
+  nginx:
+    profiles: [nginx]
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on:
+      artex:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ARTEX_DOMAIN: ${ARTEX_DOMAIN}
+    volumes:
+      - ${ARTEX_DIR}/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ${ARTEX_DIR}/nginx/entrypoint.sh:/entrypoint.sh:ro
+      - ${ARTEX_DIR}/nginx/certbot/conf:/etc/letsencrypt
+      - ${ARTEX_DIR}/nginx/certbot/www:/var/www/certbot
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    networks: [artex-internal]
+
+  certbot:
+    profiles: [nginx]
+    image: certbot/certbot:latest
+    restart: unless-stopped
+    depends_on:
+      - nginx
+    environment:
+      ARTEX_DOMAIN: ${ARTEX_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ${ARTEX_DIR}/nginx/entrypoint-certbot.sh:/entrypoint.sh:ro
+      - ${ARTEX_DIR}/nginx/certbot/conf:/etc/letsencrypt
+      - ${ARTEX_DIR}/nginx/certbot/www:/var/www/certbot
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    networks: [artex-internal]
+
+networks:
+  artex-internal:
+    name: ${ARTEX_NETWORK_INTERNAL:-artex-internal}
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${ARTEX_INTERNAL_SUBNET:-172.16.16.0/20}
+  # Owned by deploy/install.sh, not by this file: the panel reuses it when it exists, creates it
+  # without a subnet when it does not, and the gateway can only route a subnet it knows. Compose
+  # does not create networks that no service joins, so the installer creates it with the fixed
+  # subnet, ICC disabled and the artex.managed label before bringing the stack up.
+  artex-sandbox:
+    external: true
+    name: ${ARTEX_SANDBOX_NETWORK:-artex-sandbox}
+
+volumes:
+  pgdata:

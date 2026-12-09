@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
 #
-# ARTEX - instalador para servidores limpios (amd64 y arm64)
+# ARTEX - installer for a clean server (amd64 and arm64)
 #
-# Dos formas de usarlo:
+# Two ways to use it:
 #
-#   sudo ./deploy/install.sh                    # asistente: pregunta y explica
-#   sudo ./deploy/install.sh --yes --domain=panel.example.com --email=yo@example.com
+#   sudo ./deploy/install.sh                    # wizard: asks and explains
+#   sudo ./deploy/install.sh --yes --domain=panel.example.com --email=you@example.com
 #
-# Es idempotente: si algo ya esta hecho, no lo repite. Antes de cambiar nada dice que va a
-# hacer, y en modo asistente pide confirmacion.
+# It is idempotent: something already done is not repeated. Before changing anything it prints
+# what it is going to do, and in wizard mode it asks for confirmation.
 #
 set -euo pipefail
 
-# ---------------------------------------------------------------- valores por defecto
+# ---------------------------------------------------------------- defaults
 DOMAIN="${ARTEX_DOMAIN:-}"
 EMAIL="${ACME_EMAIL:-}"
 PROXY=""            # caddy | nginx | none
 DB_MODE=""          # container | external
 DB_DSN=""
+SANDBOX=""          # docker | local
 INSTALL_DIR="${ARTEX_DIR:-/opt/artex}"
 VERSION="${ARTEX_VERSION:-1.0.0}"
 UFW_MODE="auto"     # auto | yes | no
@@ -25,13 +26,13 @@ ASSUME_YES=0
 INTERACTIVE=1
 REPO_RAW="${REPO_RAW:-https://raw.githubusercontent.com/OffensiveCollective/ARTEX/release/panel}"
 
-# ---------------------------------------------------------------- salida
+# ---------------------------------------------------------------- output
 c_reset=$'\033[0m'; c_bold=$'\033[1m'; c_dim=$'\033[2m'; c_ok=$'\033[32m'; c_warn=$'\033[33m'; c_err=$'\033[31m'
 say()  { printf '\n%s==>%s %s\n' "$c_bold" "$c_reset" "$*"; }
 ok()   { printf '    %s[ok]%s %s\n' "$c_ok" "$c_reset" "$*"; }
 warn() { printf '    %s[!]%s %s\n' "$c_warn" "$c_reset" "$*"; }
 die()  { printf '\n%s[error]%s %s\n' "$c_err" "$c_reset" "$*" >&2; exit 1; }
-ask()  { # ask <pregunta> <defecto>
+ask()  { # ask <question> <default>
   local q="$1" d="${2:-}" r
   if [ "$INTERACTIVE" = "0" ]; then printf '%s' "$d"; return; fi
   if [ -n "$d" ]; then printf '%s [%s]: ' "$q" "$d"; else printf '%s: ' "$q"; fi
@@ -39,16 +40,16 @@ ask()  { # ask <pregunta> <defecto>
   [ -z "$r" ] && r="$d"
   printf '%s' "$r"
 }
-ask_yn() { # ask_yn <pregunta> <s|n>
+ask_yn() { # ask_yn <question> <s|n>
   local q="$1" d="$2" r
   if [ "$INTERACTIVE" = "0" ]; then [ "$d" = "s" ]; return; fi
   printf '%s (%s/%s) [%s]: ' "$q" "s" "n" "$d"
   read -r r || true
   [ -z "$r" ] && r="$d"
-  case "$r" in s|S|y|Y|si|sÃ­) return 0 ;; *) return 1 ;; esac
+  case "$r" in s|S|y|Y|si|sí) return 0 ;; *) return 1 ;; esac
 }
 
-# ---------------------------------------------------------------- argumentos
+# ---------------------------------------------------------------- arguments
 for arg in "$@"; do
   case "$arg" in
     --domain=*)   DOMAIN="${arg#*=}" ;;
@@ -56,31 +57,32 @@ for arg in "$@"; do
     --proxy=*)    PROXY="${arg#*=}" ;;
     --db=*)       DB_MODE="${arg#*=}" ;;
     --db-dsn=*)   DB_DSN="${arg#*=}" ;;
+    --sandbox=*)  SANDBOX="${arg#*=}" ;;
     --dir=*)      INSTALL_DIR="${arg#*=}" ;;
     --version=*)  VERSION="${arg#*=}" ;;
     --ufw=*)      UFW_MODE="${arg#*=}" ;;
     --yes|-y)     ASSUME_YES=1; INTERACTIVE=0 ;;
     --help|-h)    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *)            die "argumento desconocido: $arg (usa --help)" ;;
+    *)            die "unknown argument: $arg (try --help)" ;;
   esac
 done
 [ "$ASSUME_YES" = "1" ] && INTERACTIVE=0
 [ ! -t 0 ] && INTERACTIVE=0
 
-[ "$(id -u)" -eq 0 ] || die "hay que ejecutarlo como root:  sudo $0"
+[ "$(id -u)" -eq 0 ] || die "this has to run as root:  sudo $0"
 
-# ---------------------------------------------------------------- 1. inventario
-say "1/7 revisando el servidor"
-printf '    sistema:   %s %s\n' "$(uname -s)" "$(uname -r)"
+# ---------------------------------------------------------------- 1. inventory
+say "1/8 inspecting the server"
+printf '    system:    %s %s\n' "$(uname -s)" "$(uname -r)"
 ARCH="$(uname -m)"
 case "$ARCH" in
   x86_64)  IMG_ARCH="amd64" ;;
   aarch64|arm64) IMG_ARCH="arm64" ;;
-  *) warn "arquitectura no probada: $ARCH (las imagenes publicadas son amd64 y arm64)" ; IMG_ARCH="$ARCH" ;;
+  *) warn "untested architecture: $ARCH (the published images are amd64 and arm64)" ; IMG_ARCH="$ARCH" ;;
 esac
-printf '    maquina:   %s (%s)\n' "$ARCH" "$IMG_ARCH"
-printf '    memoria:   %s MB\n' "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)"
-printf '    disco /:   %s libres\n' "$(df -h / | awk 'NR==2{print $4}')"
+printf '    machine:   %s (%s)\n' "$ARCH" "$IMG_ARCH"
+printf '    memory:    %s MB\n' "$(awk '/MemTotal/{print int($2/1024)}' /proc/meminfo)"
+printf '    disk /:    %s free\n' "$(df -h / | awk 'NR==2{print $4}')"
 
 MISSING=""
 command -v docker >/dev/null 2>&1 || MISSING="$MISSING docker"
@@ -93,102 +95,163 @@ command -v curl    >/dev/null 2>&1 || MISSING="$MISSING curl"
 if [ -z "$MISSING" ]; then
   ok "docker $(docker --version | awk '{print $3}' | tr -d ,), compose $(docker compose version | awk '{print $4}')"
 else
-  warn "falta:$MISSING"
+  warn "missing:$MISSING"
 fi
 
-# imagen publicada para esta arquitectura
+# published image for this architecture
 if command -v docker >/dev/null 2>&1; then
   if docker manifest inspect "ghcr.io/offensivecollective/artex-panel:$VERSION" >/tmp/_manifest.json 2>/dev/null; then
     if grep -q "\"architecture\": \"$IMG_ARCH\"" /tmp/_manifest.json; then
-      ok "la imagen $VERSION existe para $IMG_ARCH"
+      ok "image $VERSION exists for $IMG_ARCH"
     else
-      warn "la imagen $VERSION no tiene variante $IMG_ARCH; habra que construirla desde el codigo"
+      warn "image $VERSION has no $IMG_ARCH variant; it would have to be built from source"
     fi
   else
-    warn "no pude consultar el manifiesto de la imagen $VERSION (sin red o imagen inexistente)"
+    warn "could not check the image manifest for $VERSION (no network, or the image does not exist)"
   fi
 fi
 
-# puertos
+# ports
 port_busy() { ss -lnt 2>/dev/null | awk '{print $4}' | grep -qE "[:.]$1\$"; }
-for p in 80 443 8787; do port_busy "$p" && warn "el puerto $p ya esta en uso en esta maquina"; done
+for p in 80 443 8787; do port_busy "$p" && warn "port $p is already in use on this machine"; done
+
+# the container sandbox needs a TUN device on the host
+if [ -e /dev/net/tun ]; then
+  ok "/dev/net/tun present (needed by the sandbox gateway)"
+else
+  warn "/dev/net/tun is missing: --sandbox=docker will not work on this host"
+fi
 
 UFW_ACTIVE=0
 command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active" && UFW_ACTIVE=1
-[ "$UFW_ACTIVE" = "1" ] && printf '    cortafuegos: ufw activo\n' || printf '    cortafuegos: ufw inactivo o ausente\n'
+[ "$UFW_ACTIVE" = "1" ] && printf '    firewall:  ufw active\n' || printf '    firewall:  ufw inactive or absent\n'
 
-# ---------------------------------------------------------------- 2. decisiones
-say "2/7 configuracion"
+# ---------------------------------------------------------------- 2. decisions
+say "2/8 configuration"
 if [ -z "$DOMAIN" ] && [ "$INTERACTIVE" = "1" ]; then
-  printf '    Â¿Tienes un dominio apuntando a esta maquina? (dejalo vacio para usar solo IP:8787)\n'
-  DOMAIN="$(ask '    dominio' '')"
+  printf '    Do you have a domain pointing at this machine? (leave empty to publish :8787 only)\n'
+  DOMAIN="$(ask '    domain' '')"
 fi
 if [ -n "$DOMAIN" ] && [ -z "$PROXY" ] && [ "$INTERACTIVE" = "1" ]; then
-  printf '    Â¿Con que quieres el certificado TLS?\n'
-  printf '      1) Caddy  - automatico, recomendado\n'
-  printf '      2) nginx  - nginx + certbot, si ya lo conoces\n'
-  printf '      3) sin TLS - solo HTTP en el puerto 8787\n'
-  sel="$(ask '    opcion' '1')"
+  printf '    Where should the TLS certificate come from?\n'
+  printf '      1) Caddy  - automatic, recommended\n'
+  printf '      2) nginx  - nginx + certbot, if you know it\n'
+  printf '      3) no TLS - plain HTTP on :8787\n'
+  sel="$(ask '    option' '1')"
   case "$sel" in 1) PROXY=caddy ;; 2) PROXY=nginx ;; 3) PROXY=none ;; *) PROXY=caddy ;; esac
 fi
 [ -n "$DOMAIN" ] && [ -z "$PROXY" ] && PROXY="caddy"
 [ -z "$DOMAIN" ] && PROXY="none"
 
 if [ "$PROXY" != "none" ] && [ -z "$EMAIL" ] && [ "$INTERACTIVE" = "1" ]; then
-  EMAIL="$(ask '    correo para Let'"'"'s Encrypt (avisos de caducidad)' '')"
+  EMAIL="$(ask '    email for Let'"'"'s Encrypt (expiry notices)' '')"
 fi
 
 if [ -z "$DB_MODE" ] && [ "$INTERACTIVE" = "1" ]; then
-  printf '    Â¿PostgreSQL?\n'
-  printf '      1) levÃ¡ntame uno en Docker (recomendado)\n'
-  printf '      2) ya tengo uno, te doy la cadena de conexion\n'
-  sel="$(ask '    opcion' '1')"
+  printf '    PostgreSQL?\n'
+  printf '      1) start one for me in Docker (recommended)\n'
+  printf '      2) I already have one, here is the connection string\n'
+  sel="$(ask '    option' '1')"
   case "$sel" in 2) DB_MODE=external ;; *) DB_MODE=container ;; esac
 fi
 [ -z "$DB_MODE" ] && DB_MODE="container"
 if [ "$DB_MODE" = "external" ] && [ -z "$DB_DSN" ]; then
-  DB_DSN="$(ask '    DSN (postgres://usuario:clave@host:5432/base?sslmode=disable)' '')"
-  [ -n "$DB_DSN" ] || die "sin DSN no puedo continuar"
+  DB_DSN="$(ask '    DSN (postgres://user:pass@host:5432/db?sslmode=disable)' '')"
+  [ -n "$DB_DSN" ] || die "no DSN, cannot continue"
 fi
 
-# ---------------------------------------------------------------- 3. resumen
-say "3/7 esto es lo que voy a hacer"
-printf '    directorio:   %s\n' "$INSTALL_DIR"
+if [ -z "$SANDBOX" ] && [ "$INTERACTIVE" = "1" ]; then
+  printf '    Sandbox for the agent tooling?\n'
+  printf '      1) docker - every tool call runs in a throwaway artex-sbx-* container (recommended)\n'
+  printf '      2) local  - tool calls run inside the panel container\n'
+  sel="$(ask '    option' '1')"
+  case "$sel" in 2) SANDBOX=local ;; *) SANDBOX=docker ;; esac
+fi
+[ -z "$SANDBOX" ] && SANDBOX="docker"
+case "$SANDBOX" in
+  docker|local) ;;
+  *) die "unsupported --sandbox=$SANDBOX (docker or local)" ;;
+esac
+
+# ---------------------------------------------------------------- 3. summary
+say "3/8 this is what I am going to do"
+printf '    directory:    %s\n' "$INSTALL_DIR"
 printf '    version:      %s\n' "$VERSION"
-printf '    dominio:      %s\n' "${DOMAIN:-(ninguno, se publica el 8787)}"
+printf '    domain:       %s\n' "${DOMAIN:-(none, the panel is published on 8787)}"
 case "$PROXY" in
-  caddy) printf '    proxy:        Caddy, certificado automatico para %s\n' "$DOMAIN" ;;
-  nginx) printf '    proxy:        nginx + certbot para %s\n' "$DOMAIN" ;;
-  none)  printf '    proxy:        sin proxy, HTTP en el 8787\n' ;;
+  caddy) printf '    proxy:        Caddy, automatic certificate for %s\n' "$DOMAIN" ;;
+  nginx) printf '    proxy:        nginx + certbot for %s\n' "$DOMAIN" ;;
+  none)  printf '    proxy:        no proxy, HTTP on 8787\n' ;;
 esac
 case "$DB_MODE" in
-  container) printf '    base de datos: contenedor PostgreSQL 16\n' ;;
-  external)  printf '    base de datos: externa (la que has indicado)\n' ;;
+  container) printf '    database:     PostgreSQL 16 container\n' ;;
+  external)  printf '    database:     external (the DSN you supplied)\n' ;;
 esac
-[ -n "$MISSING" ] && printf '    instalare:    %s\n' "$MISSING"
+case "$SANDBOX" in
+  docker) printf '    sandbox:      docker containers, gateway in TUN mode\n' ;;
+  local)  printf '    sandbox:      local, no container isolation\n' ;;
+esac
+[ -n "$MISSING" ] && printf '    installing:   %s\n' "$MISSING"
 [ "$UFW_ACTIVE" = "1" ] && printf '    ufw:          %s\n' "$UFW_MODE"
 
 if [ "$INTERACTIVE" = "1" ]; then
-  ask_yn "    Â¿Sigo?" "s" || die "cancelado por el usuario"
+  ask_yn "    Continue?" "s" || die "cancelled by the user"
 fi
 
-# ---------------------------------------------------------------- 4. requisitos
-say "4/7 instalando lo que falta"
+# ---------------------------------------------------------------- 4. requirements
+say "4/8 installing what is missing"
 if ! command -v docker >/dev/null 2>&1; then
-  warn "instalando Docker desde el repositorio oficial"
+  warn "installing Docker from the official repository"
   curl -fsSL https://get.docker.com -o /tmp/get-docker.sh
-  sh /tmp/get-docker.sh >/tmp/docker-install.log 2>&1 || { tail -20 /tmp/docker-install.log; die "fallo la instalacion de Docker"; }
-  ok "docker instalado"
+  sh /tmp/get-docker.sh >/tmp/docker-install.log 2>&1 || { tail -20 /tmp/docker-install.log; die "Docker installation failed"; }
+  ok "docker installed"
 fi
 if ! docker compose version >/dev/null 2>&1; then
-  die "falta el plugin docker compose; instalalo (apt install docker-compose-plugin) y repite"
+  die "the docker compose plugin is missing; install it (apt install docker-compose-plugin) and repeat"
 fi
 command -v openssl >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq openssl; }
 command -v curl    >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq curl; }
-ok "requisitos cubiertos"
+ok "requirements covered"
 
-# ---------------------------------------------------------------- 5. ficheros
-say "5/7 preparando $INSTALL_DIR"
+# ---------------------------------------------------------------- helpers
+pick() { # pick <name>: copy from ./deploy if we run from a checkout, otherwise download it
+  local name="$1" src dst
+  src="$(dirname "$0")/$name"
+  dst="$INSTALL_DIR/$(basename "$name")"
+  if [ -f "$src" ]; then cp "$src" "$dst"; else curl -fsS "$REPO_RAW/deploy/$name" -o "$dst" || die "could not fetch $name"; fi
+}
+
+pick_to() { # pick_to <name under deploy/> <relative destination>
+  local name="$1" dst="$INSTALL_DIR/$2" src
+  src="$(dirname "$0")/$name"
+  mkdir -p "$(dirname "$dst")"
+  if [ -f "$src" ]; then cp "$src" "$dst"; else curl -fsS "$REPO_RAW/deploy/$name" -o "$dst" || die "could not fetch $name"; fi
+}
+
+env_get() { # env_get <KEY>
+  grep -m1 "^$1=" "$INSTALL_DIR/.env" 2>/dev/null | cut -d= -f2- || true
+}
+
+env_ensure() { # env_ensure <KEY> <VALUE>: only sets it when it is not there yet
+  grep -q "^$1=" "$INSTALL_DIR/.env" || printf '%s=%s\n' "$1" "$2" >> "$INSTALL_DIR/.env"
+}
+
+# A fixed subnet that the host does not route already. The first three octets are distinctive
+# enough to spot a collision in `ip route` without needing ipcalc.
+host_taken() { ip -o -4 route show 2>/dev/null | grep -q -F "$1"; }
+
+pick_subnet() { # pick_subnet <candidate#1 subnet> <candidate#1 prefix> ... -> prints the subnet
+  local subnet prefix
+  for cand in "$@"; do
+    subnet="${cand%%|*}"; prefix="${cand##*|}"
+    if ! host_taken "$prefix"; then printf '%s' "$subnet"; return 0; fi
+  done
+  printf '%s' "${1%%|*}"
+}
+subnet_prefix() { local base="${1%/*}"; printf '%s.' "${base%.*}"; }
+
+# ---------------------------------------------------------------- 5. files
+say "5/8 preparing $INSTALL_DIR"
 mkdir -p "$INSTALL_DIR"/data "$INSTALL_DIR"/tools
 [ "$PROXY" = "caddy" ] && mkdir -p "$INSTALL_DIR"/caddy/{data,config}
 [ "$PROXY" = "nginx" ] && mkdir -p "$INSTALL_DIR"/nginx/{conf.d,certbot/{conf,www}}
@@ -197,95 +260,201 @@ if [ ! -f "$INSTALL_DIR/.env" ]; then
   umask 077
   printf 'ARTEX_PG_PASSWORD=%s\n' "$(openssl rand -hex 16)" > "$INSTALL_DIR/.env"
   umask 022
-  ok "contrasena de PostgreSQL generada en .env"
+  ok "PostgreSQL password generated in .env"
 else
-  ok ".env ya existia, lo respeto"
+  ok ".env already existed, leaving it alone"
 fi
-grep -q '^ARTEX_VERSION=' "$INSTALL_DIR/.env" || printf 'ARTEX_VERSION=%s\n' "$VERSION" >> "$INSTALL_DIR/.env"
-grep -q '^ARTEX_DIR='     "$INSTALL_DIR/.env" || printf 'ARTEX_DIR=%s\n' "$INSTALL_DIR" >> "$INSTALL_DIR/.env"
-grep -q '^ARTEX_DOMAIN='  "$INSTALL_DIR/.env" || printf 'ARTEX_DOMAIN=%s\n' "$DOMAIN" >> "$INSTALL_DIR/.env"
-grep -q '^ACME_EMAIL='    "$INSTALL_DIR/.env" || printf 'ACME_EMAIL=%s\n' "$EMAIL" >> "$INSTALL_DIR/.env"
+env_ensure ARTEX_VERSION "$VERSION"
+env_ensure ARTEX_DIR "$INSTALL_DIR"
+env_ensure ARTEX_DOMAIN "$DOMAIN"
+env_ensure ACME_EMAIL "$EMAIL"
+
+# The bind address is the one knob the proxy choice changes: with TLS the panel is only reachable
+# through the proxy, without TLS it has to be published.
+if [ "$PROXY" = "none" ]; then BIND_ADDR="0.0.0.0"; else BIND_ADDR="127.0.0.1"; fi
+env_ensure ARTEX_BIND_ADDR "$BIND_ADDR"
+
 if [ "$DB_MODE" = "external" ]; then
-  grep -q '^ARTEX_PG_DSN=' "$INSTALL_DIR/.env" || printf 'ARTEX_PG_DSN=%s\n' "$DB_DSN" >> "$INSTALL_DIR/.env"
+  env_ensure ARTEX_PG_DSN "$DB_DSN"
+else
+  env_ensure ARTEX_PG_DSN "postgres://artex:$(env_get ARTEX_PG_PASSWORD)@postgres:5432/artex?sslmode=disable"
+fi
+
+if [ "$SANDBOX" = "docker" ]; then
+  # Two independent secrets: one for the Docker API proxy, one between panel and gateway.
+  env_ensure ARTEX_DOCKER_PROXY_TOKEN "$(openssl rand -hex 32)"
+  env_ensure ARTEX_GATEWAY_TOKEN "$(openssl rand -hex 32)"
+  env_ensure ARTEX_SANDBOX_IMAGE "ghcr.io/offensivecollective/artex-sandbox:$VERSION"
+  env_ensure ARTEX_SANDBOX_NETWORK artex-sandbox
+  INTERNAL_SUBNET="$(pick_subnet '172.16.16.0/20|172.16.16.' '172.20.16.0/20|172.20.16.' '172.24.16.0/20|172.24.16.')"
+  SANDBOX_SUBNET="$(pick_subnet '172.16.100.0/24|172.16.100.' '172.20.100.0/24|172.20.100.' '172.24.100.0/24|172.24.100.')"
+  INTERNAL_PREFIX="$(subnet_prefix "$INTERNAL_SUBNET")"
+  SANDBOX_PREFIX="$(subnet_prefix "$SANDBOX_SUBNET")"
+  env_ensure ARTEX_INTERNAL_SUBNET "$INTERNAL_SUBNET"
+  env_ensure ARTEX_NETWORK_INTERNAL artex-internal
+  env_ensure ARTEX_PANEL_IP "${INTERNAL_PREFIX}10"
+  env_ensure ARTEX_SANDBOX_SUBNET "$SANDBOX_SUBNET"
+  env_ensure ARTEX_SANDBOX_GATEWAY "${SANDBOX_PREFIX}1"
+  env_ensure ARTEX_SANDBOX_ALLOW_NET_RAW true
+  env_ensure ARTEX_SANDBOX_PROXY_URL auto
+  ok "sandbox subnets: panel ${INTERNAL_PREFIX}10 on $INTERNAL_SUBNET, containers on $SANDBOX_SUBNET"
 fi
 chmod 600 "$INSTALL_DIR/.env"
 
-pick() { # pick <nombre>: copia desde ./deploy si existe, si no lo descarga
-  local name="$1" src dst
-  src="$(dirname "$0")/$name"
-  dst="$INSTALL_DIR/$(basename "$name")"
-  if [ -f "$src" ]; then cp "$src" "$dst"; else curl -fsS "$REPO_RAW/deploy/$name" -o "$dst" || die "no pude obtener $name"; fi
-}
-
-pick_to tools/curl                tools/curl
+pick_to tools/curl tools/curl
 chmod +x "$INSTALL_DIR/tools/curl"
-ok "envoltorio de curl instalado (el trafico de los agentes egresa por el pool)"
+ok "curl wrapper installed (agent egress goes through the proxy pool)"
 
-pick_to() { # pick_to <nombre en deploy/> <ruta destino relativa>
-  local name="$1" dst="$INSTALL_DIR/$2" src
-  src="$(dirname "$0")/$name"
-  mkdir -p "$(dirname "$dst")"
-  if [ -f "$src" ]; then cp "$src" "$dst"; else curl -fsS "$REPO_RAW/deploy/$name" -o "$dst" || die "no pude obtener $name"; fi
-}
+if [ "$SANDBOX" = "docker" ]; then
+  pick compose.sandbox.yaml
+  cp "$INSTALL_DIR/compose.sandbox.yaml" "$INSTALL_DIR/compose.yaml"
+else
+  case "$PROXY" in
+    caddy)
+      pick compose.caddy.yaml
+      cp "$INSTALL_DIR/compose.caddy.yaml" "$INSTALL_DIR/compose.yaml"
+      ;;
+    nginx)
+      pick compose.nginx.yaml
+      cp "$INSTALL_DIR/compose.nginx.yaml" "$INSTALL_DIR/compose.yaml"
+      ;;
+    none)
+      pick compose.none.yaml
+      cp "$INSTALL_DIR/compose.none.yaml" "$INSTALL_DIR/compose.yaml"
+      ;;
+  esac
+fi
 
 case "$PROXY" in
-  caddy)
-    pick compose.caddy.yaml
-    cp "$INSTALL_DIR/compose.caddy.yaml" "$INSTALL_DIR/compose.yaml"
-    pick Caddyfile
-    ;;
+  caddy) pick Caddyfile ;;
   nginx)
-    pick compose.nginx.yaml
-    cp "$INSTALL_DIR/compose.nginx.yaml" "$INSTALL_DIR/compose.yaml"
     pick nginx/app.conf
-    pick_to nginx/entrypoint.sh        nginx/entrypoint.sh
+    pick_to nginx/entrypoint.sh         nginx/entrypoint.sh
     pick_to nginx/entrypoint-certbot.sh nginx/entrypoint-certbot.sh
     chmod +x "$INSTALL_DIR"/nginx/entrypoint*.sh
-    ;;
-  none)
-    pick compose.none.yaml
-    cp "$INSTALL_DIR/compose.none.yaml" "$INSTALL_DIR/compose.yaml"
     ;;
 esac
 
 if [ "$PROXY" = "nginx" ] && [ ! -f "$INSTALL_DIR/nginx/certbot/conf/live/$DOMAIN/fullchain.pem" ]; then
-  # nginx:alpine no trae openssl; el certificado provisional se genera aqui, en el host.
+  # nginx:alpine has no openssl; the provisional certificate is generated here, on the host.
   mkdir -p "$INSTALL_DIR/nginx/certbot/conf/live/$DOMAIN"
   openssl req -x509 -nodes -newkey rsa:2048 -days 2 \
     -keyout "$INSTALL_DIR/nginx/certbot/conf/live/$DOMAIN/privkey.pem" \
     -out    "$INSTALL_DIR/nginx/certbot/conf/live/$DOMAIN/fullchain.pem" \
     -subj "/CN=$DOMAIN" >/dev/null 2>&1
   touch "$INSTALL_DIR/nginx/certbot/conf/.selfsigned-$DOMAIN"
-  ok "certificado provisional generado (certbot lo sustituira)"
+  ok "provisional certificate generated (certbot will replace it)"
 fi
 
 if [ "$PROXY" = "nginx" ]; then
   sed -e "s/__DOMAIN__/$DOMAIN/g" -e "s/__EMAIL__/$EMAIL/g" \
       "$INSTALL_DIR/app.conf" > "$INSTALL_DIR/nginx/conf.d/app.conf"
-  ok "configuracion de nginx generada"
+  ok "nginx configuration generated"
 fi
-ok "ficheros listos en $INSTALL_DIR"
+ok "files ready in $INSTALL_DIR"
 
-# ---------------------------------------------------------------- 6. arranque
-say "6/7 levantando el stack"
+# ---------------------------------------------------------------- 6. sandbox prerequisites
+COMPOSE_PROFILE=""
+if [ "$SANDBOX" = "docker" ]; then
+  say "6/8 sandbox prerequisites"
+  [ -e /dev/net/tun ] || die "/dev/net/tun is missing; the sandbox gateway cannot work without it"
+
+  # The gateway routes the sandbox subnet through a TUN device, so the kernel has to forward.
+  if [ "$(sysctl -n net.ipv4.ip_forward 2>/dev/null || echo 1)" != "1" ]; then
+    warn "net.ipv4.ip_forward was 0; enabling it for the gateway"
+    sysctl -w net.ipv4.ip_forward=1 >/dev/null
+    printf 'net.ipv4.ip_forward=1\n' > /etc/sysctl.d/99-artex-gateway.conf
+    ok "net.ipv4.ip_forward=1 (persisted in /etc/sysctl.d/99-artex-gateway.conf)"
+  else
+    ok "net.ipv4.ip_forward=1"
+  fi
+
+  # The panel reuses the sandbox network when it already exists and creates it without a subnet
+  # when it does not, so the fixed subnet the gateway routes has to be laid down here, before the
+  # stack starts.
+  SANDBOX_NETWORK="$(env_get ARTEX_SANDBOX_NETWORK)"
+  SANDBOX_SUBNET="$(env_get ARTEX_SANDBOX_SUBNET)"
+  SANDBOX_GATEWAY="$(env_get ARTEX_SANDBOX_GATEWAY)"
+  if docker network inspect "$SANDBOX_NETWORK" >/dev/null 2>&1; then
+    existing_subnet="$(docker network inspect "$SANDBOX_NETWORK" -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}')"
+    if [ "$existing_subnet" = "$SANDBOX_SUBNET" ]; then
+      ok "sandbox network $SANDBOX_NETWORK already exists on $existing_subnet"
+    else
+      warn "sandbox network $SANDBOX_NETWORK exists on $existing_subnet but .env says $SANDBOX_SUBNET"
+      warn "the gateway routes $SANDBOX_SUBNET: remove the old network (docker network rm $SANDBOX_NETWORK) and repeat"
+    fi
+  else
+    docker network create \
+      --driver bridge \
+      --subnet "$SANDBOX_SUBNET" \
+      --gateway "$SANDBOX_GATEWAY" \
+      --opt com.docker.network.bridge.enable_icc=false \
+      --label artex.managed=true \
+      "$SANDBOX_NETWORK" >/dev/null
+    ok "sandbox network $SANDBOX_NETWORK created on $SANDBOX_SUBNET (ICC disabled)"
+  fi
+
+  # The panel asks the Docker API for the sandbox image. The API proxy only allows the endpoints it
+  # needs, so a missing image cannot be pulled by the panel: it has to be here before the first task.
+  SANDBOX_IMAGE="$(env_get ARTEX_SANDBOX_IMAGE)"
+  say "    pulling $SANDBOX_IMAGE on the host"
+  if ! docker pull "$SANDBOX_IMAGE" 2>&1 | tail -2; then
+    die "could not pull $SANDBOX_IMAGE; the sandbox would answer 404 when creating the first container"
+  fi
+  ok "sandbox image present on the host"
+
+  [ "$PROXY" != "none" ] && COMPOSE_PROFILE="--profile $PROXY"
+else
+  say "6/8 sandbox: local (no container isolation requested)"
+fi
+
+# ---------------------------------------------------------------- 7. start
+say "7/8 bringing the stack up"
 cd "$INSTALL_DIR"
-docker compose --env-file .env up -d
+# shellcheck disable=SC2086
+docker compose --env-file .env $COMPOSE_PROFILE up -d
 
 case "$PROXY" in
-  caddy) ok "Caddy pedira el certificado en cuanto reciba trafico" ;;
-  nginx) ok "certbot pedira el certificado; puede tardar un minuto" ;;
+  caddy) ok "Caddy will request the certificate as soon as it gets traffic" ;;
+  nginx) ok "certbot will request the certificate; it can take a minute" ;;
 esac
 
-say "7/7 esperando a que el panel responda"
-HEALTH_URL="http://127.0.0.1:8787/api/health"
+say "waiting for the panel"
 for i in $(seq 1 90); do
   if docker compose --env-file .env exec -T artex curl -fsS http://127.0.0.1:8787/api/health 2>/dev/null | grep -q '"ok":true'; then
-    ok "panel arriba en ${i}s"
+    ok "panel up after ${i}s"
     break
   fi
   sleep 2
-  if [ "$i" = "90" ]; then docker compose --env-file .env logs --tail 40 artex; die "el panel no responde"; fi
+  if [ "$i" = "90" ]; then docker compose --env-file .env logs --tail 40 artex; die "the panel does not answer"; fi
 done
+
+if [ "$SANDBOX" = "docker" ]; then
+  say "8/8 checking the sandbox plumbing"
+  dsp="$(docker compose --env-file .env ps -q docker-socket-proxy 2>/dev/null || true)"
+  [ -n "$dsp" ] || die "the docker-socket-proxy container is not running"
+  for i in $(seq 1 30); do
+    st="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{end}}' "$dsp" 2>/dev/null || true)"
+    [ "$st" = "healthy" ] && break
+    sleep 2
+  done
+  [ "${st:-}" = "healthy" ] && ok "docker-socket-proxy healthy" || warn "docker-socket-proxy not healthy yet (${st:-no health})"
+
+  gwc="$(docker compose --env-file .env ps -q gateway 2>/dev/null || true)"
+  [ -n "$gwc" ] && ok "gateway container running" || die "the gateway container is not running"
+
+  mode_line="$(docker compose --env-file .env logs artex 2>&1 | grep -o 'sandbox\] mode=[a-z]*' | tail -1 || true)"
+  case "$mode_line" in
+    *mode=docker) ok "panel reports ${mode_line#sandbox] }" ;;
+    *) warn "the panel has not logged mode=docker yet; check: docker compose logs artex | grep sandbox" ;;
+  esac
+
+  if docker compose --env-file .env logs gateway 2>&1 | grep -q 'policy sync HTTP'; then
+    warn "the gateway is not authenticating against the panel: check ARTEX_GATEWAY_TOKEN on both sides"
+  else
+    ok "gateway is syncing its policy from the panel (no auth errors)"
+  fi
+fi
 
 # ufw
 if [ "$UFW_ACTIVE" = "1" ] && [ "$UFW_MODE" != "no" ]; then
@@ -295,34 +464,31 @@ if [ "$UFW_ACTIVE" = "1" ] && [ "$UFW_MODE" != "no" ]; then
   [ "$PROXY" = "none" ]  && need_open="8787"
   if [ -n "$need_open" ]; then
     if [ "$INTERACTIVE" = "1" ]; then
-      ask_yn "    Â¿Abro los puertos $need_open en ufw?" "s" && { for p in $need_open; do ufw allow "$p"/tcp >/dev/null; done; ok "puertos abiertos"; }
+      ask_yn "    Open ports $need_open in ufw?" "s" && { for p in $need_open; do ufw allow "$p"/tcp >/dev/null; done; ok "ports open"; }
     elif [ "$UFW_MODE" = "yes" ]; then
-      for p in $need_open; do ufw allow "$p"/tcp >/dev/null; done; ok "puertos abiertos"
+      for p in $need_open; do ufw allow "$p"/tcp >/dev/null; done; ok "ports open"
     else
-      warn "ufw activo: abre a mano los puertos $need_open"
+      warn "ufw is active: open ports $need_open by hand"
     fi
   fi
 fi
 
 # ---------------------------------------------------------------- final
-if [ "$PROXY" = "none" ]; then URL="http://$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || echo ESTA-MAQUINA):8787"
+if [ "$PROXY" = "none" ]; then URL="http://$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || echo THIS-MACHINE):8787"
 else URL="https://$DOMAIN"; fi
 
 cat <<EOF
 
-${c_bold}ARTEX ${VERSION} instalado${c_reset}
+${c_bold}ARTEX ${VERSION} installed${c_reset}
   Panel:    $URL
-  Datos:    $INSTALL_DIR/data
+  Data:     $INSTALL_DIR/data
   Compose:  $INSTALL_DIR/compose.yaml
+  Sandbox:  $SANDBOX
   Logs:     docker compose -f $INSTALL_DIR/compose.yaml logs -f
 
-Siguiente paso: abre $URL/setup y crea la contrasena de administrador.
-Despues, en System Settings -> LLM, configura tu proveedor: sin LLM los
-agentes no planifican y las tareas no avanzan.
+Next step: open $URL/setup and create the admin password.
+Then, in System Settings -> LLM, configure your provider: without an LLM the
+agents do not plan and tasks do not move.
 
-Si el certificado aun no esta: docker compose -f $INSTALL_DIR/compose.yaml logs -f ${PROXY:-artex}
+If the certificate is still missing: docker compose -f $INSTALL_DIR/compose.yaml logs -f ${PROXY:-artex}
 EOF
-
-
-
-
