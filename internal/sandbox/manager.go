@@ -228,6 +228,17 @@ func (m *Manager) ProxyEnvWithURL(proxyURL string) []string {
 		return nil
 	}
 	cfg := m.Config()
+	// Transparent gateway: the TUN captures every connection the sandbox makes and hands it to the
+	// recording proxy, attributing it by the container's source IP. The HTTP(S)_PROXY this function
+	// would inject points at the sandbox bridge gateway (the panel runs in a container and cannot see
+	// the sandbox subnet, so it falls back to that address), and that address is never reachable from
+	// inside the sandbox: its own traffic is captured and delivered to the netstack first. Injecting
+	// it does not break egress - traffic still flows - but the agent spends turns fighting a proxy
+	// that answers nothing and ends up working around it with --noproxy. So: no proxy env when the
+	// gateway is transparent.
+	if cfg.TransparentGateway {
+		return nil
+	}
 	env := []string{
 		"HTTP_PROXY=" + proxyURL,
 		"HTTPS_PROXY=" + proxyURL,
