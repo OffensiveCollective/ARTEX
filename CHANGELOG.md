@@ -20,6 +20,14 @@ its original language.
 - **The agents wrote in Chinese regardless of the task.** The prompt templates ship in Chinese;
   a code-owned language rule now makes them answer in the language of the objective, English by
   default, without translating tool output.
+- **`deploy/install.sh` could not finish a clean install.** It called `pick_to` before defining
+  it, so under `set -e` the installer died right after writing `.env`, before pulling a single
+  file: no compose, no stack. Every install from the published repository stopped at step 5.
+  The helper is defined before its first use now, and the installer runs to the end on a clean
+  Ubuntu 24.04 arm64 host.
+- **The installer printed mojibake and mixed languages.** The Spanish strings were double-encoded
+  (`Â¿Tienes`, `levÃ¡ntame`), and the release ships documentation in English, so the wizard,
+  its messages and the final summary are in English now.
 
 ### Added
 
@@ -28,6 +36,18 @@ its original language.
   nginx + certbot setup. `--yes` and flags for unattended installs; idempotent.
 - `docs/DEPLOYMENT.md`: requirements, installer reference, manual path, amd64 vs arm64 notes and
   the two firewall layers on Oracle Cloud.
+- **Container sandbox as the default deployment.** `deploy/compose.sandbox.yaml` adds the
+  topology the panel needs to run every tool call in a throwaway `artex-sbx-*` container: two
+  networks with fixed subnets (`artex-internal`, `artex-sandbox`), a fixed panel IP so the
+  gateway reaches the recording proxy at `172.16.16.10:8788` without publishing 8788, the
+  docker-socket-proxy and the gateway with `/dev/net/tun`. The proxy containers are compose
+  profiles (`--profile caddy|nginx`), so one file covers all three TLS choices.
+- **`deploy/install.sh --sandbox=docker|local`** (default `docker`): generates the two internal
+  tokens, chooses subnets that do not collide with the host routes, creates the sandbox network
+  with the fixed subnet and ICC disabled, enables and persists `net.ipv4.ip_forward`, pulls the
+  sandbox image on the host (the Docker API proxy does not allow pulls, so a missing image was a
+  404 at the first task), and then verifies socket-proxy health, the gateway container, the
+  panel's `[sandbox] mode=docker` line and the absence of gateway policy-sync errors.
 - `docs/ARM64.md`: a full clean-install walkthrough on an Oracle Ampere instance, with measured
   resource use and the traps we hit.
 - `scripts/build-images.sh`: multi-arch image builds with the version stamped in.
