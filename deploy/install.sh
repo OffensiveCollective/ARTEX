@@ -299,10 +299,10 @@ if [ "$SANDBOX" = "docker" ]; then
   # A server that already ran ARTEX keeps its docker network even after /opt/artex is removed.
   # Docker refuses to attach the panel to an address outside the network subnet, so adopt the
   # existing one instead of imposing a freshly picked subnet.
-  if docker network inspect "$ARTEX_NETWORK_INTERNAL" >/dev/null 2>&1; then
-    existing=$(docker network inspect "$ARTEX_NETWORK_INTERNAL" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null | head -1)
+  if docker network inspect "${ARTEX_NETWORK_INTERNAL:-artex-internal}" >/dev/null 2>&1; then
+    existing=$(docker network inspect "${ARTEX_NETWORK_INTERNAL:-artex-internal}" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null | head -1)
     if [ -n "$existing" ] && [ "$existing" != "$INTERNAL_SUBNET" ]; then
-      warn "network $ARTEX_NETWORK_INTERNAL already exists on $existing: reusing that subnet"
+      warn "network ${ARTEX_NETWORK_INTERNAL:-artex-internal} already exists on $existing: reusing that subnet"
       INTERNAL_SUBNET="$existing"
       INTERNAL_PREFIX="$(subnet_prefix "$INTERNAL_SUBNET")"
     fi
