@@ -23,7 +23,7 @@ DB_MODE=""          # container | external
 DB_DSN=""
 SANDBOX=""          # docker | local
 INSTALL_DIR="${ARTEX_DIR:-/opt/artex}"
-VERSION="${ARTEX_VERSION:-1.0.0}"
+VERSION="${ARTEX_VERSION:-1.0.1}"
 UFW_MODE="auto"     # auto | yes | no
 ASSUME_YES=0
 INTERACTIVE=1
@@ -71,6 +71,9 @@ for arg in "$@"; do
 done
 [ "$ASSUME_YES" = "1" ] && INTERACTIVE=0
 [ ! -t 0 ] && INTERACTIVE=0
+if [ "$INTERACTIVE" = "0" ]; then
+  note "no terminal: every question takes its default (use --domain= and --proxy= to be explicit)"
+fi
 
 [ "$(id -u)" -eq 0 ] || die "this has to run as root:  sudo $0"
 
@@ -293,6 +296,17 @@ if [ "$SANDBOX" = "docker" ]; then
   SANDBOX_SUBNET="$(pick_subnet '172.16.100.0/24|172.16.100.' '172.20.100.0/24|172.20.100.' '172.24.100.0/24|172.24.100.')"
   INTERNAL_PREFIX="$(subnet_prefix "$INTERNAL_SUBNET")"
   SANDBOX_PREFIX="$(subnet_prefix "$SANDBOX_SUBNET")"
+  # A server that already ran ARTEX keeps its docker network even after /opt/artex is removed.
+  # Docker refuses to attach the panel to an address outside the network subnet, so adopt the
+  # existing one instead of imposing a freshly picked subnet.
+  if docker network inspect "$ARTEX_NETWORK_INTERNAL" >/dev/null 2>&1; then
+    existing=$(docker network inspect "$ARTEX_NETWORK_INTERNAL" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null | head -1)
+    if [ -n "$existing" ] && [ "$existing" != "$INTERNAL_SUBNET" ]; then
+      note "network $ARTEX_NETWORK_INTERNAL already exists on $existing: reusing that subnet"
+      INTERNAL_SUBNET="$existing"
+      INTERNAL_PREFIX="$(subnet_prefix "$INTERNAL_SUBNET")"
+    fi
+  fi
   env_ensure ARTEX_INTERNAL_SUBNET "$INTERNAL_SUBNET"
   env_ensure ARTEX_NETWORK_INTERNAL artex-internal
   env_ensure ARTEX_PANEL_IP "${INTERNAL_PREFIX}10"
