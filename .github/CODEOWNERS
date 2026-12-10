@@ -1,0 +1,13 @@
+# Review required for anything that decides how this repository is built, tested or shipped.
+# A coding agent may hold workflows/actions write; this file makes that harmless, because a change
+# to a workflow cannot reach the protected branch without a maintainer review.
+
+/.github/workflows/   @black-hak
+/.github/            @black-hak
+/deploy/             @black-hak
+/scripts/            @black-hak
+/Dockerfile          @black-hak
+/Dockerfile.sandbox  @black-hak
+/Dockerfile.gateway  @black-hak
+/agent/              @black-hak
+/server/             @black-hak
