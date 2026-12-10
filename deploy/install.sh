@@ -411,7 +411,10 @@ if [ "$PROXY" = "nginx" ]; then
       "$INSTALL_DIR/app.conf" > "$INSTALL_DIR/nginx/conf.d/app.conf"
   ok "nginx configuration generated"
 fi
-ok "files ready in $INSTALL_DIR"
+# The panel runs unprivileged (see the compose user:), so its data directory has to belong
+# to it, including the CA and the traffic database it creates on first start.
+  [ -d "$INSTALL_DIR/data" ] && chown -R 1000:1000 "$INSTALL_DIR/data"
+  ok "files ready in $INSTALL_DIR"
 
 # ---------------------------------------------------------------- 6. sandbox prerequisites
 COMPOSE_PROFILE=""
@@ -522,6 +525,11 @@ if [ "$UFW_ACTIVE" = "1" ] && [ "$UFW_MODE" != "no" ]; then
   [ "$PROXY" = "caddy" ] && need_open="80 443"
   [ "$PROXY" = "nginx" ] && need_open="80 443"
   [ "$PROXY" = "none" ]  && need_open="8787"
+  # A leftover from an older install: 8787 must not be reachable from outside when a
+  # proxy terminates TLS, because the panel already binds it to 127.0.0.1.
+  if [ "$PROXY" != "none" ] && ufw status 2>/dev/null | grep -qE "^8787/tcp .*ALLOW"; then
+    warn "ufw 8787 is open but the panel is behind a proxy: that rule is unnecessary"
+  fi
   if [ -n "$need_open" ]; then
     if [ "$INTERACTIVE" = "1" ]; then
       ask_yn "    Open ports $need_open in ufw?" "s" && { for p in $need_open; do ufw allow "$p"/tcp >/dev/null; done; ok "ports open"; }

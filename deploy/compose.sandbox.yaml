@@ -67,6 +67,8 @@ services:
       retries: 10
 
   artex:
+    # No root: the panel only needs its data directory and network ports above 1024.
+    user: "1000:1000"
     image: ghcr.io/offensivecollective/artex-panel:${ARTEX_VERSION}
     restart: unless-stopped
     depends_on:

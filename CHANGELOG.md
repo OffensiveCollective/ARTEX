@@ -1055,6 +1055,13 @@
 
 ### Fixed
 
+- **The recording proxy was published on 0.0.0.0:8788, which made the panel an open proxy.**
+  Found on a clean install: proxying a request through the server from another network returned
+  200. The port is now bound to the sandbox bridge gateway, which only the sandbox containers
+  can reach. The upstream compose publishes it the same way (reported as issue #273); the
+  production deployment here never had it exposed because it maps it to 127.0.0.1.
+
+
 - **Findings were recorded and never written up.** On a fresh install the first LLM profile saved
   was not marked active, so there was no global provider, the chat agent was never built, and every
   triggered run - the reporter above all - was dropped without a log line while its trigger still

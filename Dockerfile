@@ -25,8 +25,13 @@ COPY dist/${TARGETARCH}/artex /app/artex
 # 它同时负责把 SIGTERM 转发给 artex —— docker stop 只把信号发给 PID 1，
 # 不转发的话 artex 收不到、做不了优雅关闭，10 秒后被 SIGKILL 硬杀。
 COPY start.sh /app/start.sh
-RUN chmod +x /app/artex /app/start.sh
+# 0755 and not just +x: the build context can carry a restrictive mode, and then the panel
+# cannot be started as a non-root user ("cannot open /app/start.sh: Permission denied").
+# 0755 and not just +x: the build context can carry a restrictive mode. /app must also belong to
+# the unprivileged user because the panel writes its JWT signing key there (jwt.key).
+RUN chown -R 1000:1000 /app && chmod 0755 /app/artex /app/start.sh
 COPY skills/ /app/skills/
+RUN chmod -R a+rX /app/skills
 # data/（SQLite + jwt.key）持久化点
 VOLUME ["/app/data"]
 EXPOSE 8787 8788
