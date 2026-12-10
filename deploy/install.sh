@@ -64,6 +64,7 @@ for arg in "$@"; do
     --dir=*)      INSTALL_DIR="${arg#*=}" ;;
     --version=*)  VERSION="${arg#*=}" ;;
     --ufw=*)      UFW_MODE="${arg#*=}" ;;
+    --check)      CHECK_ONLY=1; INTERACTIVE=0 ;;
     --yes|-y)     ASSUME_YES=1; INTERACTIVE=0 ;;
     --help|-h)    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)            die "unknown argument: $arg (try --help)" ;;
@@ -132,6 +133,46 @@ UFW_ACTIVE=0
 command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active" && UFW_ACTIVE=1
 [ "$UFW_ACTIVE" = "1" ] && printf '    firewall:  ufw active\n' || printf '    firewall:  ufw inactive or absent\n'
 
+if [ "${CHECK_ONLY:-0}" = "1" ]; then
+  say "check only: nothing on this machine has been changed"
+  problems=0
+  if ! command -v docker >/dev/null 2>&1; then
+    warn "docker is not installed  ->  curl -fsSL https://get.docker.com | sh"
+    problems=$((problems+1))
+  elif ! docker compose version >/dev/null 2>&1; then
+    warn "the docker compose plugin is missing  ->  apt-get install -y docker-compose-plugin"
+    problems=$((problems+1))
+  fi
+  for tool in openssl curl git; do
+    command -v "$tool" >/dev/null 2>&1 || { warn "$tool is not installed  ->  apt-get install -y $tool"; problems=$((problems+1)); }
+  done
+  if [ ! -e /dev/net/tun ]; then
+    warn "no /dev/net/tun: the container sandbox needs it  ->  use --sandbox=local, or enable TUN on the host"
+    problems=$((problems+1))
+  fi
+  for p in 80 443; do
+    if ss -lnt 2>/dev/null | awk '{print $4}' | grep -qE "[:.]$p\$"; then
+      warn "port $p is already in use  ->  find the owner with: ss -lntp | grep :$p, then stop it or install with --proxy=none"
+      problems=$((problems+1))
+    fi
+  done
+  if docker manifest inspect "ghcr.io/offensivecollective/artex-panel:$VERSION" >/dev/null 2>&1; then
+    ok "image $VERSION is published and reachable"
+  else
+    warn "cannot reach ghcr.io/offensivecollective/artex-panel:$VERSION  ->  check the network, or docker login ghcr.io"
+    problems=$((problems+1))
+  fi
+  if docker network inspect "${ARTEX_NETWORK_INTERNAL:-artex-internal}" >/dev/null 2>&1; then
+    warn "network ${ARTEX_NETWORK_INTERNAL:-artex-internal} already exists: the installer will reuse its subnet, not replace it"
+  fi
+  echo
+  if [ "$problems" -eq 0 ]; then
+    echo "    ready: this machine can run the installer"
+    exit 0
+  fi
+  echo "    $problems thing(s) to fix first; each one is marked [!] above with the command that fixes it"
+  exit 2
+fi
 # ---------------------------------------------------------------- 2. decisions
 say "2/8 configuration"
 if [ -z "$DOMAIN" ] && [ "$INTERACTIVE" = "1" ]; then
