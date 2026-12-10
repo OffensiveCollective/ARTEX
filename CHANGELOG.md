@@ -4,6 +4,52 @@
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-10
+
+First release of this fork. Upstream 0.3.39 plus the fixes below, published as multi-architecture
+images (amd64 and arm64) with the version stamped into the binary.
+
+### Fixed
+
+- **Findings were recorded and never written up.** On a fresh install the first LLM profile saved was
+  never marked active, so there was no global provider, the chat agent was never built and every
+  triggered run - the reporter above all - was dropped without a log line while its trigger still
+  showed a fresh last_fire. The first profile saved now becomes the active one, a missing provider is
+  logged, and the reporter trigger also fires on_finding.
+- **The recording proxy was published on 0.0.0.0:8788, which made the panel an open proxy.** Proxying
+  a request through the server from another network returned 200. The port is now bound to the sandbox
+  bridge gateway, which only the sandbox containers can reach. The upstream compose publishes it the
+  same way (reported as issue #273).
+- **The sandbox was told to use a proxy it can never reach.** The panel runs in a container, cannot see
+  the sandbox subnet and falls back to the bridge gateway, which the TUN captures before anything can
+  leave. With a transparent gateway no proxy environment is injected at all.
+- **The installer.** It installed 1.0.0 instead of the published version, died on a server whose
+  artex-internal network survived a previous install, took every default in silence when there was no
+  terminal, swallowed its own questions into the variable it was filling, and shipped without the
+  execute bit.
+- **The build script** called go directly and died on a host without a toolchain; it now compiles in
+  a Go container.
+- **The updater pointed at the original author's repository**, so "check for updates" would have moved
+  an operator onto another project's releases. It points at this fork.
+
+### Added
+
+- `./deploy/install.sh --check`: a preflight that changes nothing and prints, for every problem, the
+  command that fixes it.
+- `docs/INSTALL.md`: the real dialogue of the installer, the flags, the phases and what the operator
+  still has to do by hand.
+- Container sandbox install mode: the pentest toolchain lives in `artex-sandbox`, not in the panel.
+- A prompt rule: an out-of-band callback only proves execution when the source address belongs to the
+  target, compared against the proxy pool before writing "confirmed".
+- The panel runs unprivileged, and `/api/version` answers without a session.
+
+### Known limitations
+
+- Bulk deletion of proxy entries is designed but not implemented (`docs/IMPROVEMENTS-REQUESTED.md` #1).
+- The egress-address check exists only as a prompt rule; the panel-side verification is item #4.
+- The loop and quota guards are designed and measured, not implemented (item #5).
+
+
 ## [0.3.39] - 2026-12-09
 
 ### 功能优化
