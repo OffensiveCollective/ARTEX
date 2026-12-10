@@ -72,7 +72,7 @@ done
 [ "$ASSUME_YES" = "1" ] && INTERACTIVE=0
 [ ! -t 0 ] && INTERACTIVE=0
 if [ "$INTERACTIVE" = "0" ]; then
-  note "no terminal: every question takes its default (use --domain= and --proxy= to be explicit)"
+  warn "no terminal: every question takes its default (use --domain= and --proxy= to be explicit)"
 fi
 
 [ "$(id -u)" -eq 0 ] || die "this has to run as root:  sudo $0"
@@ -302,7 +302,7 @@ if [ "$SANDBOX" = "docker" ]; then
   if docker network inspect "$ARTEX_NETWORK_INTERNAL" >/dev/null 2>&1; then
     existing=$(docker network inspect "$ARTEX_NETWORK_INTERNAL" --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null | head -1)
     if [ -n "$existing" ] && [ "$existing" != "$INTERNAL_SUBNET" ]; then
-      note "network $ARTEX_NETWORK_INTERNAL already exists on $existing: reusing that subnet"
+      warn "network $ARTEX_NETWORK_INTERNAL already exists on $existing: reusing that subnet"
       INTERNAL_SUBNET="$existing"
       INTERNAL_PREFIX="$(subnet_prefix "$INTERNAL_SUBNET")"
     fi
