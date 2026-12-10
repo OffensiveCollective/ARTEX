@@ -38,7 +38,7 @@ die()  { printf '\n%s[error]%s %s\n' "$c_err" "$c_reset" "$*" >&2; exit 1; }
 ask()  { # ask <question> <default>
   local q="$1" d="${2:-}" r
   if [ "$INTERACTIVE" = "0" ]; then printf '%s' "$d"; return; fi
-  if [ -n "$d" ]; then printf '%s [%s]: ' "$q" "$d"; else printf '%s: ' "$q"; fi
+  if [ -n "$d" ]; then printf '%s [%s]: ' "$q" "$d"; else printf '%s: ' "$q"; fi >&2
   read -r r < "$tty" || true
   [ -z "$r" ] && r="$d"
   printf '%s' "$r"
@@ -46,7 +46,7 @@ ask()  { # ask <question> <default>
 ask_yn() { # ask_yn <question> <s|n>
   local q="$1" d="$2" r
   if [ "$INTERACTIVE" = "0" ]; then [ "$d" = "s" ]; return; fi
-  printf '%s (%s/%s) [%s]: ' "$q" "s" "n" "$d"
+  printf '%s (%s/%s) [%s]: ' "$q" "s" "n" "$d" >&2
   read -r r < "$tty" || true
   [ -z "$r" ] && r="$d"
   case "$r" in s|S|y|Y|si|sí) return 0 ;; *) return 1 ;; esac
@@ -72,7 +72,7 @@ for arg in "$@"; do
 done
 [ "$ASSUME_YES" = "1" ] && INTERACTIVE=0
 tty=""
-if [ -t 0 ]; then tty=/dev/stdin; elif [ -r /dev/tty ]; then tty=/dev/tty; fi
+if [ -r /dev/tty ]; then tty=/dev/tty; elif [ -t 0 ]; then tty=/dev/stdin; fi
 [ -z "$tty" ] && INTERACTIVE=0
 if [ "$INTERACTIVE" = "0" ]; then
   warn "no terminal: every question takes its default (use --domain= and --proxy= to be explicit)"
