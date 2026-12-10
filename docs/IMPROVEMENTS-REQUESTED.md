@@ -106,3 +106,71 @@ the pool must still be able to reach `critical`.
 A false positive costs the operator one review. A false positive labelled critical, in a report that
 leaves the house, costs credibility - and it is indistinguishable from fabrication when the reader
 does the check we failed to do.
+---
+
+## 5. Two tasks burned an LLM quota in one night without producing anything - requested 2026-12-10
+
+Measured on the production database, not estimated.
+
+### What the numbers say
+
+```
+129,020 successful calls, 2,112 errors (1.6%), 3,420 calls that returned 0 tokens
+per day: Dec 9 -> 7,482 | Dec 10 -> 6,318 | Dec 8 -> 3,909
+per task: 14,653 (task 8), 14,157 (18), 14,043 (17), 8,697 (29), 7,851 (34)
+plus 19,930 with no task: planner and compactor on their own
+peak hours: 1,800-1,900 calls per hour, about 25 per minute sustained
+```
+
+The loop signature, identical tool results repeating:
+
+| Same result | Times |
+|---|---|
+| `{"assets":null,"count":0}` (list_assets empty) | 3,644 |
+| `Todos have been modified successfully...` | 1,728 |
+| `(command produced no output)` | 1,597 |
+| `{"facts":[],"has_more":false,"total":0}` | 927 |
+| `tool execution interrupted` | 702 |
+| `cap de intents abiertos alcanzado (40/40)` | 480 |
+
+That last one matters: an agent told "no more intents, cap reached" tried again 480 times. Every
+refusal costs a call.
+
+**It was not errors that burned the quota, it was doing the same thing again.** 1.6% of calls failed.
+
+### The ladder, cheapest first
+
+**Step 1 - deterministic, no LLM, free.** Detect the repeat and refuse to send the identical call
+again. Do not close anything: block the retry and inject one short note - "you asked list_assets
+three times, it returned empty three times; change approach or close the intent". This alone stops
+most of the 3,644 repeats.
+
+**Step 2 - one call, to a supervisor.** If it keeps going, hand it over with a **compact digest**,
+never the transcript: intent, goal, the last five tool results, how many times they repeat, budget
+left. One closed question: pivot, close, or tell the operator. One escalation costs one call; the
+loop costs 25 a minute.
+
+**Step 3 - budget.** If the supervisor does not answer, answers badly, or the task budget is gone,
+close with a reason and record the fact. Only here do we kill work, and with an explanation.
+
+### Three conditions, or the escalation becomes the problem
+
+1. **Not the same agent.** The planner that got stuck has the same blind spot. This fork already
+   carries a Supervisor and a Verifier agent; they are seeded and connected to nothing.
+2. **A digest, not the history.** Sending 40 results and 300 facts to the supervisor spends what the
+   worker saved.
+3. **Bounded.** One escalation per intent, three per task, a ceiling per hour.
+
+### What each layer is worth
+
+| Layer | Cost | What it stops |
+|---|---|---|
+| Repeat guard | free | the identical retry (3,644 + 1,728 + 1,597 cases) |
+| Empty response ends the turn | free | 3,420 calls that returned nothing |
+| Terminal refusals | free | the 480 "cap reached" retries |
+| Supervisor escalation | 1 call | work that needs a pivot, not a kill |
+| Call budget and rate limit | free | the worst case: 25/min for eighteen hours |
+| Cost visibility per task | free | noticing before the quota is gone |
+
+Acceptance: replaying a task that repeats a tool call must stop before the fourth identical result,
+and a task that loops must never reach the per-task budget without an escalation having been tried.
