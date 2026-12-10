@@ -58,10 +58,22 @@ for platform in "${PLATLIST[@]}"; do
   fi
   echo "==> building dist/$arch/artex (version $VERSION)"
   mkdir -p "dist/$arch"
-  CGO_ENABLED=0 GOOS=linux GOARCH="$arch" \
-    go build -tags embedui -trimpath \
-    -ldflags "-s -w -X main.version=$VERSION" \
-    -o "dist/$arch/artex" ./cmd/artex
+  # Compile in a Go container when the host has no toolchain. The Dockerfile does not compile Go:
+  # this is the only place the version gets stamped into the binary, so a missing toolchain here
+  # stops the whole release with "go: command not found" after the frontend has already been built.
+  if command -v go >/dev/null 2>&1; then
+    CGO_ENABLED=0 GOOS=linux GOARCH="$arch" \
+      go build -tags embedui -trimpath \
+      -ldflags "-s -w -X main.version=$VERSION" \
+      -o "dist/$arch/artex" ./cmd/artex
+  else
+    echo "    (no go on the host: building in golang:1.26-bookworm)"
+    docker run --rm -v "$PWD:/src" -w /src \
+      -v "${GOMODCACHE:-/opt/panel-qa/gomod}:/go/pkg/mod" \
+      -v "${GOCACHE:-/opt/panel-qa/gocache}:/root/.cache/go-build" \
+      -e GOMAXPROCS=2 -e CGO_ENABLED=0 -e GOOS=linux -e GOARCH="$arch" -e V="$VERSION" \
+      golang:1.26-bookworm sh -c 'go build -buildvcs=false -tags embedui -trimpath -ldflags "-s -w -X main.version=$V" -o dist/$GOARCH/artex ./cmd/artex'
+  fi
   if ! strings "dist/$arch/artex" | grep -qx "$VERSION"; then
     echo "error: dist/$arch/artex does not carry version $VERSION" >&2
     exit 5
