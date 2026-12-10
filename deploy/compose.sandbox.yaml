@@ -107,6 +107,11 @@ services:
     # ARTEX_BIND_ADDR=0.0.0.0 so the panel is published on :8787.
     ports:
       - "${ARTEX_BIND_ADDR:-127.0.0.1}:8787:8787"
+      # The sandbox reaches the recording proxy through the sandbox bridge gateway: the panel runs
+      # in a container and cannot see the sandbox subnet, so internal/sandbox/manager.go falls back
+      # to that gateway. Without publishing 8788 here nothing listens there and every sandbox
+      # reports "proxy refused".
+      - "8788:8788"
 
   # Transparent gateway: the only container with CAP_NET_ADMIN and a TUN device. It captures the
   # TCP/DNS/UDP traffic of artex-sandbox, feeds the panel's recording proxy and enforces the policy
