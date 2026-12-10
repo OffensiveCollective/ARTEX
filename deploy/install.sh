@@ -64,7 +64,7 @@ for arg in "$@"; do
     --dir=*)      INSTALL_DIR="${arg#*=}" ;;
     --version=*)  VERSION="${arg#*=}" ;;
     --ufw=*)      UFW_MODE="${arg#*=}" ;;
-    --check)      CHECK_ONLY=1; INTERACTIVE=0 ;;
+    --check)      CHECK_ONLY=1 ;;
     --yes|-y)     ASSUME_YES=1; INTERACTIVE=0 ;;
     --help|-h)    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)            die "unknown argument: $arg (try --help)" ;;
