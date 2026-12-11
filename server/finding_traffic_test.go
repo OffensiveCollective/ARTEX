@@ -274,7 +274,11 @@ func TestFindingTrafficArchiveV3RoundTripAndRetry(t *testing.T) {
 	if _, err = s.m.traffic.DeleteHost("evidence.local"); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.m.SetTaskPaused(strconv.FormatInt(tid, 10), true); err != nil {
+	task, ok := s.m.Task(strconv.FormatInt(tid, 10))
+	if !ok {
+		t.Fatal("archive fixture task not found")
+	}
+	if _, err = s.applyTaskControlWithCause(task, "pause", agent.AbortPausedByUser); err != nil {
 		t.Fatal(err)
 	}
 	job, err := s.m.pg.QueueTaskArchive(tid)
