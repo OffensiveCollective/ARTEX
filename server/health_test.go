@@ -81,36 +81,58 @@ func TestHealthGateAndResponse(t *testing.T) {
 	}
 }
 
-func TestVersionRequiresAuthentication(t *testing.T) {
+// The version endpoint does not require an admin JWT, but the optional outer
+// Basic Auth gate still applies. The response must contain only the version.
+func TestVersionWithoutJWTRespectsBasicAuthGate(t *testing.T) {
 	for _, tc := range []struct {
-		name   string
-		gate   bool
-		basic  bool
-		token  string
-		cookie bool
-		want   int
+		name       string
+		gate       bool
+		basic      string
+		token      string
+		jwtCookie  bool
+		gateCookie bool
+		want       int
 	}{
-		{name: "anonymous", want: http.StatusUnauthorized},
-		{name: "invalid JWT", token: "invalid", want: http.StatusUnauthorized},
+		{name: "anonymous", want: http.StatusOK},
+		{name: "invalid JWT", token: "invalid", want: http.StatusOK},
 		{name: "valid JWT", token: "valid", want: http.StatusOK},
-		{name: "valid JWT cookie", token: "valid", cookie: true, want: http.StatusOK},
+		{name: "valid JWT cookie", token: "valid", jwtCookie: true, want: http.StatusOK},
+		{name: "invalid JWT cookie", token: "invalid", jwtCookie: true, want: http.StatusOK},
+		{name: "Basic Auth with gate disabled", basic: "test-pass", want: http.StatusOK},
 		{name: "gate anonymous", gate: true, want: http.StatusUnauthorized},
-		{name: "gate Basic Auth only", gate: true, basic: true, want: http.StatusUnauthorized},
+		{name: "gate wrong credentials", gate: true, basic: "wrong-password", want: http.StatusUnauthorized},
+		{name: "gate Basic Auth only", gate: true, basic: "test-pass", want: http.StatusOK},
 		{name: "gate JWT only", gate: true, token: "valid", want: http.StatusUnauthorized},
-		{name: "gate invalid JWT", gate: true, basic: true, token: "invalid", want: http.StatusUnauthorized},
-		{name: "gate both credentials", gate: true, basic: true, token: "valid", cookie: true, want: http.StatusOK},
+		{name: "gate invalid JWT only", gate: true, token: "invalid", want: http.StatusUnauthorized},
+		{name: "gate Basic Auth and invalid JWT cookie", gate: true, basic: "test-pass", token: "invalid", jwtCookie: true, want: http.StatusOK},
+		{name: "gate both credentials", gate: true, basic: "test-pass", token: "valid", jwtCookie: true, want: http.StatusOK},
+		{name: "gate cookie without JWT", gate: true, gateCookie: true, want: http.StatusOK},
+		{name: "gate cookie and invalid JWT", gate: true, gateCookie: true, token: "invalid", want: http.StatusOK},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, _ := basicAuthTestServer(t)
+			var gateCookie *http.Cookie
 			if tc.gate {
 				w := saveBasicAuthForTest(s, `{"enabled":true,"username":"entry","password":"test-pass"}`)
 				if w.Code != http.StatusOK {
 					t.Fatalf("enable gate: %d %s", w.Code, w.Body.String())
 				}
+				for _, cookie := range w.Result().Cookies() {
+					if cookie.Name == basicAuthCookie {
+						gateCookie = cookie
+						break
+					}
+				}
 			}
 			r := httptest.NewRequest(http.MethodGet, "/api/version", nil)
-			if tc.basic {
-				r.SetBasicAuth("entry", "test-pass")
+			if tc.basic != "" {
+				r.SetBasicAuth("entry", tc.basic)
+			}
+			if tc.gateCookie {
+				if gateCookie == nil {
+					t.Fatal("enabled gate did not issue a session cookie")
+				}
+				r.AddCookie(gateCookie)
 			}
 			token := tc.token
 			if token == "valid" {
@@ -121,7 +143,7 @@ func TestVersionRequiresAuthentication(t *testing.T) {
 				}
 			}
 			if token != "" {
-				if tc.cookie {
+				if tc.jwtCookie {
 					r.AddCookie(&http.Cookie{Name: "artex_token", Value: token})
 				} else {
 					r.Header.Set("Authorization", "Bearer "+token)
@@ -132,21 +154,24 @@ func TestVersionRequiresAuthentication(t *testing.T) {
 			if w.Code != tc.want {
 				t.Fatalf("status=%d want=%d: %s", w.Code, tc.want, w.Body.String())
 			}
+			if w.Header().Get("Cache-Control") != "no-store" {
+				t.Fatal("version response must not be cached")
+			}
 			var body map[string]any
 			if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 				t.Fatal(err)
 			}
-			if tc.want != http.StatusOK {
+			if tc.want == http.StatusUnauthorized {
 				if _, ok := body["version"]; ok {
-					t.Fatalf("unauthorized request exposed version: %s", w.Body.String())
+					t.Fatalf("unauthorized gate request exposed version: %s", w.Body.String())
+				}
+				if w.Header().Get("X-Artex-Auth") != "basic" {
+					t.Fatal("expected rejection by the outer Basic Auth gate")
 				}
 				return
 			}
 			if len(body) != 1 || body["version"] != BuildVersion {
-				t.Fatalf("unexpected authenticated version: %s", w.Body.String())
-			}
-			if w.Header().Get("Cache-Control") != "no-store" {
-				t.Fatal("version response must not be cached")
+				t.Fatalf("unexpected version response: %s", w.Body.String())
 			}
 		})
 	}

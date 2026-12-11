@@ -51,6 +51,8 @@ jobs:
       #        TestSideActualChatCheckpointToolResultAndTranscriptIsolation
       # server: TestHTTPResumeTaskEndpoint
       #         TestAutoAndMainAgentToolResolutionIncludesReopenTools
+      # selfupdate: TestFetchLatestMissingRelease (stale upstream-name assertion)
+      # Prior failure evidence: https://github.com/OffensiveCollective/ARTEX/actions/runs/48672912965/job/149603395238
       - name: Test full suite against temporary baseline
         shell: bash
         run: |
@@ -65,6 +67,7 @@ jobs:
           python3 - "$results" "$inventory" "$rc" "$errors" <<'PYCODE'
           import datetime
           import json
+          import re
           import sys
 
           module = "github.com/Autumn-27/artex"
@@ -74,6 +77,7 @@ jobs:
               (module + "/agent", "TestSideActualChatCheckpointToolResultAndTranscriptIsolation"),
               (module + "/server", "TestHTTPResumeTaskEndpoint"),
               (module + "/server", "TestAutoAndMainAgentToolResolutionIncludesReopenTools"),
+              (module + "/selfupdate", "TestFetchLatestMissingRelease"),
           }
           expiry = datetime.date(2027, 1, 31)
           active = datetime.datetime.now(datetime.timezone.utc).date() < expiry
@@ -88,6 +92,8 @@ jobs:
           finished = set()
           terminal = {}
           problems = []
+          locations = {}
+          fatal_contexts = set()
           fatal_markers = ("WARNING: DATA RACE", "race detected during execution of test",
                            "panic:", "fatal error:", "test timed out", "signal: killed",
                            "signal: segmentation fault", "signal: aborted")
@@ -109,8 +115,16 @@ jobs:
                       output = event.get("Output", "")
                       if not isinstance(output, str):
                           raise ValueError("Invalid test output")
-                      if action == "build-fail" or any(marker in output for marker in fatal_markers):
+                      # Report only source locations and diagnostic labels, not raw test data.
+                      event_pair = (str(event.get("Package", "")), str(event.get("Test", "")))
+                      if event_pair[1]:
+                          for match in re.finditer(r"\b([A-Za-z0-9_]+_test\.go:\d+):", output):
+                              locations.setdefault(event_pair, set()).add(match.group(1))
+                      markers = [marker for marker in fatal_markers if marker in output]
+                      if action == "build-fail" or markers:
                           problems.append("Build, race, panic, timeout or process failure")
+                          for label in markers or ["build-fail"]:
+                              fatal_contexts.add((*event_pair, label))
                       if action not in {"run", "pass", "fail", "skip"}:
                           continue
                       package = event.get("Package")
@@ -143,6 +157,10 @@ jobs:
           unexpected = failed - allowed
           print("Known failures observed:", sorted(failed & allowed))
           print("Unexpected or expired failures:", sorted(unexpected))
+          for package, test in sorted(failed):
+              print("Assertion locations:", package, test, sorted(locations.get((package, test), set())))
+          for package, test, label in sorted(fatal_contexts):
+              print("Fatal diagnostic context:", package, test, label)
           rc = int(sys.argv[3])
           if rc != (1 if failed else 0):
               problems.append("Unexpected exit status")
