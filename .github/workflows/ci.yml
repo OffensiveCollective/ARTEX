@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, release/panel]
+    branches: [main, release/panel, chore/spec-driven-development]
   pull_request:
     branches: [main, release/panel]
 
