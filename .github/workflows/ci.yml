@@ -53,7 +53,7 @@ jobs:
       #         TestAutoAndMainAgentToolResolutionIncludesReopenTools
       # selfupdate: TestFetchLatestMissingRelease (stale upstream-name assertion)
       # Prior failure evidence: https://github.com/OffensiveCollective/ARTEX/actions/runs/48672912965/job/149603395238
-      - name: Test full suite against temporary baseline
+      - name: Collect full Go test results
         shell: bash
         run: |
           set -euo pipefail
@@ -63,6 +63,15 @@ jobs:
           go list -race ./... > "$inventory"
           rc=0
           go test ./... -race -count=1 -json > "$results" 2> "$errors" || rc=$?
+          printf '%s\n' "$rc" > "$RUNNER_TEMP/artex-go-exit.txt"
+      - name: Verify Go test results (blocking)
+        shell: bash
+        run: |
+          set -euo pipefail
+          results="$RUNNER_TEMP/artex-go-results.jsonl"
+          inventory="$RUNNER_TEMP/artex-go-packages.txt"
+          errors="$RUNNER_TEMP/artex-go-stderr.txt"
+          rc="$(cat "$RUNNER_TEMP/artex-go-exit.txt")"
           cat "$errors"
           python3 - "$results" "$inventory" "$rc" "$errors" <<'PYCODE'
           import datetime
@@ -94,6 +103,8 @@ jobs:
           problems = []
           locations = {}
           fatal_contexts = set()
+          race_open = set()
+          race_frames = {}
           fatal_markers = ("WARNING: DATA RACE", "race detected during execution of test",
                            "panic:", "fatal error:", "test timed out", "signal: killed",
                            "signal: segmentation fault", "signal: aborted")
@@ -120,6 +131,29 @@ jobs:
                       if event_pair[1]:
                           for match in re.finditer(r"\b([A-Za-z0-9_]+_test\.go:\d+):", output):
                               locations.setdefault(event_pair, set()).add(match.group(1))
+                      for row in output.splitlines():
+                          value = row.strip()
+                          if value == "WARNING: DATA RACE":
+                              race_open.add(event_pair)
+                              if event_pair not in race_frames and len(race_frames) < 20:
+                                  race_frames[event_pair] = []
+                          if event_pair not in race_open or event_pair not in race_frames:
+                              continue
+                          if value == "==================":
+                              race_open.discard(event_pair)
+                              continue
+                          item = None
+                          heading = re.fullmatch(r"((?:Previous )?[Rr]ead|(?:Previous )?[Ww]rite) at 0x[0-9a-fA-F]+ by goroutine (\d+):", value)
+                          goroutine = re.fullmatch(r"Goroutine (\d+) \((running|finished)\) created at:", value)
+                          frame = re.fullmatch(r"(?:[^\s]+/)?([A-Za-z0-9_][A-Za-z0-9_.-]*\.go):(\d+)(?: \+0x[0-9a-fA-F]+)?", value)
+                          if heading:
+                              item = f"{heading.group(1)} by goroutine {heading.group(2)}"
+                          elif goroutine:
+                              item = f"Goroutine {goroutine.group(1)} ({goroutine.group(2)}) created at"
+                          elif frame:
+                              item = f"{frame.group(1)}:{frame.group(2)}"
+                          if item and len(race_frames[event_pair]) < 120:
+                              race_frames[event_pair].append(item)
                       markers = [marker for marker in fatal_markers if marker in output]
                       if action == "build-fail" or markers:
                           problems.append("Build, race, panic, timeout or process failure")
@@ -161,6 +195,11 @@ jobs:
               print("Assertion locations:", package, test, sorted(locations.get((package, test), set())))
           for package, test, label in sorted(fatal_contexts):
               print("Fatal diagnostic context:", package, test, label)
+          # Only fixed diagnostic headings and file basenames/line numbers, not raw test data.
+          for (package, test), frames in sorted(race_frames.items()):
+              print("Race stack (sanitized):", package, test)
+              for frame in frames:
+                  print("  ", frame)
           rc = int(sys.argv[3])
           if rc != (1 if failed else 0):
               problems.append("Unexpected exit status")
