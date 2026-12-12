@@ -178,9 +178,7 @@ func TestTaskArchivePackageSkipsUnixSocket(t *testing.T) {
 	}
 
 	var logBuf bytes.Buffer
-	prevOut := log.Writer()
-	log.SetOutput(&logBuf)
-	t.Cleanup(func() { log.SetOutput(prevOut) })
+	archiveLog := log.New(&logBuf, "", 0)
 
 	archivePath := taskArchivePath(dataDir, 2, taskID)
 	snapshot := &pgdb.TaskArchiveSnapshot{
@@ -188,7 +186,7 @@ func TestTaskArchivePackageSkipsUnixSocket(t *testing.T) {
 		TaskID:        42,
 		ExplorationID: explorationID,
 	}
-	_, _, checksum, err := writeTaskArchivePackage(archivePath, stage.payload, snapshot)
+	_, _, checksum, err := writeTaskArchivePackageWithLogger(archivePath, stage.payload, snapshot, archiveLog)
 	if err != nil {
 		t.Fatalf("archive should skip unix socket, not fail: %v", err)
 	}

@@ -520,6 +520,15 @@ func stageTaskArchivePackageDelete(archivePath string, archiveID int64) (string,
 }
 
 func writeTaskArchivePackage(path, payloadDir string, snapshot *pgdb.TaskArchiveSnapshot) (originalSize, compressedSize int64, checksum string, err error) {
+	return writeTaskArchivePackageWithLogger(path, payloadDir, snapshot, log.Default())
+}
+
+// A synchronous archive operation can use a private logger without redirecting
+// the process-wide logger used by background workers.
+func writeTaskArchivePackageWithLogger(path, payloadDir string, snapshot *pgdb.TaskArchiveSnapshot, logger *log.Logger) (originalSize, compressedSize int64, checksum string, err error) {
+	if logger == nil {
+		logger = log.Default()
+	}
 	if snapshot == nil {
 		return 0, 0, "", errors.New("nil task archive snapshot")
 	}
@@ -583,7 +592,7 @@ func writeTaskArchivePackage(path, payloadDir string, snapshot *pgdb.TaskArchive
 			// 不跟随符号链接（lstat，不越出目录树），避免 tar.FileInfoHeader 对 socket
 			// 报错或 os.Open 对 FIFO 阻塞，也不写入不支持的条目；符号链接指向树内时目标
 			// 文件本身仍会被单独遍历归档。
-			log.Printf("[task-archive] 跳过%s（归档不支持，不影响其它文件）：%s", unsupportedArchiveEntryKind(info.Mode()), filepath.ToSlash(relative))
+			logger.Printf("[task-archive] 跳过%s（归档不支持，不影响其它文件）：%s", unsupportedArchiveEntryKind(info.Mode()), filepath.ToSlash(relative))
 			return nil
 		}
 		header, err := tar.FileInfoHeader(info, "")

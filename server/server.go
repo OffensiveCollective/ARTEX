@@ -51,6 +51,9 @@ type Server struct {
 	lastCPUUse uint64
 	lastCPUAt  time.Time
 
+	// cancelServer stops this instance without cancelling its caller.
+	cancelServer context.CancelFunc
+
 	skillDir  string // root directory for skill subdirectories
 	jwtKey    []byte // HS256 signing key loaded from / generated into dataDir/jwt.key
 	basicAuth basicAuthGate
@@ -181,7 +184,8 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	if err != nil {
 		log.Fatalf("[auth] JWT key: %v", err)
 	}
-	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, skillDir: skillDir, dataDir: dataDir, jwtKey: key, chatBusy: map[string]bool{},
+	ctx, cancelServer := context.WithCancel(ctx)
+	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, cancelServer: cancelServer, skillDir: skillDir, dataDir: dataDir, jwtKey: key, chatBusy: map[string]bool{},
 		chatCancel: map[string]context.CancelCauseFunc{}, triggerQ: map[string][]triggeredRun{},
 		triggerActive: map[string]int{}, triggerCfg: map[string]triggerBehavior{}, proxyPoolWake: make(chan struct{}, 1), proxyPoolProbeSem: make(chan struct{}, proxyPoolMaxProbeConcurrency),
 		profChatAgents: map[int64]*agent.ChatAgent{},
@@ -331,9 +335,14 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	return s
 }
 
-// Close waits for proxy pool supervision to stop and stops running sandboxes before DB close.
+// Close cancels this server and drains its archive and proxy workers before the
+// caller closes the Manager. It does not cancel the caller's parent context.
 func (s *Server) Close() {
 	if s != nil {
+		if s.cancelServer != nil {
+			s.cancelServer()
+		}
+		s.archiveWG.Wait()
 		s.proxyPoolWG.Wait()
 		if s.proxyRoutes != nil {
 			s.proxyRoutes.mu.Lock()
