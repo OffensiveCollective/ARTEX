@@ -17,7 +17,7 @@
 
 ---
 
-> **Aviso de fork** — ARTEX Reloaded es un fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Los avisos de copyright y licencia originales se conservan en [LICENSE](LICENSE) según exige la licencia. Modificado y mantenido por OffensiveCollective desde el 2026-12-01.
+> **Aviso de fork** — ARTEX Reloaded es un fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Los avisos de copyright y licencia originales se conservan en [LICENSE](../../LICENSE) según exige la licencia. Modificado y mantenido por OffensiveCollective desde el 2026-12-01.
 
 ---
 
@@ -233,9 +233,9 @@ El planner mantiene un todolist por tarea y entre despertares: una cadena de exp
 
 ## Licencia
 
-<strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — consulta [LICENSE](LICENSE) para el texto completo, incluido el aviso de copyright original del upstream, que este fork conserva según exige la licencia.
+<strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — consulta [LICENSE](../../LICENSE) para el texto completo, incluido el aviso de copyright original del upstream, que este fork conserva según exige la licencia.
 
-> **Aviso de fork** — ARTEX Reloaded es un fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Los avisos de copyright y licencia originales se conservan en [LICENSE](LICENSE) según exige la licencia. Modificado y mantenido por OffensiveCollective desde el 2026-12-01.
+> **Aviso de fork** — ARTEX Reloaded es un fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Los avisos de copyright y licencia originales se conservan en [LICENSE](../../LICENSE) según exige la licencia. Modificado y mantenido por OffensiveCollective desde el 2026-12-01.
 
 > ARTEX Reloaded está destinado únicamente a pruebas de seguridad autorizadas, estudio personal y validación técnica local. No lo uses contra sistemas que no sean tuyos o para los que no tengas permiso escrito.
 
