@@ -1,6 +1,13 @@
-# 更新日志
+# Changelog
 
-本项目的重要变更记录在此文件中，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
+This file records significant changes using the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
+
+> **Publication history.** The [published 1.0.1 entry](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L7-L10) calls it the first release of this fork. GitHub records an earlier release on 9 December 2026. The original entry is preserved below.
+
+| Published (UTC) | GitHub release | Git tag | Commit |
+| --- | --- | --- | --- |
+| 9 Dec 2026 | [ARTEX v1.0.0](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0) | [`1.0.0`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/1.0.0) | [`3c793ec5`](https://github.com/OffensiveCollective/ARTEX/commit/3c793ec5192923051a6b15665d49e11dfb16733c) |
+| 10 Dec 2026 | [v1.0.1](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.1) | [`v1.0.1`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/v1.0.1) | [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/commit/5d38e653d4b9af04ff23939366ac528b8e452dc5) |
 
 ## [Unreleased]
 
