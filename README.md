@@ -17,7 +17,7 @@
 
 ---
 
-> **Fork notice** — ARTEX Reloaded is a modified fork of [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). Original copyright and license notices are preserved in [LICENSE](LICENSE) as required by the license. Modified and maintained by OffensiveCollective since 2026-12-01.
+> **Fork notice** — ARTEX Reloaded is a modified fork of [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). Modified and maintained by OffensiveCollective since 2026-12-01. See [FORK.md](FORK.md) for the source revision and [LICENSE](LICENSE) for the licence text.
 
 ---
 
@@ -411,9 +411,9 @@ Every request the agent makes is recorded, not just the ones it decides to save.
 
 ## License
 
-<strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — see [LICENSE](LICENSE) for the full text, including the original upstream copyright notice, which this fork preserves as the license requires.
+The [LICENSE](LICENSE) file contains the GNU Affero General Public License v3.0. The [copyright line in its heading](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/LICENSE#L1-L5) names the Free Software Foundation. For project attribution, see the [source repository's notice](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721-L729) and [FORK.md](FORK.md).
 
-> **Fork notice** — ARTEX Reloaded is a modified fork of [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). Original copyright and license notices are preserved in [LICENSE](LICENSE) as required by the license. Modified and maintained by OffensiveCollective since 2026-12-01.
+> **Fork notice** — ARTEX Reloaded is a modified fork of [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). Modified and maintained by OffensiveCollective since 2026-12-01.
 
 > ARTEX Reloaded is intended for authorised security testing, personal study and local technical validation only. Do not use it against systems you do not own or have written permission to test.
 
