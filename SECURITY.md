@@ -15,6 +15,8 @@ Please include:
 
 Never include live credentials, customer data or third-party personal data in the report; redact what you must.
 
+For a checklist on minimizing personal data, recording corrections and reviewing retention, see the [contributor data handling guide](docs/engineering/data-handling.md).
+
 ## What to expect
 
 - Acknowledgement of the report, and a rough assessment once it is reproduced.
