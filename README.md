@@ -23,9 +23,11 @@
 
 ## Version
 
-This fork carries its own version line: **1.0.0**, based on upstream ARTEX v0.3.39
-(commit `74bdd6d`). It is not a release of the original project and does not claim to be one.
-See [FORK.md](FORK.md) for what this fork adds and what it does not claim.
+OffensiveCollective started its own version line with [1.0.0](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0) on 9 December 2026.
+The [fork record](FORK.md) identifies RuoJi6/ARTEX v0.3.39 ([`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)) as the upstream base.
+
+The next release, [v1.0.1](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.1), was published on 10 December 2026 at [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/commit/5d38e653d4b9af04ff23939366ac528b8e452dc5).
+See the [release history](https://github.com/OffensiveCollective/ARTEX/releases) for publication dates and exact tag names.
 
 ---
 
