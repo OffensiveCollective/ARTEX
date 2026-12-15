@@ -432,7 +432,28 @@ func TestAutoAndMainAgentToolResolutionIncludesReopenTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if mcpRes.IsError || !strings.Contains(toolResultText(mcpRes), `"running"`) {
-		t.Fatalf("mcp resume_task on done task = %+v, want running", mcpRes)
+	if mcpRes.IsError {
+		t.Fatalf("mcp resume_task returned an error: %+v", mcpRes)
+	}
+	var response struct {
+		TaskID string `json:"task_id"`
+		Status string `json:"status"`
+	}
+	if err := json.Unmarshal([]byte(toolResultText(mcpRes)), &response); err != nil {
+		t.Fatalf("decode resume response: %v", err)
+	}
+	if response.TaskID != task.ID || response.Status != "queued" {
+		t.Fatalf("resume response = %+v, want task_id=%s status=queued", response, task.ID)
+	}
+	state := task.lifecycleSnapshot()
+	if state.Status != "running" || state.Paused || !state.Queued || !s.engine.IsPaused(task.ID) {
+		t.Fatalf("reopened task lost queue barrier: state=%+v", state)
+	}
+	stored, err := m.pg.GetTask(mustTaskID(t, task.ID))
+	if err != nil || stored == nil {
+		t.Fatalf("GetTask: %v", err)
+	}
+	if stored.Status != "running" || stored.Paused || !stored.Queued || stored.CompletedAt != nil {
+		t.Fatalf("stored task = %+v, want reopened and queued", stored)
 	}
 }

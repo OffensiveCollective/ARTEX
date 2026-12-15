@@ -1,6 +1,7 @@
 package server
 
 import (
+	"time"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -39,10 +40,22 @@ func TestRemarksRoundTripPreservesExecutionState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	originalLifecycle := task.lifecycleSnapshot()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
+	defer s.Close()
+
+	// New starts reconciliation asynchronously. Observe the expected fixture
+	// state before taking the baseline, rather than racing the first PATCH.
+	deadline := time.Now().Add(5 * time.Second)
+	originalLifecycle := task.lifecycleSnapshot()
+	for !originalLifecycle.Queued && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+		originalLifecycle = task.lifecycleSnapshot()
+	}
+	if !originalLifecycle.Queued {
+		t.Fatalf("startup did not reach expected queued fixture state: %+v", originalLifecycle)
+	}
 	token, err := signJWT(s.jwtKey)
 	if err != nil {
 		t.Fatal(err)

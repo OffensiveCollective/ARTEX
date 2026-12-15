@@ -1,6 +1,7 @@
 package server
 
 import (
+	"github.com/Autumn-27/artex/agent"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -25,6 +26,7 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 	defer m.Close()
 	td := t.TempDir()
 	s := New(context.Background(), m, td, td, td)
+	defer s.Close()
 	h := s.Handler()
 	tok, err := signJWT(s.jwtKey)
 	if err != nil {
@@ -62,7 +64,7 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 	}
 
 	// create a task → 201, returns PG task (string id + exploration_id)
-	code, out := doRetry("POST", "/api/tasks", map[string]string{"description": "smoke", "goal": "测试 SQLi/XSS"})
+	code, out := doRetry("POST", "/api/tasks", map[string]string{"description": "smoke", "goal": "synthetic bookkeeping fixture"})
 	if code != 201 {
 		t.Fatalf("create task: %d (%v)", code, out)
 	}
@@ -84,8 +86,45 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(goals) < 1 {
-		t.Fatalf("expected goal nodes seeded, got %d", len(goals))
+	var hasDBLLM bool
+	if err := m.pg.QueryRow("SELECT EXISTS (SELECT 1 FROM llm_profiles WHERE format <> 'jev' AND COALESCE(api_key, '') <> '')").Scan(&hasDBLLM); err != nil {
+		t.Fatalf("check LLM configuration presence: %v", err)
+	}
+	_, hasEnvLLM := agent.FromEnv()
+	s.cfgMu.Lock()
+	hasInitializedLLM := s.llmOn
+	s.cfgMu.Unlock()
+
+	// Goal generation requires LLM configuration and admission; storage and cascade integrity do not.
+	if !hasDBLLM && !hasEnvLLM && !hasInitializedLLM {
+		stored, err := m.pg.GetTask(mustTaskID(t, id))
+		if err != nil || stored == nil {
+			t.Fatalf("GetTask: %v", err)
+		}
+		task, ok := m.Task(id)
+		if !ok || task == nil {
+			t.Fatal("created task missing from manager")
+		}
+		state := task.lifecycleSnapshot()
+		if stored.Queued || !stored.Paused || state.Queued || !state.Paused {
+			t.Fatalf("unconfigured task must stay paused and out of the queue: persisted queued=%t paused=%t; memory queued=%t paused=%t", stored.Queued, stored.Paused, state.Queued, state.Paused)
+		}
+		t.Logf("goal generation assertion not exercised: requires an LLM configuration; task %s stays paused; continuing storage and cascade assertions", id)
+	} else {
+		var goals []*db.Node
+		for i := 0; i < 30; i++ {
+			goals, err = m.pg.Exploration(expID).ListByKind("goal", 10)
+			if err != nil || len(goals) > 0 {
+				break
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(goals) < 1 {
+			t.Errorf("expected goal nodes seeded, got %d", len(goals))
+		}
 	}
 
 	// it shows in the task list
