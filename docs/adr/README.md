@@ -10,3 +10,17 @@
 | [0006](0006-fork-update-provenance.md) | Recorded; pending review | Keep updates tied to this fork |
 
 For new decisions use the next sequential number and include status, date, context, decision, alternatives, consequences, validation and rollback. Never silently rewrite an accepted decision; supersede it with a new ADR.
+
+## Recording a decision
+
+Copy the [decision template](template.md) into a numbered file and link it in the table above. The template has no number of its own. Use the same status in the file and in the index.
+
+| What the record establishes | What to cite |
+| --- | --- |
+| A proposal exists | The proposal and its scope. Keep the decision date empty until there is a decision. |
+| A past change was documented | The original commit and the date the record was written. Record the review outcome separately. |
+| A maintainer decided | The dated decision, its scope and the reviewed revision. Retain the prior decision when another ADR supersedes it. |
+
+The distinction matters here. [ADR 0001](0001-spec-driven-development.md#L3) is a proposal. [ADR 0006](0006-fork-update-provenance.md#L3) records a historical decision whose documentation awaits review. Neither label grants approval for a new change.
+
+For a constitutional amendment, follow the [governance clause](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/.specify/memory/constitution.md#L21-L24). Record any exception separately with its scope, risk, expiry and explicit approval. Authorization and confidentiality remain mandatory. See the [review responsibilities](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/engineering/workflow.md#L13-L20).
