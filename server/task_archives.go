@@ -88,16 +88,20 @@ func (s *Server) notifyTaskArchiveWorker() {
 }
 
 func (s *Server) runOneTaskArchiveJob() error {
-	job, err := s.m.pg.ClaimTaskArchiveJob(s.ctx)
+	return s.runOneTaskArchiveJobWithContext(s.ctx)
+}
+
+func (s *Server) runOneTaskArchiveJobWithContext(ctx context.Context) error {
+	job, err := s.m.pg.ClaimTaskArchiveJob(ctx)
 	if err != nil || job == nil {
 		return err
 	}
 	var runErr error
 	switch job.State {
 	case pgdb.Archiving:
-		runErr = s.archiveTask(job)
+		runErr = s.archiveTaskWithContext(ctx, job)
 	case pgdb.Restoring:
-		runErr = s.restoreTaskArchive(job)
+		runErr = s.restoreTaskArchiveWithContext(ctx, job)
 	case pgdb.Deleting:
 		runErr = s.deleteTaskArchive(job)
 	default:
@@ -114,7 +118,11 @@ func (s *Server) runOneTaskArchiveJob() error {
 	return nil
 }
 
-func (s *Server) archiveTask(job *pgdb.TaskArchive) (runErr error) {
+func (s *Server) archiveTask(job *pgdb.TaskArchive) error {
+	return s.archiveTaskWithContext(s.ctx, job)
+}
+
+func (s *Server) archiveTaskWithContext(ctx context.Context, job *pgdb.TaskArchive) (runErr error) {
 	taskID := strconv.FormatInt(job.TaskID, 10)
 	if !s.beginTaskDelete(taskID) {
 		return errors.New("任务正在进行其他归档或删除操作")
@@ -126,7 +134,7 @@ func (s *Server) archiveTask(job *pgdb.TaskArchive) (runErr error) {
 		}
 	}()
 	s.cancelTaskChat(taskID, agent.AbortTaskDeleted)
-	drainCtx, cancel := context.WithTimeout(s.ctx, taskDeleteDrainTimeout)
+	drainCtx, cancel := context.WithTimeout(ctx, taskDeleteDrainTimeout)
 	defer cancel()
 	if err := s.waitTaskQuiescent(drainCtx, taskID); err != nil {
 		return errors.New("任务仍有运行中的 Agent，请先暂停后重试归档")
@@ -185,7 +193,7 @@ func (s *Server) archiveTask(job *pgdb.TaskArchive) (runErr error) {
 	if err != nil {
 		return err
 	}
-	if err = s.evidenceStore().CopySnapshots(s.ctx, evidenceSnapshots, filepath.Join(fileStage.payload, "evidence")); err != nil {
+	if err = s.evidenceStore().CopySnapshots(ctx, evidenceSnapshots, filepath.Join(fileStage.payload, "evidence")); err != nil {
 		return err
 	}
 	_ = s.m.pg.UpdateTaskArchiveProgress(job.ID, "compress", 50)
@@ -238,7 +246,11 @@ func (s *Server) archiveTask(job *pgdb.TaskArchive) (runErr error) {
 	return nil
 }
 
-func (s *Server) restoreTaskArchive(job *pgdb.TaskArchive) (runErr error) {
+func (s *Server) restoreTaskArchive(job *pgdb.TaskArchive) error {
+	return s.restoreTaskArchiveWithContext(s.ctx, job)
+}
+
+func (s *Server) restoreTaskArchiveWithContext(ctx context.Context, job *pgdb.TaskArchive) (runErr error) {
 	if err := validateArchivePath(s.m.dir, job.ArchivePath); err != nil {
 		return err
 	}
@@ -284,7 +296,7 @@ func (s *Server) restoreTaskArchive(job *pgdb.TaskArchive) (runErr error) {
 	if err != nil {
 		return err
 	}
-	return s.evidenceStore().WithInstalledSnapshots(s.ctx, evidenceSnapshots, filepath.Join(extracted, "evidence"), func() error {
+	return s.evidenceStore().WithInstalledSnapshots(ctx, evidenceSnapshots, filepath.Join(extracted, "evidence"), func() error {
 		return s.restoreTaskArchivePayload(job, &snapshot, extracted)
 	})
 }
