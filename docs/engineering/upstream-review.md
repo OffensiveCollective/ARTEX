@@ -11,6 +11,17 @@ Snapshot obtained 2026-12-10 using GitHub API. This is a read-only reference, no
 
 All three reference repositories reported AGPL-3.0. Preserve original attribution and license notices; see FORK.md.
 
+## Contributor policies reviewed on 15 December 2026
+
+The links below identify the exact revisions compared. The 10 December snapshot above remains a historical record. This review covers written policies only. The availability of private forms and actual handling of reports remain unverified.
+
+| Question | Reference documents | Guidance for this fork |
+| --- | --- | --- |
+| Where should a sensitive report go? | [BaaRai](https://github.com/BaaRai/ARTEX/blob/f90fb235d8664a83a96008f2a0d53eb3e93f0cb5/SECURITY.md#L13-L27) links to its own form. [artex-global](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/SECURITY.en.md#L14-L19) describes a fallback if private reporting is unavailable. | Link to [our reporting policy](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/SECURITY.md#L3-L7). Keep repository-specific form URLs out of borrowed text. If needed, ask the maintainers for a private channel without disclosing details. |
+| What belongs in a public attachment? | [BaaRai's contributor guide](https://github.com/BaaRai/ARTEX/blob/f90fb235d8664a83a96008f2a0d53eb3e93f0cb5/CONTRIBUTING.md#L5-L9) covers screenshots and private URLs. | Apply [our privacy rules](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/CONTRIBUTING.md#L24-L31) to the attachment as well as the message. Omit an attachment if it would expose personal or confidential material. |
+| Who receives a conduct report? | [artex-global](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/CODE_OF_CONDUCT.en.md#L38-L40) also points to its security contact. | Retain the [private maintainer route](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/CODE_OF_CONDUCT.md#L24-L26) for conduct reports here. |
+| What terms does a contributor see? | [RuoJi6](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/README_EN.md#L725-L729) mentions a commercial licence alongside AGPL-3.0. [artex-global](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/CONTRIBUTING.en.md#L317-L321) names AGPL-3.0 for contributions. | Cite [this fork's contribution notice](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/CONTRIBUTING.md#L1-L3). Whether additional upstream terms apply here remains unverified. |
+
 ## Review protocol
 1. Fetch reference metadata and pin exact SHAs; never compare mutable branch names alone.
 2. Identify common ancestry, inspect candidate diffs and link original commits/issues. Do not equate release numbers across forks.
