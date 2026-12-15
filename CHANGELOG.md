@@ -2,7 +2,18 @@
 
 本项目的重要变更记录在此文件中，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
-## [Unreleased]
+## [Unreleased](https://github.com/OffensiveCollective/ARTEX/compare/5d38e653d4b9af04ff23939366ac528b8e452dc5...04ab7bfd83ce365517758889a1db83f8aa46a3fe)
+
+### Documentation
+
+- Added a contributor workflow and an index of architecture decisions ([#1](https://github.com/OffensiveCollective/ARTEX/pull/1), [record](https://github.com/OffensiveCollective/ARTEX/commit/0ad16030e972400ecd5bd89b31b78d89abe48ec2)). Individual proposals retain their own review status.
+
+### Maintenance
+
+- Clarified responsibility for the lifetime of the archive worker ([#2](https://github.com/OffensiveCollective/ARTEX/pull/2), [record](https://github.com/OffensiveCollective/ARTEX/commit/789e5dc459ee0e1169c9fe1afd8d94c2497101a1)).
+- Corrected how a test represents a paused task ([#3](https://github.com/OffensiveCollective/ARTEX/pull/3), [record](https://github.com/OffensiveCollective/ARTEX/commit/04ab7bfd83ce365517758889a1db83f8aa46a3fe)). This entry concerns test coverage only.
+
+See the [draft notes](docs/RELEASE-NOTES-DRAFT.md) for the comparison boundary and outstanding checks.
 
 ## [1.0.1] - 2026-12-10
 
