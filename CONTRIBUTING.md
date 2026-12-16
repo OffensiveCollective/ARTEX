@@ -2,6 +2,8 @@
 
 Thanks for taking the time to contribute. ARTEX is released under AGPL-3.0; by opening a pull request you agree that your contribution is licensed the same way.
 
+When citing material from the repository, check the [license inventory](docs/engineering/license-inventory.md) for the separate notices in `web/` and `.specify/`.
+
 ## Before you open an issue
 
 Choose the right channel before you write a report.
