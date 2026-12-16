@@ -2,7 +2,7 @@
 
 Sistema autónomo de pruebas de penetración con IA (backend en Go + frontend Next.js).
 
-[中文](README.md) | [English](README_EN.md) | **Español** | [Português](README_PT.md)
+[中文](docs/i18n/README.zh.md) | [English](README_EN.md) | **Español** | [Português](README_PT.md)
 
 > Esta es una traducción de referencia. La documentación exhaustiva —cada opción de
 > despliegue, todas las variables de entorno y el detalle del sandbox— está en
