@@ -23,7 +23,15 @@ Issues, pull requests, discussions, and any space where you represent the projec
 
 ## Reporting
 
-Report a problem privately to the repository maintainers through GitHub. Reports are handled confidentially, and the maintainers will explain what they can about the outcome without exposing the reporter.
+Report conduct concerns privately to the repository maintainers through GitHub. If you need a private contact, ask for one without naming anyone or describing the incident in public.
+
+In your private report, include only what the maintainers need to understand the incident.
+
+- Describe what happened, when and where. A link to the relevant comment can spare you from repeating private information.
+- Omit unrelated conversations and personal details. If a link is sufficient, leave out screenshots and message exports.
+- Say how the maintainers can follow up with you privately.
+
+Maintainers handle reports confidentially and explain what they can about the outcome without exposing the reporter. If the incident also involves a security concern, follow the [private reporting guidance](SECURITY.md#reporting-a-vulnerability) for that part.
 
 ## Enforcement
 
