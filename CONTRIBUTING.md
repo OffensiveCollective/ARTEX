@@ -54,6 +54,14 @@ See [the confidentiality rules](AGENTS.md) and [the review workflow](docs/engine
 
 Read [AGENTS.md](AGENTS.md), the [constitution](.specify/memory/constitution.md), and the [engineering workflow](docs/engineering/workflow.md). Nontrivial changes require spec, plan, tasks, regression evidence and an independent reviewer. Repository documentation is in English; localized UI strings follow the existing translation system.
 
+## Check the identity shown on a patch
+
+Before sharing a patch, read the full text that the recipient will receive. An author address can appear in the `From` header even when the changed document contains no contact details. Check the subject, message and attribution lines such as `Co-authored-by` as well.
+
+If an address was meant to stay private, pause the handoff and agree on a public attribution with the contributor. Ask the author for a corrected copy. Keep the original private and preserve the agreed credit when handing off the revision.
+
+For public review, identify the revision by its commit and link to the public change when available. Leave private correspondence and personal addresses out of the summary. See the [confidentiality and attribution rules](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/AGENTS.md#L11-L15).
+
 ## Review
 
 A pull request may be asked to shrink, split or add a test. That is normal; it is not a judgement on the work.
