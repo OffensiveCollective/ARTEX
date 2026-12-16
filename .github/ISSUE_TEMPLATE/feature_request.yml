@@ -13,14 +13,14 @@ body:
     id: problem
     attributes:
       label: The problem
-      description: What are you trying to do that ARTEX Reloaded makes difficult or impossible today?
+      description: What are you trying to do that ARTEX Reloaded makes difficult or impossible today? Use a fictional example and omit names, private links and customer data.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposed solution
-      description: If you have one. Optional, but useful.
+      description: If you have a proposal, describe it here. Check any screenshots and filenames for personal or confidential details before attaching them.
     validations:
       required: false
   - type: textarea

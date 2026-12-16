@@ -11,7 +11,7 @@ body:
     id: what-happened
     attributes:
       label: What happened
-      description: A clear description of the bug.
+      description: Describe the problem without naming customers or linking to private records. Check the title and any attachments too.
     validations:
       required: true
   - type: textarea
@@ -24,6 +24,7 @@ body:
     id: repro
     attributes:
       label: Steps to reproduce
+      description: Use fictional names and sample data. Leave out private URLs and account identifiers.
       placeholder: |
         1. ...
         2. ...
@@ -59,7 +60,7 @@ body:
     id: logs
     attributes:
       label: Relevant logs
-      description: Redact tokens, keys and personal data before pasting.
+      description: Paste only the lines needed. Remove credentials, tokens, keys, private URLs and personal or customer data. Leave this field blank if the excerpt is still sensitive.
       render: shell
     validations:
       required: false
