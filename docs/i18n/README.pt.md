@@ -238,5 +238,7 @@ O planner mantém uma todolist por tarefa e entre despertares: uma cadeia de exp
 > **Aviso de fork** — ARTEX Reloaded é um fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Os avisos de copyright e licença originais são preservados em [LICENSE](LICENSE) conforme exigido pela licença. Modificado e mantido por OffensiveCollective desde 2026-12-01.
 
 > ARTEX Reloaded destina-se apenas a testes de segurança autorizados, estudo pessoal e validação técnica local. Não o utilize contra sistemas que não sejam seus ou para os quais não tenha autorização escrita.
+>
+> **Additional restrictions (English).** The [full notice](../../README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=120&section=footer" width="100%" alt="footer banner"/>

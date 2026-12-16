@@ -238,5 +238,7 @@ planner 维护按任务、跨唤醒的 todolist：串行利用链只记录一次
 > **Fork 声明** — ARTEX Reloaded 是 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)（AGPL-3.0）的修改版 fork。原始版权与许可声明已按许可证要求保留在 [LICENSE](LICENSE) 中。自 2026-12-01 起由 OffensiveCollective 修改与维护。
 
 > ARTEX Reloaded 仅用于经授权的安全测试、个人学习与本地技术验证。请勿对不属于你或未获书面许可的系统使用。
+>
+> **Additional restrictions (English).** The [full notice](../../README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=120&section=footer" width="100%" alt="footer banner"/>
