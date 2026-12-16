@@ -41,8 +41,8 @@ func trafficEvidenceServer(t *testing.T) (*Server, *db.RecordedFinding, func(str
 	cancel()
 	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
 	s.archiveWG.Wait()
-	// The archive test below replaces the cancelled service context. Wait for
-	// the side-question snapshot writer too before reusing this fixture.
+	// Wait for the archive worker and side-question snapshot writer to stop.
+	// Synchronous archive operations use their own context in the test.
 	<-s.side.done
 	token, err := signJWT(s.jwtKey)
 	if err != nil {
@@ -248,8 +248,16 @@ func TestFindingTrafficAPIAndExport(t *testing.T) {
 
 func TestFindingTrafficArchiveV3RoundTripAndRetry(t *testing.T) {
 	s, f, _ := trafficEvidenceServer(t)
+	lifetimeCtx := s.ctx
+	if lifetimeCtx.Err() != context.Canceled {
+		t.Fatal("archive fixture must start with a cancelled server")
+	}
+	t.Cleanup(func() {
+		if s.ctx != lifetimeCtx {
+			t.Error("archive operations must not replace the server lifetime context")
+		}
+	})
 	ctx := context.Background()
-	s.ctx = ctx
 	body := []byte("evidence without original traffic\x00\xff")
 	seedServerEvidenceFlow(t, s, "original", body)
 	list, err := s.evidenceStore().Bind(ctx, f.FindingID, []db.TrafficRef{{TrafficID: "original", Role: "proof", Note: "keep note"}})
@@ -288,7 +296,7 @@ func TestFindingTrafficArchiveV3RoundTripAndRetry(t *testing.T) {
 	if err = s.m.pg.EditFindingTraffic(ctx, f.FindingID, list.Bindings[0].ID, 1, nil, nil, true, nil); err == nil {
 		t.Fatal("write allowed after archive queued")
 	}
-	if err = s.runOneTaskArchiveJob(); err != nil {
+	if err = s.runOneTaskArchiveJobWithContext(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := s.m.pg.GetFinding(f.FindingID); got != nil {
@@ -317,7 +325,7 @@ func TestFindingTrafficArchiveV3RoundTripAndRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.m.pg.Exec(`DROP FUNCTION IF EXISTS fail_evidence_restore_test() CASCADE`)
-	if err = s.runOneTaskArchiveJob(); err == nil {
+	if err = s.runOneTaskArchiveJobWithContext(ctx); err == nil {
 		t.Fatal("expected restore failure")
 	}
 	if got, _ := s.m.pg.GetFinding(f.FindingID); got != nil {
@@ -329,7 +337,7 @@ func TestFindingTrafficArchiveV3RoundTripAndRetry(t *testing.T) {
 	if _, err = s.m.pg.QueueTaskArchiveRestore(job.ID); err != nil {
 		t.Fatal(err)
 	}
-	if err = s.runOneTaskArchiveJob(); err != nil {
+	if err = s.runOneTaskArchiveJobWithContext(ctx); err != nil {
 		t.Fatal(err)
 	}
 	restored, err := s.m.pg.GetFindingTraffic(ctx, f.FindingID)

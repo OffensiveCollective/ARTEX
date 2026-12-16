@@ -409,26 +409,47 @@ func TestSideTaskSyntheticSnapshotIsOverriddenByCheckpoint(t *testing.T) {
 
 func TestSideTaskContextModelUnavailableIsDistinct(t *testing.T) {
 	f := newSideHTTPFixture(t)
-	task, err := f.m.CreateTask("model unavailable", "still has material", nil, 0, 0)
-	if err != nil {
+	// This negative case owns a fresh disposable database, never host credentials.
+	var profiles int
+	if err := f.m.pg.QueryRow("SELECT count(*) FROM llm_profiles").Scan(&profiles); err != nil {
 		t.Fatal(err)
 	}
-	id, _ := strconv.ParseInt(task.ID, 10, 64)
-	t.Cleanup(func() { _ = f.m.pg.DeleteTask(id) })
+	if profiles != 0 {
+		t.Fatal("model-unavailable fixture requires a fresh disposable database with no profiles")
+	}
+	mainAgent, err := f.m.pg.GetAgentByKey("mainagent")
+	if err != nil || mainAgent == nil || mainAgent.LLMProfileID != nil {
+		t.Fatalf("unexpected main-agent model binding in isolated fixture: %v", err)
+	}
 	var profileID int64
-	var originalAPIKey string
-	if err := f.m.pg.QueryRow(`SELECT id, COALESCE(api_key, '') FROM llm_profiles WHERE is_default=true ORDER BY id LIMIT 1`).Scan(&profileID, &originalAPIKey); err != nil {
+	if err := f.m.pg.QueryRow("INSERT INTO llm_profiles (name, format, model, base_url, api_key, is_default, pool_exclude) VALUES ($1, 'openai', 'unavailable-fixture', 'http://fixture.invalid', '', true, true) RETURNING id", "model-unavailable-fixture").Scan(&profileID); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		_, _ = f.m.pg.Exec(`UPDATE llm_profiles SET api_key=$1 WHERE id=$2`, originalAPIKey, profileID)
+		if _, err := f.m.pg.Exec("DELETE FROM llm_profiles WHERE id=$1", profileID); err != nil {
+			t.Errorf("remove keyless fixture profile: %v", err)
+		}
 	})
-	if _, err := f.m.pg.Exec(`UPDATE llm_profiles SET api_key='' WHERE id=$1`, profileID); err != nil {
+	f.s.cfgMu.Lock()
+	f.s.llmCfg = agent.Config{}
+	f.s.llmOn = false
+	f.s.llmProv = nil
+	f.s.llmDirect = nil
+	f.s.cfgMu.Unlock()
+
+	task, err := f.m.CreateTask("model unavailable", "inert metadata fixture", nil, 0, 0)
+	if err != nil {
 		t.Fatal(err)
 	}
-	f.s.cfgMu.Lock()
-	f.s.llmOn = false
-	f.s.cfgMu.Unlock()
+	id, err := strconv.ParseInt(task.ID, 10, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := f.m.pg.DeleteTask(id); err != nil {
+			t.Errorf("remove fixture task: %v", err)
+		}
+	})
 	path := "/api/tasks/" + task.ID + "/chat/side-questions"
 	if w := f.call(t, "GET", path, nil, 200); !strings.Contains(w.Body.String(), "snapshot_error") {
 		t.Fatalf("GET did not expose model configuration reason: %s", w.Body.String())
@@ -436,6 +457,11 @@ func TestSideTaskContextModelUnavailableIsDistinct(t *testing.T) {
 	w := f.call(t, "POST", path, map[string]string{"question": "配置是否可用？", "client_request_id": "model-error"}, 409)
 	if strings.Contains(w.Body.String(), "任务上下文") || !strings.Contains(w.Body.String(), "模型配置不可用") {
 		t.Fatalf("wrong model error: %s", w.Body.String())
+	}
+	select {
+	case <-f.provider.started:
+		t.Fatal("unavailable-model request started a provider stream")
+	default:
 	}
 }
 

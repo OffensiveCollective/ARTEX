@@ -1,7 +1,6 @@
 package server
 
 import (
-	"time"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -40,21 +39,24 @@ func TestRemarksRoundTripPreservesExecutionState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	s := New(ctx, m, t.TempDir(), t.TempDir(), t.TempDir())
-	defer s.Close()
-
-	// New starts reconciliation asynchronously. Observe the expected fixture
-	// state before taking the baseline, rather than racing the first PATCH.
-	deadline := time.Now().Add(5 * time.Second)
-	originalLifecycle := task.lifecycleSnapshot()
-	for !originalLifecycle.Queued && time.Now().Before(deadline) {
-		time.Sleep(10 * time.Millisecond)
-		originalLifecycle = task.lifecycleSnapshot()
+	if err := m.SetTaskPaused(task.ID, true); err != nil {
+		t.Fatal(err)
 	}
-	if !originalLifecycle.Queued {
-		t.Fatalf("startup did not reach expected queued fixture state: %+v", originalLifecycle)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, jwtKey: []byte("remarks-test-signing-key-only")}
+
+	// Explicit inert fixture: no startup workers and no scheduling reconciliation.
+	originalLifecycle := task.lifecycleSnapshot()
+	if originalLifecycle.Status != "created" || !originalLifecycle.Paused || originalLifecycle.Queued {
+		t.Fatalf("unexpected paused metadata fixture: %+v", originalLifecycle)
+	}
+	originalStored, err := m.pg.GetTask(taskID)
+	if err != nil || originalStored == nil {
+		t.Fatalf("read original task: %v", err)
+	}
+	if originalStored.Status != originalLifecycle.Status || originalStored.Paused != originalLifecycle.Paused || originalStored.Queued != originalLifecycle.Queued {
+		t.Fatal("metadata fixture differs between memory and PostgreSQL")
 	}
 	token, err := signJWT(s.jwtKey)
 	if err != nil {
@@ -92,8 +94,11 @@ func TestRemarksRoundTripPreservesExecutionState(t *testing.T) {
 				}
 				if path == taskPath {
 					persisted, err := m.pg.GetTask(taskID)
-					if err != nil || persisted.Remark != expected {
+					if err != nil || persisted == nil || persisted.Remark != expected {
 						t.Fatalf("persisted task: %+v %v", persisted, err)
+					}
+					if persisted.Status != originalStored.Status || persisted.Paused != originalStored.Paused || persisted.Queued != originalStored.Queued {
+						t.Fatalf("remark changed persisted lifecycle: original status=%q paused=%t queued=%t; after status=%q paused=%t queued=%t", originalStored.Status, originalStored.Paused, originalStored.Queued, persisted.Status, persisted.Paused, persisted.Queued)
 					}
 					listed, err := m.pg.ListTasks()
 					if err != nil {
