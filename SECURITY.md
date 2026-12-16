@@ -25,4 +25,6 @@ For a checklist on minimizing personal data, recording corrections and reviewing
 
 ## Supported versions
 
-Fixes land on `main` and in the latest release. Older releases are not patched.
+The latest release is supported. Older releases are not patched.
+
+The [contribution guide](CONTRIBUTING.md#pull-requests) identifies `release/panel` as the integration branch. A change on that branch may still be unpublished. Check the [release record](https://github.com/OffensiveCollective/ARTEX/releases) for the version in question before describing a fix as available.
