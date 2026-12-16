@@ -166,3 +166,5 @@ las advertencias están en [README_EN.md](README_EN.md).
 ## Licencia
 
 AGPL-3.0. Consulta [LICENSE](LICENSE).
+
+> **Document history.** This Spanish README was [proposed to RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX/pull/263) in the [8 December 2026 revision](https://github.com/OffensiveCollective/ARTEX/blob/4e43984eac7954f1890ed05e1440b8ae4ee22890/README_ES.md#L166-L168). The [Spanish edition under `docs/i18n/`](https://github.com/OffensiveCollective/ARTEX/blob/eed3bab49c24a78d9718cfdfe1d1d8de2c8dd49c/docs/i18n/README.es.md#L20) has a separate [fork notice](https://github.com/OffensiveCollective/ARTEX/blob/eed3bab49c24a78d9718cfdfe1d1d8de2c8dd49c/docs/i18n/README.es.md#L238). For the direct source of the OffensiveCollective fork, see [FORK.md](FORK.md#our-starting-point).

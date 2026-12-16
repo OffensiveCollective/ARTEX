@@ -165,3 +165,5 @@ pensados para mover uma instalação completa entre máquinas. Detalhes e avisos
 ## Licença
 
 AGPL-3.0. Veja [LICENSE](LICENSE).
+
+> **Document history.** This Portuguese README was [proposed to RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX/pull/263) in the [8 December 2026 revision](https://github.com/OffensiveCollective/ARTEX/blob/4e43984eac7954f1890ed05e1440b8ae4ee22890/README_PT.md#L165-L167). The [Portuguese edition under `docs/i18n/`](https://github.com/OffensiveCollective/ARTEX/blob/eed3bab49c24a78d9718cfdfe1d1d8de2c8dd49c/docs/i18n/README.pt.md#L20) has a separate [fork notice](https://github.com/OffensiveCollective/ARTEX/blob/eed3bab49c24a78d9718cfdfe1d1d8de2c8dd49c/docs/i18n/README.pt.md#L238). For the direct source of the OffensiveCollective fork, see [FORK.md](FORK.md#our-starting-point).
