@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Do not use this form for security issues. Follow SECURITY.md instead.
+        Do not post security reports here. Follow [this fork's private reporting instructions](https://github.com/OffensiveCollective/ARTEX/blob/HEAD/SECURITY.md#reporting-a-vulnerability).
   - type: textarea
     id: what-happened
     attributes:
