@@ -30,6 +30,14 @@ For anything larger than a fix, open an issue describing the problem first. It i
 - Run `gofmt` on Go files. No secrets, no keys, no personal data in code, tests, fixtures or screenshots.
 - Do not bundle generated files or a version bump; the maintainer handles releases.
 
+## Check links before sharing a pull request
+
+Read the Markdown source as well as the preview. Check inline links, reference definitions, image sources and attachment names. A harmless label can hide a private repository name, a personal identifier or a signed URL. Being able to open a link while signed in does not establish that it is public.
+
+Use a public file at a fixed commit when it supports the claim. If the evidence is restricted, omit the URL and identifiers. Summarize only what can be shared and mark anything readers cannot verify as unverified. For an accidental disclosure, follow [the private reporting instructions](SECURITY.md) without repeating the exposed value.
+
+See [the confidentiality rules](AGENTS.md) and [the review workflow](docs/engineering/workflow.md).
+
 ## Specification and test-first development
 
 Read [AGENTS.md](AGENTS.md), the [constitution](.specify/memory/constitution.md), and the [engineering workflow](docs/engineering/workflow.md). Nontrivial changes require spec, plan, tasks, regression evidence and an independent reviewer. Repository documentation is in English; localized UI strings follow the existing translation system.

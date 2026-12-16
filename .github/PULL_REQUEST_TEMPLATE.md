@@ -41,4 +41,5 @@ Independent reviewer and verdict (pending until independently verified):
 - [ ] Scope, authorization, privacy and isolation preserved
 - [ ] Independent review requested; no self-approval
 - [ ] No secrets, tokens or personal data committed
+- [ ] I checked link destinations and attachments for private data in the Markdown source and preview (see `CONTRIBUTING.md`)
 - [ ] I agree my contribution is licensed under AGPL-3.0
