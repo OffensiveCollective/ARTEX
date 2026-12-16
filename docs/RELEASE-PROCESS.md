@@ -18,6 +18,19 @@ The version-specific examples below refer to [v1.0.1](https://github.com/Offensi
 - **English everywhere**: release notes, CHANGELOG, commit messages, documentation. Spanish and
   Portuguese UI are not part of this release.
 
+## Reporter credit in release notes
+
+Check the reporter's latest private preference against the [credit policy](../SECURITY.md#what-to-expect) before finalizing the wording. Credit belongs with the release that contains the fix.
+
+| Preference | Public wording |
+| --- | --- |
+| Public name or alias | Use the requested spelling. Include a profile link only if the reporter requested it. |
+| Anonymous thanks | Use a neutral acknowledgement such as “We thank the person who reported this issue.” Omit details that might identify them. |
+| No acknowledgement | Omit the credit entirely, including any mention of the request. |
+| Unclear or conflicting instructions | Confirm privately before naming anyone. Keep the question out of the public draft. |
+
+Review the rendered text, link destinations and acknowledgements together. Keep the private report, contact details and correspondence out of the notes under the [confidentiality rule](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/AGENTS.md#L11-L14).
+
 ## What is published
 
 | Artifact | Tags |
