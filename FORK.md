@@ -49,9 +49,11 @@ These counts describe Git history. They establish that both releases descend fro
 
 ## Commitment
 
-Every change we make here is proposed upstream as a separate pull request with its own test. If it
-is accepted, good; if not, it stays here. This repository does not claim to replace the original and
-does not claim credit for its work.
+We aim to propose each change upstream in a separate pull request with its own test.
+The [submission record](docs/engineering/upstream-submissions.md) identifies the documents
+we could trace to specific proposals. The upstream maintainers decide what to accept.
+
+This repository does not claim to replace the original or take credit for its work.
 
 ## How to cite
 
