@@ -10,3 +10,13 @@
 - [ ] Maintainer decides whether to merge.
 
 Fresh runtime verification: NOT RUN by specification author.
+
+
+## Verified evidence (2026-12-16)
+
+Host: 158.178.145.102, disposable PostgreSQL.
+
+- RED: production at 04ab7bfd + PR test -> build fails (runOneTaskArchiveJobWithContext undefined); with the defect reintroduced at runtime: finding_traffic_test.go:257 FAIL (1.13s).
+- GREEN: --- PASS: TestFindingTrafficArchiveV3RoundTripAndRetry (1.77s).
+- Whole package -race: 0 WARNING: DATA RACE.
+- go vet ./server clean.
