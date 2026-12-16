@@ -17,6 +17,12 @@ Use the bug report template and include:
 - the relevant log lines with secrets removed,
 - your platform (Docker or binary, OS, architecture).
 
+## Reporting a documentation error
+
+Choose **Documentation correction** for a broken link, unclear wording, a date or a missing credit. Give the public file path, the heading or lines and the revision you read. If you have a public source, link to the exact passage. An example of a useful reference is `FORK.md`, “Our starting point”, at [`04ab7bfd`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/FORK.md#L6-L9).
+
+Leave out logs, screenshots and personal information. For sensitive material, use the [private reporting guidance](SECURITY.md#reporting-a-vulnerability).
+
 ## Proposing a change
 
 For anything larger than a fix, open an issue describing the problem first. It is cheaper to agree on the approach than to rewrite a pull request.
