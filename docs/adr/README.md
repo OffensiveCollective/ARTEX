@@ -1,5 +1,7 @@
 # Architecture decision records
 
+For a time-limited exception, use the [exception review worksheet](exception-review.md) alongside the standard ADR fields.
+
 | ADR | Status | Title |
 | --- | --- | --- |
 | [0001](0001-spec-driven-development.md) | Proposed | Specification-driven engineering |
