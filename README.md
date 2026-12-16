@@ -401,6 +401,8 @@ Every request the agent makes is recorded, not just the ones it decides to save.
 
 ## Community
 
+For private reports, follow the [security policy](SECURITY.md#reporting-a-vulnerability) or the [conduct reporting instructions](CODE_OF_CONDUCT.md#reporting). Keep sensitive details out of public messages.
+
 <p align="center">
   <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&logo=protonmail&logoColor=white" alt="Email"/></a>
   <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram"/></a>
