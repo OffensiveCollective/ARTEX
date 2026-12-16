@@ -297,6 +297,11 @@ func TestHTTPResumeTaskEndpoint(t *testing.T) {
 		t.Skipf("postgres unavailable (%v) - skipping", err)
 	}
 	defer m.Close()
+	enabled0, limit0 := m.ConcurrencyLimit()
+	defer m.SetConcurrency(enabled0, limit0)
+	if err := m.SetConcurrency(false, defaultConcurrencyLimit); err != nil {
+		t.Fatal(err)
+	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
