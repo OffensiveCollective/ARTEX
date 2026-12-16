@@ -17,7 +17,7 @@
 
 ---
 
-> **Fork 声明** — ARTEX Reloaded 是 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)（AGPL-3.0）的修改版 fork。原始版权与许可声明已按许可证要求保留在 [LICENSE](LICENSE) 中。自 2026-12-01 起由 OffensiveCollective 修改与维护。
+> **Fork 声明** — ARTEX Reloaded 是 [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX)（AGPL-3.0）的修改版 fork。自 2026-12-01 起由 OffensiveCollective 修改与维护。 [LICENSE](../../LICENSE) · [Upstream credit](README.md#project-credits) — [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
 
 ---
 
@@ -233,9 +233,9 @@ planner 维护按任务、跨唤醒的 todolist：串行利用链只记录一次
 
 ## 许可证
 
-<strong>GNU Affero General Public License v3.0（AGPL-3.0）</strong> — 完整条款见 [LICENSE](LICENSE)，其中包含上游原始版权声明，本 fork 按许可证要求予以保留。
+<strong>GNU Affero General Public License v3.0（AGPL-3.0）</strong> — 完整条款见 [LICENSE](../../LICENSE)。
 
-> **Fork 声明** — ARTEX Reloaded 是 [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)（AGPL-3.0）的修改版 fork。原始版权与许可声明已按许可证要求保留在 [LICENSE](LICENSE) 中。自 2026-12-01 起由 OffensiveCollective 修改与维护。
+> **Fork 声明** — ARTEX Reloaded 是 [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX)（AGPL-3.0）的修改版 fork。自 2026-12-01 起由 OffensiveCollective 修改与维护。 [LICENSE](../../LICENSE) · [Upstream credit](README.md#project-credits) — [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
 
 > ARTEX Reloaded 仅用于经授权的安全测试、个人学习与本地技术验证。请勿对不属于你或未获书面许可的系统使用。
 

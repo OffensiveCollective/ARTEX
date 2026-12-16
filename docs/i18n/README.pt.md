@@ -17,7 +17,7 @@
 
 ---
 
-> **Aviso de fork** — ARTEX Reloaded é um fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Os avisos de copyright e licença originais são preservados em [LICENSE](LICENSE) conforme exigido pela licença. Modificado e mantido por OffensiveCollective desde 2026-12-01.
+> **Aviso de fork** — ARTEX Reloaded é um fork modificado de [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). Modificado e mantido por OffensiveCollective desde 2026-12-01. [LICENSE](../../LICENSE) · [Upstream credit](README.md#project-credits) — [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
 
 ---
 
@@ -233,9 +233,9 @@ O planner mantém uma todolist por tarefa e entre despertares: uma cadeia de exp
 
 ## Licença
 
-<strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — consulte [LICENSE](LICENSE) para o texto completo, incluindo o aviso de copyright original do upstream, que este fork preserva conforme exigido pela licença.
+<strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — consulte [LICENSE](../../LICENSE) para o texto completo.
 
-> **Aviso de fork** — ARTEX Reloaded é um fork modificado de [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0). Os avisos de copyright e licença originais são preservados em [LICENSE](LICENSE) conforme exigido pela licença. Modificado e mantido por OffensiveCollective desde 2026-12-01.
+> **Aviso de fork** — ARTEX Reloaded é um fork modificado de [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). Modificado e mantido por OffensiveCollective desde 2026-12-01. [LICENSE](../../LICENSE) · [Upstream credit](README.md#project-credits) — [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
 
 > ARTEX Reloaded destina-se apenas a testes de segurança autorizados, estudo pessoal e validação técnica local. Não o utilize contra sistemas que não sejam seus ou para os quais não tenha autorização escrita.
 
