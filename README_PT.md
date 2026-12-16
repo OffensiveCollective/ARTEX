@@ -2,7 +2,7 @@
 
 Sistema autônomo de testes de invasão com IA (backend em Go + frontend Next.js).
 
-[中文](README.md) | [English](README_EN.md) | [Español](README_ES.md) | **Português**
+[中文](docs/i18n/README.zh.md) | [English](README_EN.md) | [Español](README_ES.md) | **Português**
 
 > Esta é uma tradução de referência. A documentação completa —cada opção de
 > implantação, todas as variáveis de ambiente e o detalhe do sandbox— está em
