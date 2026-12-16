@@ -28,5 +28,17 @@ CI also performs a Docker build smoke test. Never use live credentials or extern
 ## Pull request evidence
 Include the public-safe issue reference (if available) and spec links, baseline/head SHA, scope, RED/GREEN evidence (or justified N/A for documentation), test matrix with PASS/FAIL/NOT RUN, known risks, rollback, and independent reviewer status. Do not silently relax a check. A required failing gate blocks merge.
 
+## Patch attribution
+
+When a contributor hands a patch to another person, check three things separately. These checks support the [review responsibilities](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/AGENTS.md#L11-L15) and the [attribution requirement](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/engineering/workflow.md#L8-L10).
+
+| Question | Evidence to compare |
+| --- | --- |
+| Did the intended text arrive? | Compare the affected paths and their contents. For two commits based on the same revision, matching root tree IDs also confirm identical tracked content. |
+| Who wrote the change? | Compare the original author's identity and date with the applied commit's author fields. Inspect the committer separately. The person who opened the pull request may be different. |
+| Who reviewed it? | Cite the independent verdict on the exact revision reviewed. Leave it pending if the verdict is missing. |
+
+For a handoff, record the base, original commit, applied commit and the outcome of each check. For example, “The text matches, the author fields differ and independent review is pending.” Resolve a discrepancy privately with the contributor and maintainer. Omit email addresses, private links and the original correspondence from the public summary.
+
 ## Spec Kit
 See [Spec Kit integration](speckit.md). Use one specification folder per change; the bootstrap PR is a governance-only exception with its own spec and no functional changes.
