@@ -1,0 +1,41 @@
+name: Documentation correction
+description: Report a broken link, unclear wording, an incorrect date or a missing credit.
+title: "[docs] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Search existing issues first.
+        Leave out private links, personal data, logs and attachments.
+        For sensitive reports, follow the [security policy](https://github.com/OffensiveCollective/ARTEX/blob/HEAD/SECURITY.md#reporting-a-vulnerability).
+        For conduct concerns, use the [private reporting channel](https://github.com/OffensiveCollective/ARTEX/blob/HEAD/CODE_OF_CONDUCT.md#reporting).
+  - type: input
+    id: location
+    attributes:
+      label: Public document and location
+      description: Give the path, section or line numbers, and the commit or tag if known.
+      placeholder: "FORK.md, Our starting point, lines 6–9 at 04ab7bfd"
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What needs correcting?
+      description: Describe the problem in your own words. Suggest replacement wording if you have it.
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Supporting public source
+      description: Link to a public document, commit or issue. Leave this blank if the evidence is private.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the title, text and link destinations for private information.
+          required: true
