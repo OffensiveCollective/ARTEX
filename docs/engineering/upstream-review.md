@@ -2,6 +2,8 @@
 
 Snapshot obtained 2026-12-10 using GitHub API. This is a read-only reference, not a merge decision.
 
+See the [README image comparison](media-provenance.md) for the source revisions, matching files and limits of the attribution evidence.
+
 | Repository | Branch | Observed HEAD | Role |
 | --- | --- | --- | --- |
 | OffensiveCollective/ARTEX | release/panel | 5d38e653d4b9af04ff23939366ac528b8e452dc5 | Integration baseline |
