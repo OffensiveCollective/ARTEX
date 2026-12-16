@@ -23,6 +23,10 @@ For anything larger than a fix, open an issue describing the problem first. It i
 
 ## Pull requests
 
+For an editorial correction, give the document and section, the source revision, what you checked and the result. For example, “I compared the date in the [1.0.1 heading](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L7) with `published_at` in the [GitHub record](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/477084607). Both give 10 December 2026 in UTC.”
+
+If regression evidence does not apply to a documentation-only change, explain why. Mark any check you did not perform as `NOT RUN`. The [evidence rules](docs/engineering/workflow.md#pull-request-evidence) still apply to every required check.
+
 - One topic per pull request. A fix and a refactor in the same branch are two pull requests.
 - Base your branch on the maintainer-designated integration branch (currently `release/panel`) and keep it up to date. Never push directly to the integration branch.
 - Explain **what breaks** and **how you verified the fix**. "It works" is not a verification; a failing test that now passes is.
