@@ -20,3 +20,7 @@ All three reference repositories reported AGPL-3.0. Preserve original attributio
 6. Recheck snapshots when starting an approved change; mark claims as unverified until reproduced.
 
 Initial areas for further comparison: release/build maintenance (RuoJi6), evidence data quality and state consistency (BaaRai), localization and defensive user-facing documentation (artex-global). These are review topics, not verified compatibility or implementation recommendations.
+
+## License and attribution review of 15 December 2026
+
+The [source comparison](attribution-sources.md) preserves the snapshot above and adds a separate dated review. It distinguishes the direct fork base from earlier project credits, records the matching root license files and identifies the separate Spec Kit notice. Original authorship and additional licensing claims remain unverified.

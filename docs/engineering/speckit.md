@@ -2,7 +2,11 @@
 
 Upstream: https://github.com/github/spec-kit
 Pinned release: v1.5.0
-Upstream tree: 5e688358d1b016b4ea9ff0c06d463e0a526bdecf
+Upstream commit: [`5e688358d1b016b4ea9ff0c06d463e0a526bdecf`](https://github.com/github/spec-kit/commit/5e688358d1b016b4ea9ff0c06d463e0a526bdecf)
+
+Root tree: [`769e685c4c5324e088ca88b691ece94309d5c1df`](https://api.github.com/repos/github/spec-kit/git/trees/769e685c4c5324e088ca88b691ece94309d5c1df)
+
+See the [license comparison](attribution-sources.md#spec-kit) for the retained notice.
 
 This repository uses the official upstream templates in .specify/templates/, with the ARTEX constitution in .specify/memory/constitution.md. The upstream MIT license is retained in .specify/LICENSE. The ARTEX project remains AGPL-3.0.
 
