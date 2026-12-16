@@ -19,6 +19,8 @@
 
 Roles are responsibilities, not a hierarchy between agents. Agents collaborate as peers; unresolved disagreements go to the project owner with both positions and evidence. Only the owner sets priorities and authorizes merge or release. The same bot may prepare a proposal but cannot claim independent approval of its own work. If a distinct reviewer is unavailable, the PR remains unapproved.
 
+For governance proposals, [record the review and the policy decision separately](governance-reviews.md).
+
 ## Validation commands
 From repository root: gofmt (changed Go files), go build ./..., go vet ./..., go test ./... -race -count=1. For targeted regression tests use go test on affected packages.
 From web/: npm ci, npx tsc --noEmit, npm run test:i18n, npm run build:static.
