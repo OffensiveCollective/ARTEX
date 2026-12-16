@@ -1,14 +1,21 @@
 # Where this repository comes from
 
-This project is a fork of [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX), maintained by
-[OffensiveCollective](https://github.com/OffensiveCollective).
+[OffensiveCollective](https://github.com/OffensiveCollective) maintains this fork of
+[RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX).
 
 ## Our starting point
 
-- Base: **ARTEX v0.3.39**, commit `74bdd6d9084a03043d9557963f573817685ccd13`.
-- Licence: **AGPL-3.0**, the same as the original project. The full text is in `LICENSE`.
-- Author of the original project: **RuoJi6**. The architecture, the engine, the interface and the
-  idea are theirs. Without their work this repository would not exist.
+Our direct source is **RuoJi6/ARTEX** at [v0.3.39](https://api.github.com/repos/RuoJi6/ARTEX/git/tags/9d37cf9e4e13d826b84c32b02e734465dbacd6ff),
+commit [`74bdd6d9084a03043d9557963f573817685ccd13`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13).
+Both the [source licence](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/LICENSE#L1-L4)
+and [this fork's licence](LICENSE) contain the GNU Affero General Public License, version 3.
+
+The [English notice](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721-L729)
+and [Chinese notice](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README.md#L742-L750)
+at that commit credit **Autumn-27/ARTEX** as the earlier project and name **ChainReactors**
+as maintainer of the source fork. We thank RuoJi6 and the earlier contributors for their work.
+An [earlier account](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/FORK.md#L10-L11)
+credited RuoJi6 as the original author. That attribution remains unverified.
 
 ## What we add
 
@@ -35,4 +42,7 @@ does not claim credit for its work.
 
 ## How to cite
 
-> ARTEX, OffensiveCollective fork (v1.0.0), based on ARTEX v0.3.39 by RuoJi6.
+Cite the exact tag or commit you consulted. This example refers to the
+[1.0.0 release](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0).
+
+> ARTEX, OffensiveCollective fork, tag `1.0.0`, [commit `3c793ec5`](https://github.com/OffensiveCollective/ARTEX/commit/3c793ec5192923051a6b15665d49e11dfb16733c). Based on RuoJi6/ARTEX v0.3.39.
