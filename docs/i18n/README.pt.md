@@ -223,6 +223,8 @@ O planner mantém uma todolist por tarefa e entre despertares: uma cadeia de exp
 
 ## Comunidade
 
+For private reports, follow the [security policy](../../SECURITY.md#reporting-a-vulnerability) or the [conduct reporting instructions](../../CODE_OF_CONDUCT.md#reporting) (both in English). Keep sensitive details out of public messages.
+
 <p align="center">
   <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
   <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
