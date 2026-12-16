@@ -8,7 +8,11 @@ release nobody can repeat.
 - **One number, in one place.** `1.0.1` is passed to the build as `VERSION=1.0.1`; the binary is
   stamped with it (`-X main.version`), `/api/version` returns it, the image tags carry it. If the
   binary does not carry the version, the build stops.
-- **Git tag**: `v1.0.1`, with the `v`, on the release commit - the convention every project uses.
+- **Git tags.** Copy the exact spelling from the release record. The release titled
+  [ARTEX v1.0.0](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0) used the tag
+  [`1.0.0`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/1.0.0).
+  The next release used [`v1.0.1`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/v1.0.1),
+  including the leading `v`.
 - **Image tags**: `1.0.1`, `v1.0.1` (alias, same digest) and `latest`. Docker convention is the bare
   number, the `v` alias is there so a copy-pasted git tag still pulls.
 - **English everywhere**: release notes, CHANGELOG, commit messages, documentation. Spanish and
@@ -62,8 +66,11 @@ A failure at any gate stops the release. Nothing is published "and fixed later".
 ## Rollback
 
 - `1.0.0` images and the previous release stay in place; nothing is deleted.
-- A bad release is superseded by `1.0.2`, never re-tagged: the digest a user has pulled must keep
-  meaning the same thing.
+- Preserve published tags and their original references under the
+  [version policy](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/AGENTS.md#L10-L12).
+  Keep existing digests tied to the same content. A replacement needs a distinct version.
+  The earlier [`1.0.2` example](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/RELEASE-PROCESS.md#L62-L66)
+  has no verified publication decision in this record.
 
 ## Not in this release
 
