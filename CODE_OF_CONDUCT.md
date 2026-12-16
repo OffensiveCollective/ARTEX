@@ -36,3 +36,15 @@ Maintainers handle reports confidentially and explain what they can about the ou
 ## Enforcement
 
 Maintainers may edit or delete contributions and may warn, temporarily block or permanently ban an account, depending on severity and repetition.
+
+## Correcting or removing personal information
+
+If a project page or discussion identifies you without permission or contains incorrect personal information about you, contact the maintainers privately as described under [Reporting](CODE_OF_CONDUCT.md#reporting). If you need a private channel, ask for one without identifying the person or the page in public.
+
+In private, give the location, the section or comment date, and what you want corrected or removed. A short description such as “my contact details in the acknowledgements” is enough to start. Leave out identity documents, screenshots and copies of the information.
+
+For maintainers handling a request:
+
+- Acknowledge it privately. Use a reference to the affected item instead of copying the personal information into a new discussion.
+- Check nearby quotations and attachments that the project controls. Keep the person's identity and the reason for the request out of public edit summaries.
+- Confirm privately which locations changed and which remain unverified. An edit to one page establishes only what changed on that page. Other copies may remain.
