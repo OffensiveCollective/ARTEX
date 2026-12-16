@@ -15,6 +15,9 @@ This project is a fork of [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX), maint
 Our own version line starts at **1.0.0**, which does not match and does not try to match the
 original project's numbering.
 
+For versions inherited from RuoJi6/ARTEX, see the [comparison of changelog dates
+and upstream publication records](docs/UPSTREAM-RELEASE-DATES.md).
+
 - **Three fixes** upstream does not have yet: the Docker Engine API version that stopped the
   container sandbox from starting on modern hosts, the gateway's policy-routing rule priority that
   left the tunnel silent on hosts that route by policy, and the duplicate rule left behind on every
