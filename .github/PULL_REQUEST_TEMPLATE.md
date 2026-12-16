@@ -4,13 +4,15 @@
 
 ## Why
 
-<!-- The problem being solved. Link the issue if there is one. -->
+<!-- Explain the problem. Include only public references. Omit private links, identifiers and discussions. -->
 
-Issue: #
+Public issue or brief summary:
 
-Specification / plan / tasks:
+Specification / plan / tasks (public links only):
 
-Baseline SHA / head SHA:
+Base commit SHA:
+
+Head commit SHA:
 
 ## How it was tested
 
@@ -23,16 +25,26 @@ Baseline SHA / head SHA:
 
 ## Evidence and risk
 
-<!-- Record RED/GREEN evidence (or justified N/A); commands, results, and NOT RUN items. -->
+<!-- Record RED/GREEN evidence or explain why it does not apply to a documentation change.
+Use PASS, FAIL or NOT RUN for each check. Give the reason for any NOT RUN entry.
+Include only evidence suitable for public review. -->
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Regression | | |
 | CI | | |
 
-Compatibility / rollback:
+Known risks, compatibility and rollback:
 
-Independent reviewer and verdict (pending until independently verified):
+## Independent review
+
+<!-- Keep the verdict pending until a separate reviewer records a decision.
+Link the formal review for the commit reviewed. If the head changes, keep the earlier verdict tied to its original commit. -->
+
+- Review request (pending or requested):
+- Reviewed commit SHA:
+- Independent reviewer and public review link:
+- Verdict for that commit: Pending
 
 ## Checklist
 
