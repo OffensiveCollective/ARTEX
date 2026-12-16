@@ -1,6 +1,6 @@
 ## What this changes
 
-<!-- One or two sentences. What behaviour changes, and why. -->
+<!-- Describe the change and why it matters. For an editorial correction, identify the document and section. -->
 
 ## Why
 
@@ -17,6 +17,9 @@ Head commit SHA:
 ## How it was tested
 
 <!-- Commands run, scenarios exercised, or a description of manual verification. -->
+<!-- For documentation, record the source revision or public record, the comparison you made and the result.
+For a corrected link, give the destination you checked. For a corrected date, name the field you compared.
+Mark unperformed checks NOT RUN. Keep restricted sources private. -->
 
 - [ ] go vet ./...
 - [ ] go test ./...
