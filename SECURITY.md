@@ -18,7 +18,7 @@ Never include live credentials, customer data or third-party personal data in th
 ## What to expect
 
 - Acknowledgement of the report, and a rough assessment once it is reproduced.
-- Credit in the release notes when the fix ships, unless you ask otherwise.
+- Credit in the release notes when the fix ships, unless you ask otherwise. In the private report, tell us how you would like to be credited. You can give a public name or alias, request anonymous thanks, or ask us to omit the acknowledgement.
 - No legal action against good-faith research on your own deployments. Testing a system you do not own or have written permission to test is out of scope.
 
 ## Supported versions
