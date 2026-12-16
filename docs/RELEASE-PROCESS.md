@@ -9,6 +9,8 @@ The version-specific examples below refer to [v1.0.1](https://github.com/Offensi
 
 ## Version and identity
 
+Use the [release description template](RELEASE-DESCRIPTION.md) to check the title, dates, credits and public references before review.
+
 - **One number, in one place.** `1.0.1` is passed to the build as `VERSION=1.0.1`; the binary is
   stamped with it (`-X main.version`), `/api/version` returns it, the image tags carry it. If the
   binary does not carry the version, the build stops.
