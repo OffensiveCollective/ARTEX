@@ -27,6 +27,19 @@ original project's numbering.
 - **Documentation**: governance, security, contributing, issue and PR templates, dependabot, CI,
   and READMEs in Spanish and Portuguese.
 
+## Source history
+
+On 15 December 2026 the [repository record](https://api.github.com/repos/OffensiveCollective/ARTEX) listed RuoJi6/ARTEX as the parent. The [v0.3.39 tag object](https://api.github.com/repos/RuoJi6/ARTEX/git/tags/9d37cf9e4e13d826b84c32b02e734465dbacd6ff) identifies [`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13) as the source revision.
+
+The following comparisons use fixed commits. In each row the earlier commit is the common ancestor reported by GitHub.
+
+| Earlier revision | Later revision | Commits ahead | Commits behind |
+| --- | --- | ---: | ---: |
+| RuoJi6 `v0.3.39` | [`1.0.0` at `3c793ec5`](https://github.com/OffensiveCollective/ARTEX/compare/74bdd6d9084a03043d9557963f573817685ccd13...3c793ec5192923051a6b15665d49e11dfb16733c) | 26 | 0 |
+| OffensiveCollective `1.0.0` | [`v1.0.1` at `5d38e653`](https://github.com/OffensiveCollective/ARTEX/compare/3c793ec5192923051a6b15665d49e11dfb16733c...5d38e653d4b9af04ff23939366ac528b8e452dc5) | 53 | 0 |
+
+These counts describe Git history. They establish that both releases descend from the recorded source revision. Original authorship and ownership of individual contributions remain unverified by this comparison.
+
 ## Commitment
 
 Every change we make here is proposed upstream as a separate pull request with its own test. If it
