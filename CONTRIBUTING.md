@@ -42,6 +42,8 @@ Read [AGENTS.md](AGENTS.md), the [constitution](.specify/memory/constitution.md)
 
 A pull request may be asked to shrink, split or add a test. That is normal; it is not a judgement on the work.
 
+If you submit someone else's patch, check the [patch attribution](docs/engineering/workflow.md#patch-attribution) before opening the pull request. Keep personal contact details and private correspondence out of the description.
+
 ## Security
 
 If you notice sensitive information in a public contribution, follow [SECURITY.md](SECURITY.md#reporting-a-vulnerability). Share the location privately and avoid quoting the material in a reply.
