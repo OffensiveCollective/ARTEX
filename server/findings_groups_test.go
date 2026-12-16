@@ -227,6 +227,11 @@ func TestDeepenFindingCreatesAuditedIntentAndRevivesTask(t *testing.T) {
 		t.Skipf("postgres unavailable (%v) — skipping", err)
 	}
 	defer m.Close()
+	enabled, limit := m.ConcurrencyLimit()
+	defer m.SetConcurrency(enabled, limit)
+	if err := m.SetConcurrency(true, 1); err != nil {
+		t.Fatal(err)
+	}
 
 	task, err := m.CreateTask("deepen finding", "goal", nil, 0, 0)
 	if err != nil {
@@ -271,8 +276,8 @@ func TestDeepenFindingCreatesAuditedIntentAndRevivesTask(t *testing.T) {
 		t.Fatal(err)
 	}
 	intentID, err := strconv.ParseInt(response.IntentID, 10, 64)
-	if err != nil || intentID <= 0 || response.TaskID != task.ID || response.State != "open" || response.Queued {
-		t.Fatalf("unexpected response: %+v", response)
+	if err != nil || intentID <= 0 || response.TaskID != task.ID || response.State != "open" || !response.Queued {
+		t.Fatalf("unexpected queued response: %+v err=%v", response, err)
 	}
 	intent, err := store.GetNode(intentID)
 	if err != nil || intent == nil {
@@ -281,8 +286,16 @@ func TestDeepenFindingCreatesAuditedIntentAndRevivesTask(t *testing.T) {
 	if intent.Priority != 10 || intent.Origin != "human" || intent.State != "open" {
 		t.Fatalf("intent metadata: %+v", intent)
 	}
-	if task.Status != "running" || task.Paused || task.Queued {
-		t.Fatalf("task was not revived through admission: %+v", task)
+	state := task.lifecycleSnapshot()
+	if state.Status != "running" || state.Paused || !state.Queued || !s.engine.IsPaused(task.ID) {
+		t.Fatalf("reopened task lost queue barrier: state=%+v", state)
+	}
+	stored, err := m.pg.GetTask(taskID)
+	if err != nil || stored == nil {
+		t.Fatalf("GetTask: %v", err)
+	}
+	if stored.Status != "running" || stored.Paused || !stored.Queued || stored.CompletedAt != nil {
+		t.Fatalf("stored task = %+v, want reopened and queued", stored)
 	}
 	activity, _, err := store.ActivityList(&intentID, 0, 50)
 	if err != nil {
@@ -299,15 +312,29 @@ func TestDeepenFindingCreatesAuditedIntentAndRevivesTask(t *testing.T) {
 	if auditCount != 1 || persistedAudit.ID <= 0 {
 		t.Fatalf("atomic system audit count=%d activity=%+v", auditCount, activity)
 	}
-	select {
-	case broadcast := <-live:
-		if broadcast.ID != persistedAudit.ID || broadcast.NodeID == nil || *broadcast.NodeID != intentID ||
-			broadcast.CreatedAt.IsZero() {
-			t.Fatalf("broadcast must reuse committed activity: broadcast=%+v persisted=%+v", broadcast, persistedAudit)
+	auditBroadcastCount := 0
+	for {
+		select {
+		case broadcast := <-live:
+			if broadcast.ID == persistedAudit.ID {
+				if broadcast.NodeID == nil || *broadcast.NodeID != intentID ||
+					broadcast.CreatedAt.IsZero() ||
+					!broadcast.CreatedAt.Equal(persistedAudit.CreatedAt) ||
+					broadcast.Summary != persistedAudit.Summary {
+					t.Fatalf("broadcast must reuse committed activity: broadcast=%+v persisted=%+v", broadcast, persistedAudit)
+				}
+				auditBroadcastCount++
+			} else if broadcast.Worker == "system" && strings.Contains(broadcast.Summary, "人工提交漏洞深入利用意图") {
+				t.Fatalf("unexpected second audit identity: %+v", broadcast)
+			}
+		default:
+			if auditBroadcastCount != 1 {
+				t.Fatalf("committed audit broadcast count=%d, want 1", auditBroadcastCount)
+			}
+			goto auditBroadcastChecked
 		}
-	default:
-		t.Fatal("committed follow-up audit was not broadcast")
 	}
+auditBroadcastChecked:
 	select {
 	case duplicate := <-live:
 		t.Fatalf("follow-up audit was broadcast more than once: %+v", duplicate)

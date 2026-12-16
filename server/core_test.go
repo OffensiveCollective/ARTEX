@@ -1,6 +1,7 @@
 package server
 
 import (
+	"github.com/Autumn-27/artex/agent"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -25,6 +26,7 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 	defer m.Close()
 	td := t.TempDir()
 	s := New(context.Background(), m, td, td, td)
+	defer s.Close()
 	h := s.Handler()
 	tok, err := signJWT(s.jwtKey)
 	if err != nil {
@@ -62,7 +64,7 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 	}
 
 	// create a task → 201, returns PG task (string id + exploration_id)
-	code, out := doRetry("POST", "/api/tasks", map[string]string{"description": "smoke", "goal": "测试 SQLi/XSS"})
+	code, out := doRetry("POST", "/api/tasks", map[string]string{"description": "smoke", "goal": "synthetic bookkeeping fixture"})
 	if code != 201 {
 		t.Fatalf("create task: %d (%v)", code, out)
 	}
@@ -84,8 +86,51 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(goals) < 1 {
-		t.Fatalf("expected goal nodes seeded, got %d", len(goals))
+	var hasDBLLM bool
+	if err := m.pg.QueryRow("SELECT EXISTS (SELECT 1 FROM llm_profiles WHERE format <> 'jev' AND COALESCE(api_key, '') <> '')").Scan(&hasDBLLM); err != nil {
+		t.Fatalf("check LLM configuration presence: %v", err)
+	}
+	_, hasEnvLLM := agent.FromEnv()
+	s.cfgMu.Lock()
+	hasInitializedLLM := s.llmOn
+	s.cfgMu.Unlock()
+
+	// Goal generation requires LLM configuration and admission; storage and cascade integrity do not.
+	if !hasDBLLM && !hasEnvLLM && !hasInitializedLLM {
+		stored, err := m.pg.GetTask(mustTaskID(t, id))
+		if err != nil || stored == nil {
+			t.Fatalf("GetTask: %v", err)
+		}
+		task, ok := m.Task(id)
+		if !ok || task == nil {
+			t.Fatal("created task missing from manager")
+		}
+		state := task.lifecycleSnapshot()
+		// A lifecycle flag is not evidence that no execution occurred.
+		activeCalls := s.engine.ActiveLLMCalls(id)
+		if stored.FirstRunAt != nil || stored.RunSegmentStartedAt != nil || stored.ActiveRunSeconds != 0 ||
+			state.FirstRunAt != 0 || state.RunSegmentStartedAt != 0 || state.ActiveRunSeconds != 0 || activeCalls != 0 {
+			t.Errorf("unconfigured task recorded execution or has an active model call: task=%s active_calls=%d", id, activeCalls)
+		}
+		if stored.Queued || stored.Status == "running" || state.Queued || state.Status == "running" || s.engine.ActiveLLMCalls(id) > 0 {
+			t.Fatalf("unconfigured task must stay paused and out of the queue: persisted queued=%t paused=%t; memory queued=%t paused=%t", stored.Queued, stored.Paused, state.Queued, state.Paused)
+		}
+		t.Logf("goal generation assertion not exercised: requires an LLM configuration; task %s stays paused; continuing storage and cascade assertions", id)
+	} else {
+		var goals []*db.Node
+		for i := 0; i < 30; i++ {
+			goals, err = m.pg.Exploration(expID).ListByKind("goal", 10)
+			if err != nil || len(goals) > 0 {
+				break
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(goals) < 1 {
+			t.Errorf("expected goal nodes seeded, got %d", len(goals))
+		}
 	}
 
 	// it shows in the task list
@@ -103,6 +148,17 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 	activeTask, ok := out["active_task"].(map[string]any)
 	if !ok || activeTask["engine_mode"] != out["engine_mode"] {
 		t.Fatalf("engine mode mismatch: top=%v active_task=%v", out["engine_mode"], activeTask)
+	}
+
+	// Independent deletion fixture: not evidence of goal generation.
+	fixtureStore := m.pg.Exploration(expID)
+	fixtureID, err := fixtureStore.AddNode("goal", map[string]any{"summary": "inert cascade-deletion fixture"}, 0, "abandoned", "human", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixtureNode, err := fixtureStore.GetNode(fixtureID)
+	if err != nil || fixtureNode == nil || fixtureNode.State != "abandoned" {
+		t.Fatalf("synthetic terminal fixture missing: %v", err)
 	}
 
 	// delete → cascade removes the exploration subgraph and selected related data
@@ -163,8 +219,8 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 			t.Fatalf("task transcript should be deleted (%s), stat err=%v", path, err)
 		}
 	}
-	if got, _ := m.pg.GetTask(nid); got != nil {
-		t.Fatalf("task should be deleted from PG")
+	if got, err := m.pg.GetTask(nid); err != nil || got != nil {
+		t.Fatalf("task must be deleted from PG: task=%+v err=%v", got, err)
 	}
 	if finding, err := m.pg.GetFinding(findingID); err != nil || finding != nil {
 		t.Fatalf("finding should be deleted, got finding=%+v err=%v", finding, err)
@@ -173,9 +229,14 @@ func TestCoreTaskLifecyclePG(t *testing.T) {
 	if err := m.pg.QueryRow(`SELECT count(*) FROM llm_records WHERE task_id=$1`, id).Scan(&llmRecords); err != nil || llmRecords != 0 {
 		t.Fatalf("task LLM records should be deleted, count=%d err=%v", llmRecords, err)
 	}
-	var n int
-	m.pg.QueryRow(`SELECT count(*) FROM exploration_nodes WHERE exploration_id=$1`, expID).Scan(&n)
-	if n != 0 {
-		t.Fatalf("exploration nodes should be cascade-deleted, got %d", n)
+	for _, query := range []string{
+		"SELECT count(*) FROM explorations WHERE id=$1",
+		"SELECT count(*) FROM exploration_nodes WHERE exploration_id=$1",
+		"SELECT count(*) FROM activity WHERE exploration_id=$1",
+	} {
+		var n int
+		if err := m.pg.QueryRow(query, expID).Scan(&n); err != nil || n != 0 {
+			t.Fatalf("cascade verification %q: count=%d err=%v", query, n, err)
+		}
 	}
 }
