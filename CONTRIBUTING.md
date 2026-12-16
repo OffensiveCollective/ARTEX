@@ -4,17 +4,21 @@ Thanks for taking the time to contribute. ARTEX is released under AGPL-3.0; by o
 
 ## Before you open an issue
 
-- Search the existing issues first.
-- Reproduce on the latest release and note the version or commit.
-- Never paste API keys, passwords, tokens or customer data. Redact logs.
+Choose the right channel before you write a report.
+
+- **Security concern.** Follow the [private reporting instructions](SECURITY.md#reporting-a-vulnerability). If the private form is unavailable, ask the maintainers through GitHub for a private channel. Leave the details out of that request.
+- **Conduct concern.** Contact the maintainers privately as described in the [Code of Conduct](CODE_OF_CONDUCT.md#reporting).
+- **Public issue.** Search existing issues first. For a bug, check the latest release and note the version or commit.
+
+Keep credentials, customer records and other people's personal data out of reports, including private ones. Before posting publicly, check the title, text, filenames and attachments for private information. If a detail cannot be shared safely, leave it out.
 
 ## Reporting a bug
 
 Use the bug report template and include:
 
 - what you expected and what happened,
-- exact steps, and the command or HTTP request if there is one,
-- the relevant log lines with secrets removed,
+- exact steps using fictional names and sample data,
+- the shortest relevant log excerpt, with private details removed,
 - your platform (Docker or binary, OS, architecture).
 
 ## Proposing a change
@@ -40,4 +44,4 @@ A pull request may be asked to shrink, split or add a test. That is normal; it i
 
 ## Security
 
-Do not open a public issue for a security problem. See [SECURITY.md](SECURITY.md).
+If you notice sensitive information in a public contribution, follow [SECURITY.md](SECURITY.md#reporting-a-vulnerability). Share the location privately and avoid quoting the material in a reply.
