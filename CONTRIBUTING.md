@@ -1,5 +1,7 @@
 # Contributing to ARTEX
 
+Use the [project records index](docs/README.md) to find the source for a decision, attribution or release date.
+
 Thanks for taking the time to contribute. ARTEX is released under AGPL-3.0; by opening a pull request you agree that your contribution is licensed the same way.
 
 When citing material from the repository, check the [license inventory](docs/engineering/license-inventory.md) for the separate notices in `web/` and `.specify/`.

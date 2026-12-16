@@ -409,6 +409,8 @@ Every request the agent makes is recorded, not just the ones it decides to save.
   <a href="https://github.com/OffensiveCollective">GitHub</a>
 </p>
 
+[Project records](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
 ---
 
 ## License
