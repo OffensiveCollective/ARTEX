@@ -718,6 +718,8 @@ https://github.com/oritera/Cairn
 
 ### Open-Source License
 
+> **Upstream notices.** The following five paragraphs come from [RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721-L729). For this fork, see [LICENSE](LICENSE) and [CONTRIBUTING.md](CONTRIBUTING.md). Whether the upstream commercial and contribution terms apply to this fork is unverified.
+
 This project is forked from [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) with original commit history and upstream attribution preserved, and is maintained by [ChainReactors](https://www.chainreactors.ai). For personal learning and academic research, it is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**—see [LICENSE](LICENSE) in the repository root for full terms.
 
 Anyone may freely use, modify, and distribute this project, provided that **derivative works are also open-sourced under AGPL-3.0**; in particular, **if you modify this project and make it available to users over a network (such as an online service), you must provide the complete corresponding source code to those users**.
