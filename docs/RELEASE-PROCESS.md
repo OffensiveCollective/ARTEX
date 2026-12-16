@@ -1,7 +1,7 @@
 # Release process
 
-How a version is cut. One page, because a release that needs a long document to explain is a
-release nobody can repeat.
+For the publication dates of `1.0.0` and `v1.0.1` and the history of two entries
+under `0.3.2`, see [release records and changelog dates](RELEASE-RECORDS.md).
 
 ## Version and identity
 
