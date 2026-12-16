@@ -3,6 +3,10 @@
 How a version is cut. One page, because a release that needs a long document to explain is a
 release nobody can repeat.
 
+## Reading this record
+
+The version-specific examples below refer to [v1.0.1](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.1), published on 10 December 2026 at [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/commit/5d38e653d4b9af04ff23939366ac528b8e452dc5). Preserve its [original changelog entry](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L7-L12). Keep later entries in the [unreleased draft](RELEASE-NOTES-DRAFT.md) until a maintainer records a distinct version and publication date. [Version policy](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/AGENTS.md#L10-L12).
+
 ## Version and identity
 
 - **One number, in one place.** `1.0.1` is passed to the build as `VERSION=1.0.1`; the binary is
@@ -57,7 +61,7 @@ A failure at any gate stops the release. Nothing is published "and fixed later".
 2. Create the GitHub release **as a draft**, upload the assets, then publish - GitHub rejects
    uploads to an already published release.
 3. Verify from a clean machine: `docker pull` both architectures, `sha256sum -c SHA256SUMS`.
-4. Update `CHANGELOG.md`: move `[Unreleased]` to `[1.0.1]` with the date.
+4. In `CHANGELOG.md`, give the reviewed entries a new heading with the approved version and actual publication date. Preserve earlier entries and leave an empty `[Unreleased]` heading for subsequent changes.
 
 ## Rollback
 
