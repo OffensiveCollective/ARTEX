@@ -99,7 +99,16 @@ func TestStaticSedGeneratedInputAndBounds(t *testing.T) {
 		}
 		cat, cerr := exec.LookPath("cat")
 		sed, serr := exec.LookPath("sed")
-		t.Logf("diag_%s_test.go:1: DIAG", diag("status="+in.ScriptCaptureStatus+"_n="+fmt.Sprint(len(in.Scripts))+"_content="+content+"_cat="+cat+"_cerr="+fmt.Sprint(cerr)+"_sed="+sed+"_serr="+fmt.Sprint(serr)+"_path="+os.Getenv("PATH")))
+		catEval, _ := filepath.EvalSymlinks(cat)
+		sedEval, _ := filepath.EvalSymlinks(sed)
+		_, parseOK := parseStaticSed("s/old/new/")
+		reHex, src := "", ""
+		if len(in.Scripts) > 0 {
+			reHex = fmt.Sprintf("%x", in.Scripts[0].ReadError)
+			src = in.Scripts[0].Source
+		}
+		info := "status=" + in.ScriptCaptureStatus + "_n=" + fmt.Sprint(len(in.Scripts)) + "_rehex=" + reHex + "_src=" + src + "_content=" + content + "_cat=" + cat + "_cerr=" + fmt.Sprint(cerr) + "_cateval=" + catEval + "_catelf=" + fmt.Sprint(nativeInterpreterFile(catEval)) + "_sed=" + sed + "_serr=" + fmt.Sprint(serr) + "_sedeval=" + sedEval + "_sedelf=" + fmt.Sprint(nativeInterpreterFile(sedEval)) + "_parseok=" + fmt.Sprint(parseOK) + "_dir=" + dir
+		t.Logf("diag_%s_test.go:1: DIAG", diag(info))
 		t.Fatalf("known virtual input ignored: %+v", in)
 	}
 	in = reviewCommandForTest(t, dir, "cat > old.sh <<'SH'\necho old\nSH\nsed 's/old/next/' old.sh > next.sh; sed 's/next/final/' next.sh > final.sh; bash final.sh")
