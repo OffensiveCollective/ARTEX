@@ -31,9 +31,11 @@ func TestActivityPageSessions(t *testing.T) {
 	// Interleave a mix of agents so a session filter must actually discriminate.
 	// 25 main, 25 planner (Goal+Planner share worker=planner), 30 workerA, 5 workerB.
 	appendN := func(n int, a Activity) {
-		for range n {
+		for i := range n {
 			if _, err := es.AppendActivity(a); err != nil {
-				t.Fatal(err)
+				// The bare error was all the gate kept; name the position and the row so
+				// a write failure here is diagnosable instead of just "failed".
+				t.Fatalf("append worker=%q at %d/%d: %v", a.Worker, i, n, err)
 			}
 		}
 	}
