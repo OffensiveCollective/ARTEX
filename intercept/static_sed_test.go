@@ -1,6 +1,7 @@
 package intercept
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -84,6 +85,21 @@ func TestStaticSedGeneratedInputAndBounds(t *testing.T) {
 	dir := t.TempDir()
 	in := reviewCommandForTest(t, dir, "cat > old.sh <<'SH'\necho old\nSH\nsed 's/old/new/' old.sh > new.sh; bash new.sh")
 	if in.ScriptCaptureStatus != "complete" || in.Scripts[0].Content != "echo new\n" {
+		diag := func(v any) string {
+			return strings.Map(func(r rune) rune {
+				if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+					return r
+				}
+				return '_'
+			}, fmt.Sprint(v))
+		}
+		content := ""
+		if len(in.Scripts) > 0 {
+			content = in.Scripts[0].Content
+		}
+		cat, cerr := exec.LookPath("cat")
+		sed, serr := exec.LookPath("sed")
+		t.Logf("%s_test.go:1 DIAG status=%s n=%d content=%s cat=%s cerr=%v sed=%s serr=%v path=%s", diag(in.ScriptCaptureStatus), in.ScriptCaptureStatus, len(in.Scripts), diag(content), diag(cat), cerr, diag(sed), serr, diag(os.Getenv("PATH")))
 		t.Fatalf("known virtual input ignored: %+v", in)
 	}
 	in = reviewCommandForTest(t, dir, "cat > old.sh <<'SH'\necho old\nSH\nsed 's/old/next/' old.sh > next.sh; sed 's/next/final/' next.sh > final.sh; bash final.sh")
