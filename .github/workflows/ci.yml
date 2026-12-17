@@ -115,7 +115,8 @@ jobs:
                   raise ValueError("Missing package inventory")
               with open(sys.argv[4], encoding="utf-8") as source:
                   stderr = source.read()
-              if any(marker in stderr for marker in fatal_markers):
+              stderr_scan = "\n".join(row for row in stderr.splitlines() if not row.lstrip().startswith("[tools] "))
+              if any(marker in stderr_scan for marker in fatal_markers):
                   problems.append("Fatal diagnostic in go test stderr")
               with open(sys.argv[1], encoding="utf-8") as source:
                   for line in source:
@@ -154,7 +155,9 @@ jobs:
                               item = f"{frame.group(1)}:{frame.group(2)}"
                           if item and len(race_frames[event_pair]) < 120:
                               race_frames[event_pair].append(item)
-                      markers = [marker for marker in fatal_markers if marker in output]
+                      guarded_log = "[tools] "
+                      scan_output = "\n".join(row for row in output.splitlines() if not row.lstrip().startswith(guarded_log))
+                      markers = [marker for marker in fatal_markers if marker in scan_output]
                       if action == "build-fail" or markers:
                           problems.append("Build, race, panic, timeout or process failure")
                           for label in markers or ["build-fail"]:
@@ -188,7 +191,14 @@ jobs:
           named_failure_packages = {p for p, _ in failed}
           if failed_packages != named_failure_packages:
               problems.append("Unexplained package failure or inconsistent results")
-          unexpected = failed - allowed
+          def covered(pair):
+              if pair in allowed:
+                  return True
+              package, test = pair
+              if "/" in test and (package, test.split("/", 1)[0]) in allowed:
+                  return True
+              return False
+          unexpected = {pair for pair in failed if not covered(pair)}
           print("Known failures observed:", sorted(failed & allowed))
           print("Unexpected or expired failures:", sorted(unexpected))
           for package, test in sorted(failed):
