@@ -96,6 +96,7 @@ done
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
+	deadline, _ := ctx.Deadline()
 
 	cl, err := newStdioMCPClient(ctx, "browser", workDir, script, nil)
 	if err != nil {
@@ -122,7 +123,14 @@ done
 	if err := os.WriteFile(failScript, []byte("#!/bin/sh\necho 'boom: chrome missing' >&2\nexit 1\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := newStdioMCPClient(ctx, "browser", workDir, failScript, nil); err == nil || !strings.Contains(err.Error(), "boom: chrome missing") {
+	// The failing child exits before answering the handshake. Until that exit
+	// is observed the call can only end on a deadline, and a deadline that
+	// already elapsed is reported as context.DeadlineExceeded before the stderr
+	// tail is read. Give this handshake its own deadline so the assertion tests
+	// the stderr surfacing rather than the runner's clock.
+	failCtx, failCancel := context.WithDeadline(context.Background(), deadline.Add(time.Minute))
+	defer failCancel()
+	if _, err := newStdioMCPClient(failCtx, "browser", workDir, failScript, nil); err == nil || !strings.Contains(err.Error(), "boom: chrome missing") {
 		t.Fatalf("expected stderr in error, got: %v", err)
 	}
 }
