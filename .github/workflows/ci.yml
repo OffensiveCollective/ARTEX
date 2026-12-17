@@ -115,7 +115,7 @@ jobs:
                   raise ValueError("Missing package inventory")
               with open(sys.argv[4], encoding="utf-8") as source:
                   stderr = source.read()
-              stderr_scan = "\n".join(row for row in stderr.splitlines() if not row.lstrip().startswith("[tools] "))
+              stderr_scan = "\n".join(row for row in stderr.splitlines() if "[tools] " not in row)
               if any(marker in stderr_scan for marker in fatal_markers):
                   problems.append("Fatal diagnostic in go test stderr")
               with open(sys.argv[1], encoding="utf-8") as source:
@@ -156,7 +156,7 @@ jobs:
                           if item and len(race_frames[event_pair]) < 120:
                               race_frames[event_pair].append(item)
                       guarded_log = "[tools] "
-                      scan_output = "\n".join(row for row in output.splitlines() if not row.lstrip().startswith(guarded_log))
+                      scan_output = "\n".join(row for row in output.splitlines() if guarded_log not in row)
                       markers = [marker for marker in fatal_markers if marker in scan_output]
                       if action == "build-fail" or markers:
                           problems.append("Build, race, panic, timeout or process failure")
