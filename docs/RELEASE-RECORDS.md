@@ -27,3 +27,14 @@ Reviewed on 15 December 2026. Use GitHub's `published_at` field for publication 
 | [`v1.0.1`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/v1.0.1) | [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L7-L10) | 10 Dec 2026, 18:03:58 | [477084607](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/477084607) |
 
 Both records report `immutable: true`, `draft: false` and `prerelease: false`. Each lists five ZIP files and one `SHA256SUMS` file with SHA-256 digest fields. This review covers the metadata only. File contents and checksum agreement remain unverified.
+
+### When a record changes after publication
+
+The first release illustrates why the choice of timestamp matters. On 9 December 2026, GitHub recorded an update **13 minutes and 49 seconds after publication**. The second release has the same publication and update times.
+
+| Release record | Date (UTC) | `created_at` | `published_at` | `updated_at` |
+| --- | --- | --- | --- | --- |
+| [1.0.0](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/475493902) | 9 Dec 2026 | 15:24:55 | 16:33:26 | 16:47:15 |
+| [v1.0.1](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/477084607) | 10 Dec 2026 | 18:01:01 | 18:03:58 | 18:03:58 |
+
+These are the values observed on 17 December 2026. Cite `published_at` for the publication event. The later timestamp alone cannot tell us which field changed or whether any file changed.
