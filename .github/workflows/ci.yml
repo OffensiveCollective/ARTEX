@@ -52,7 +52,6 @@ jobs:
       #        TestSideActualChatCheckpointToolResultAndTranscriptIsolation
       # server: TestHTTPResumeTaskEndpoint
       #         TestAutoAndMainAgentToolResolutionIncludesReopenTools
-      # selfupdate: TestFetchLatestMissingRelease (stale upstream-name assertion)
       # Prior failure evidence: https://github.com/OffensiveCollective/ARTEX/actions/runs/48672912965/job/149603395238
       - name: Collect full Go test results
         shell: bash
@@ -88,8 +87,7 @@ jobs:
               (module + "/db", "TestActivityPageSessions"),
               (module + "/server", "TestHTTPResumeTaskEndpoint"),
               (module + "/server", "TestAutoAndMainAgentToolResolutionIncludesReopenTools"),
-              (module + "/selfupdate", "TestFetchLatestMissingRelease"),
-          }
+                    }
           expiry = datetime.date(2027, 1, 31)
           active = datetime.datetime.now(datetime.timezone.utc).date() < expiry
           allowed = baseline if active else set()
