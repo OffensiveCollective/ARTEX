@@ -23,6 +23,12 @@ For a checklist on minimizing personal data, recording corrections and reviewing
 - Credit in the release notes when the fix ships, unless you ask otherwise. In the private report, tell us how you would like to be credited. You can give a public name or alias, request anonymous thanks, or ask us to omit the acknowledgement.
 - No legal action against good-faith research on your own deployments. Testing a system you do not own or have written permission to test is out of scope.
 
+## Changing how you are credited
+
+Before publication, send your latest preference in the same private conversation. If you want a profile link, say so explicitly. An account name or signature alone does not tell us how you want to appear in public. If the instructions conflict, maintainers will [confirm the wording privately](docs/RELEASE-PROCESS.md#reporter-credit-in-release-notes) before naming anyone.
+
+If a published credit identifies you without permission or contains incorrect personal information, follow the [private correction instructions](CODE_OF_CONDUCT.md#correcting-or-removing-personal-information). Give the location and the requested change in private. Leave the report itself out of the request.
+
 ## Supported versions
 
 The latest release is supported. Older releases are not patched.
