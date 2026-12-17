@@ -42,12 +42,16 @@ Known risks, compatibility and rollback:
 ## Independent review
 
 <!-- Keep the verdict pending until a separate reviewer records a decision.
-Link the formal review for the commit reviewed. If the head changes, keep the earlier verdict tied to its original commit. -->
+Link the formal review for the commit reviewed. If the head changes, keep the earlier verdict tied to its original commit.
+Record the new head separately. For partial reviews, identify the paths or sections covered and list what remains open.
+A repeated link to an earlier review cannot establish a second review. Replace the placeholder with the full SHA before recording a verdict. -->
 
 - Review request (pending or requested):
-- Reviewed commit SHA:
-- Independent reviewer and public review link:
-- Verdict for that commit: Pending
+- Review still needed for the current head:
+
+| Reviewed commit SHA | Scope reviewed | Independent reviewer and public review | Verdict and date (UTC) |
+| --- | --- | --- | --- |
+| Pending | Pending | Pending | Pending |
 
 ## Checklist
 
