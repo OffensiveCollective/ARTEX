@@ -36,7 +36,13 @@ func TestCaptureApprovalLifecycle(t *testing.T) {
 	if err := ic.SetEnabledTools([]string{"ApprovalAuditProbe"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := ic.SetJudgeConfig(intercept.JudgeConfig{Enabled: true, AskTimeoutSeconds: 1, AskTimeoutAction: "allow"}); err != nil {
+	if err := ic.SetJudgeConfig(intercept.JudgeConfig{
+		Enabled: true, AskTimeoutSeconds: 1, AskTimeoutAction: "allow",
+		// Pin the incomplete-script policy. A zero-value config persists "", which
+		// getSettingChoice falls back to the built-in default for; leaving it out
+		// makes the verdict depend on what a previous run left in the settings table.
+		IncompleteScriptAction: intercept.DefaultIncompleteScriptAction,
+	}); err != nil {
 		t.Fatal(err)
 	}
 
