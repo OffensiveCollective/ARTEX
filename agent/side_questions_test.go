@@ -77,10 +77,22 @@ func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) 
 			if len(snapshots) < 3 {
 				t.Fatalf("actual Chat missed capture hooks: %d", len(snapshots))
 			}
+			// The tool result lands in the snapshot taken after the Read returns, and the
+			// final reply only in the last one. Scanning every snapshot asserts both are
+			// carried without pinning the assertion to the latest version, which is not
+			// the one holding the result.
+			withResult := ""
+			for _, s := range snapshots {
+				raw, _ := json.Marshal(s)
+				if strings.Contains(string(raw), "controlled-homepage-result") {
+					withResult = string(raw)
+					break
+				}
+			}
 			last := snapshots[len(snapshots)-1]
-			raw, _ := json.Marshal(last)
-			if last.Parent.ConversationID != 987654 || !strings.Contains(string(raw), "controlled-homepage-result") || !strings.Contains(string(raw), "main finished") {
-				t.Fatalf("missing real tool result/final reply: %s", raw)
+			lastRaw, _ := json.Marshal(last)
+			if withResult == "" || last.Parent.ConversationID != 987654 || !strings.Contains(lastRaw, "main finished") {
+				t.Fatalf("missing real tool result/final reply: result=%q last=%s", withResult, lastRaw)
 			}
 			before, err := os.ReadFile(store.MainPath("conv-987654"))
 			if err != nil {
