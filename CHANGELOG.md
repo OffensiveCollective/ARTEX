@@ -22,6 +22,15 @@ This file records significant changes using the [Keep a Changelog](https://keepa
 
 See the [draft notes](docs/RELEASE-NOTES-DRAFT.md) for the comparison boundary and outstanding checks.
 
+### Later documentation changes
+
+The following selection covers the [next comparison](https://github.com/OffensiveCollective/ARTEX/compare/04ab7bfd83ce365517758889a1db83f8aa46a3fe...13853f14b05c5f62057b090da5c433d18bacdace) through `13853f14`. The [earlier draft](docs/RELEASE-NOTES-DRAFT.md) ends at `04ab7bfd`.
+
+- Added a public documentation correction form and a private route for correcting personal information ([#40](https://github.com/OffensiveCollective/ARTEX/pull/40), [#41](https://github.com/OffensiveCollective/ARTEX/pull/41)).
+- Distinguished a reviewer's assignment from an approval and a policy decision from a pull request review ([#16](https://github.com/OffensiveCollective/ARTEX/pull/16), [#34](https://github.com/OffensiveCollective/ARTEX/pull/34)).
+- Identified the two separate MIT notices and corrected source credits in three translated READMEs ([#36](https://github.com/OffensiveCollective/ARTEX/pull/36), [#50](https://github.com/OffensiveCollective/ARTEX/pull/50)).
+- Traced the history of local README images and documented how to check the dates in a release description ([#43](https://github.com/OffensiveCollective/ARTEX/pull/43), [#44](https://github.com/OffensiveCollective/ARTEX/pull/44)).
+
 ## [1.0.1] - 2026-12-10
 
 First release of this fork. Upstream 0.3.39 plus the fixes below, published as multi-architecture
