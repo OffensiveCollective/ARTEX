@@ -1,4 +1,4 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=200&section=header&text=ARTEX&fontSize=70&fontColor=ffffff&animation=twinkling" width="100%" alt="header banner"/>
+# ARTEX
 
 <p align="center"><strong>Sistema autónomo de pentesting con IA</strong><br/>Backend en Go · Frontend Next.js · PostgreSQL</p>
 
@@ -23,7 +23,7 @@
 
 ## Demo en vivo
 
-<a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Probar%20la%20demo-En%20vivo-00c853?style=for-the-badge" alt="Demo"/></a>
+<a href="https://t.me/Artex_Reloaded">Demo en vivo</a>
 
 ---
 
@@ -242,5 +242,3 @@ For private reports, follow the [security policy](../../SECURITY.md#reporting-a-
 > ARTEX Reloaded está destinado únicamente a pruebas de seguridad autorizadas, estudio personal y validación técnica local. No lo uses contra sistemas que no sean tuyos o para los que no tengas permiso escrito.
 >
 > **Additional restrictions (English).** The [full notice](../../README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=120&section=footer" width="100%" alt="footer banner"/>

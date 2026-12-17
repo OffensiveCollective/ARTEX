@@ -1,4 +1,4 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=200&section=header&text=ARTEX&fontSize=70&fontColor=ffffff&animation=twinkling" width="100%" alt="header banner"/>
+# ARTEX
 
 <p align="center"><strong>AI Autonomous Penetration Testing System</strong><br/>Go backend · Next.js frontend · PostgreSQL</p>
 
@@ -33,7 +33,7 @@ See the [release history](https://github.com/OffensiveCollective/ARTEX/releases)
 
 ## Live Demo
 
-<a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Try%20the%20Demo-Live-00c853?style=for-the-badge" alt="Live Demo"/></a>
+<a href="https://t.me/Artex_Reloaded">Live Demo</a>
 
 ---
 
@@ -424,5 +424,3 @@ The [LICENSE](LICENSE) file contains the GNU Affero General Public License v3.0.
 > ARTEX Reloaded is intended for authorised security testing, personal study and local technical validation only. Do not use it against systems you do not own or have written permission to test.
 >
 > **Additional restrictions (English).** The [full notice](README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=120&section=footer" width="100%" alt="footer banner"/>
