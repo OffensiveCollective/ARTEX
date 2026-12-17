@@ -6,7 +6,8 @@ This proposed guide covers issue text, review notes, attachments and public summ
 
 | Material | Suggested handling | Source |
 | --- | --- | --- |
-| Ordinary public correction | Give the document, revision, line range and a synthetic example. Remove personal data from text and screenshots. | [Contribution rules](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/CONTRIBUTING.md#L24-L31) |
+| Public documentation correction | Give the public file path, heading or lines, revision and proposed wording. Leave out logs, screenshots and personal information. | [Documentation correction guide](../../CONTRIBUTING.md#reporting-a-documentation-error) |
+| Correction or removal of your personal information | Contact the maintainers privately. Identify the location and requested change without copying the personal information. | [Private correction procedure](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information) |
 | Sensitive report | Follow the private reporting route. If it is unavailable, contact the maintainers with a request for a private channel only. | [Security policy](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/SECURITY.md#L3-L7) |
 | Credentials, customer records or third-party personal data | Omit them from the report even when the channel is private. Describe the type of information only if it matters. | [Reporting limits](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/SECURITY.md#L9-L16) |
 | Private deliberation | Keep the discussion restricted. Publish only a cleared decision and public evidence. | [Confidentiality rules](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/AGENTS.md#L11-L15) |
