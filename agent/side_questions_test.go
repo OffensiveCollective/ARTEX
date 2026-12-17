@@ -94,6 +94,13 @@ func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) 
 			if withResult == "" || last.Parent.ConversationID != 987654 || !strings.Contains(string(lastRaw), "main finished") {
 				t.Fatalf("missing real tool result/final reply: result=%q last=%s", withResult, lastRaw)
 			}
+			// Temporary: dump what the snapshots actually carry so the failure is readable.
+			if withResult == "" || !strings.Contains(string(lastRaw), "main finished") {
+				for i, s := range snapshots {
+					raw, _ := json.Marshal(s)
+					t.Logf("snapshot %d/%d v=%d msgs=%d: %s", i+1, len(snapshots), s.Version, len(s.Request.Messages), truncateForLog(string(raw)))
+				}
+			}
 			before, err := os.ReadFile(store.MainPath("conv-987654"))
 			if err != nil {
 				t.Fatal(err)
@@ -131,4 +138,11 @@ func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) 
 			}
 		})
 	}
+}func truncateForLog(s string) string {
+	if len(s) <= 600 {
+		return s
+	}
+	return s[:600] + "..."
 }
+
+
