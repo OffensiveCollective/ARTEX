@@ -27,7 +27,9 @@ Use the bug report template and include:
 
 ## Reporting a documentation error
 
-Choose **Documentation correction** for a broken link, unclear wording, a date or a missing credit. Give the public file path, the heading or lines and the revision you read. If you have a public source, link to the exact passage. An example of a useful reference is `FORK.md`, “Our starting point”, at [`04ab7bfd`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/FORK.md#L6-L9).
+If a page identifies you without permission or contains incorrect personal information about you, use the [private correction procedure](CODE_OF_CONDUCT.md#correcting-or-removing-personal-information). Keep the request and identifying details out of the public issue form.
+
+Choose **Documentation correction** for a public error such as a broken link, unclear wording, a date or a missing credit. Give the public file path, the heading or lines and the revision you read. If you have a public source, link to the exact passage. An example of a useful reference is `FORK.md`, “Our starting point”, at [`04ab7bfd`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/FORK.md#L6-L9).
 
 Leave out logs, screenshots and personal information. For sensitive material, use the [private reporting guidance](SECURITY.md#reporting-a-vulnerability).
 
