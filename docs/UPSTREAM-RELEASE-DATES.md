@@ -30,3 +30,25 @@ Both documents go from `0.3.28` directly to `0.3.18`. Compare the [source sectio
 | [`v0.3.27`](https://api.github.com/repos/RuoJi6/ARTEX/releases/434979927) | 2026-11-05 |
 
 This comparison covers headings and publication dates only. It leaves the historical entries intact. Whether an individual change appears under another heading remains unverified.
+
+## Earlier headings with no matching public release record
+
+The two changelogs also share 13 earlier headings, from `0.3.2` through `0.3.14`. All 13 dates match between the documents. On 17 December 2026 the public RuoJi6/ARTEX [release list](https://api.github.com/repos/RuoJi6/ARTEX/releases?per_page=100) and [tag list](https://api.github.com/repos/RuoJi6/ARTEX/tags?per_page=100) each returned 27 entries, from `v0.3.15` through `v0.3.41`. None matched these earlier headings after removing the leading `v`.
+
+| Heading | Date printed in both documents | RuoJi6 at `74bdd6d9` | This fork at `5d38e653` |
+| --- | --- | --- | --- |
+| `0.3.14` | 2026-09-24 | [Line 312](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L312) | [Line 358](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L358) |
+| `0.3.13` | 2026-09-19 | [Line 338](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L338) | [Line 384](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L384) |
+| `0.3.12` | 2026-09-17 | [Line 378](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L378) | [Line 424](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L424) |
+| `0.3.11` | 2026-09-15 | [Line 449](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L449) | [Line 495](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L495) |
+| `0.3.10` | 2026-09-13 | [Line 504](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L504) | [Line 550](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L550) |
+| `0.3.9` | 2026-09-11 | [Line 543](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L543) | [Line 589](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L589) |
+| `0.3.8` | 2026-09-09 | [Line 640](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L640) | [Line 686](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L686) |
+| `0.3.7` | 2026-08-31 | [Line 712](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L712) | [Line 758](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L758) |
+| `0.3.6` | 2026-08-27 | [Line 776](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L776) | [Line 822](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L822) |
+| `0.3.5` | 2026-08-25 | [Line 807](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L807) | [Line 853](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L853) |
+| `0.3.4` | 2026-08-24 | [Line 856](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L856) | [Line 902](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L902) |
+| `0.3.3` | 2026-08-23 | [Line 905](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L905) | [Line 951](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L951) |
+| `0.3.2` | 2026-08-20 | [Line 1054](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/CHANGELOG.md#L1054) | [Line 1100](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L1100) |
+
+Use these dates only when citing the changelog text. Publication dates for these versions remain unverified. The absence of a match in the two lists cannot establish whether a version was ever published elsewhere.
