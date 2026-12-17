@@ -19,4 +19,16 @@ The first column links to the current translations. The other columns show the w
 | [Portuguese](README.pt.md) | [Fork credit](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/i18n/README.pt.md#L20) | [License and repeated credit](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/i18n/README.pt.md#L236-L238) |
 | [Chinese](README.zh.md) | [Fork credit](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/i18n/README.zh.md#L20) | [License and repeated credit](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/i18n/README.zh.md#L236-L238) |
 
+## Corrected references at the merge of PR #50
+
+[PR #50](https://github.com/OffensiveCollective/ARTEX/pull/50) changed the license links from `LICENSE` inside the translation directory to `../../LICENSE` at the repository root. Both notices in each edition now link separately to [project credits](#project-credits). The table records the text at `cba6acb9` on 16 December 2026.
+
+| Edition | Opening notice | License paragraph | Repeated notice |
+| --- | --- | --- | --- |
+| Spanish | [Line 20](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.es.md#L20) | [Line 238](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.es.md#L238) | [Line 240](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.es.md#L240) |
+| Portuguese | [Line 20](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.pt.md#L20) | [Line 238](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.pt.md#L238) | [Line 240](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.pt.md#L240) |
+| Chinese | [Line 20](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.zh.md#L20) | [Line 238](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.zh.md#L238) | [Line 240](https://github.com/OffensiveCollective/ARTEX/blob/cba6acb9c6f6af74083c211761b8cacba3375cea/docs/i18n/README.zh.md#L240) |
+
+At the earlier revision, line 238 held the repeated notice. At the merge, that line holds the license paragraph. Use the revision in the link when citing either passage.
+
 When reviewing a translation, check both fork notices and the license paragraph. All three links to the license should point to `../../LICENSE`.
