@@ -25,3 +25,15 @@ The [copy in the July 2026 commit](https://github.com/OffensiveCollective/ARTEX/
 | jiwoochris/artex-global | [`06b36d72`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/web/LICENSE#L1-L13) |
 
 This inventory compares notice text as of 15 December 2026. Attribution of individual files, dependency licenses and the contents of distributed packages remain unverified. The comparison makes no claim about the license of an entire directory.
+
+## Notices in the first two source revisions
+
+The [1.0.0 tree](https://api.github.com/repos/OffensiveCollective/ARTEX/git/trees/3c793ec5192923051a6b15665d49e11dfb16733c?recursive=1) and the [v1.0.1 tree](https://api.github.com/repos/OffensiveCollective/ARTEX/git/trees/5d38e653d4b9af04ff23939366ac528b8e452dc5?recursive=1) each contain two files named exactly `LICENSE`. The third notice appears in the later [governance merge](https://github.com/OffensiveCollective/ARTEX/commit/0ad16030e972400ecd5bd89b31b78d89abe48ec2).
+
+| Source revision | Root | Web | Spec Kit |
+| --- | --- | --- | --- |
+| 1.0.0 | [be3f7b28e564](https://github.com/OffensiveCollective/ARTEX/blob/3c793ec5192923051a6b15665d49e11dfb16733c/LICENSE#L1-L4) | [9022b24c1b37](https://github.com/OffensiveCollective/ARTEX/blob/3c793ec5192923051a6b15665d49e11dfb16733c/web/LICENSE#L1-L4) | Absent from tree |
+| v1.0.1 | [be3f7b28e564](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/LICENSE#L1-L4) | [9022b24c1b37](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/web/LICENSE#L1-L4) | Absent from tree |
+| Governance merge | [be3f7b28e564](https://github.com/OffensiveCollective/ARTEX/blob/0ad16030e972400ecd5bd89b31b78d89abe48ec2/LICENSE#L1-L4) | [9022b24c1b37](https://github.com/OffensiveCollective/ARTEX/blob/0ad16030e972400ecd5bd89b31b78d89abe48ec2/web/LICENSE#L1-L4) | [28a50fa22639](https://github.com/OffensiveCollective/ARTEX/blob/0ad16030e972400ecd5bd89b31b78d89abe48ec2/.specify/LICENSE#L1-L4) |
+
+The links identify files at each revision. Labels abbreviate their Git blob IDs. The full root and web IDs match across all three snapshots. Cite the notices present at the revision you describe. This comparison covers source trees only. The contents of downloadable archives remain unverified.
