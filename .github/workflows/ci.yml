@@ -84,6 +84,7 @@ jobs:
               (module + "/agent", "TestGraphOverviewExpandsAssociatedCompanyScope"),
               (module + "/agent", "TestCaptureApprovalLifecycle"),
               (module + "/agent", "TestSideActualChatCheckpointToolResultAndTranscriptIsolation"),
+              (module + "/db", "TestActivityPageSessions"),
               (module + "/server", "TestHTTPResumeTaskEndpoint"),
               (module + "/server", "TestAutoAndMainAgentToolResolutionIncludesReopenTools"),
               (module + "/selfupdate", "TestFetchLatestMissingRelease"),
