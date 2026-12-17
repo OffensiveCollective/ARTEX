@@ -124,7 +124,8 @@ func TestRetestAtomicDeduplicationAndHistory(t *testing.T) {
 
 func TestRetestDeletionAndRestart(t *testing.T) {
 	d, fid := retestDB(t)
-	r, c, _, err := d.CreateFindingRetest(t.Context(), fid, "delete")
+	ctx := t.Context()
+	r, c, _, err := d.CreateFindingRetest(ctx, fid, "delete")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,11 +136,11 @@ func TestRetestDeletionAndRestart(t *testing.T) {
 	if len(rows) != 1 || rows[0].ConversationID != nil || rows[0].Status != "stopped" {
 		t.Fatal(rows)
 	}
-	next, c2, created, err := d.CreateFindingRetest(t.Context(), fid, "restart")
+	next, c2, created, err := d.CreateFindingRetest(ctx, fid, "restart")
 	if err != nil || !created {
 		t.Fatal("deleted session blocks retry", err)
 	}
-	if ok, err := d.StartFindingRetest(t.Context(), next.ID); err != nil || !ok {
+	if ok, err := d.StartFindingRetest(ctx, next.ID); err != nil || !ok {
 		t.Fatal(err)
 	}
 	if err := d.RecoverFindingRetests(); err != nil {
@@ -148,7 +149,7 @@ func TestRetestDeletionAndRestart(t *testing.T) {
 	if err := d.FinishFindingRetest(next.ID, "completed", ""); err != nil {
 		t.Fatal(err)
 	}
-	full, _ := d.FindingRetestForConversation(t.Context(), c2.ID)
+	full, _ := d.FindingRetestForConversation(ctx, c2.ID)
 	if full.Status != "stopped" || full.FinishedAt == nil {
 		t.Fatal("restart result overwritten", full)
 	}
