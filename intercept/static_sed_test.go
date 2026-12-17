@@ -99,7 +99,7 @@ func TestStaticSedGeneratedInputAndBounds(t *testing.T) {
 		}
 		cat, cerr := exec.LookPath("cat")
 		sed, serr := exec.LookPath("sed")
-		t.Logf("%s_test.go:1 DIAG status=%s n=%d content=%s cat=%s cerr=%v sed=%s serr=%v path=%s", diag(in.ScriptCaptureStatus), in.ScriptCaptureStatus, len(in.Scripts), diag(content), diag(cat), cerr, diag(sed), serr, diag(os.Getenv("PATH")))
+		t.Logf("diag_%s_test.go:1: DIAG", diag("status="+in.ScriptCaptureStatus+"_n="+fmt.Sprint(len(in.Scripts))+"_content="+content+"_cat="+cat+"_cerr="+fmt.Sprint(cerr)+"_sed="+sed+"_serr="+fmt.Sprint(serr)+"_path="+os.Getenv("PATH")))
 		t.Fatalf("known virtual input ignored: %+v", in)
 	}
 	in = reviewCommandForTest(t, dir, "cat > old.sh <<'SH'\necho old\nSH\nsed 's/old/next/' old.sh > next.sh; sed 's/next/final/' next.sh > final.sh; bash final.sh")
