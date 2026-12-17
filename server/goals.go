@@ -313,6 +313,9 @@ func (s *Server) startAdmittedTask(t *Task, mode string) {
 }
 
 func (s *Server) reconcileConcurrency() {
+	if s.ctx != nil && s.ctx.Err() != nil {
+		return
+	}
 	s.concMu.Lock()
 	defer s.concMu.Unlock()
 	enabled, limit := s.m.ConcurrencyLimit()
