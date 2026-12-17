@@ -26,3 +26,21 @@ Compare the file at each proposal's head with the same path in the [fork at `04a
 | #263 | `README_PT.md` | [`e153987344`](https://github.com/OffensiveCollective/ARTEX/blob/4e43984eac7954f1890ed05e1440b8ae4ee22890/README_PT.md) | [`e153987344`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/README_PT.md) | Same |
 
 For the two differing files, cite the proposal column when describing what upstream received. The fork also links to [localized files under `docs/i18n/`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/README.md#L6-L9). Those paths are outside the comparison for #263. Matching file contents alone cannot establish upstream acceptance.
+
+## Follow-up on 17 December 2026
+
+At [`d199a93c`](https://github.com/OffensiveCollective/ARTEX/commit/d199a93cda9c9004a4f445ae14eb454ed84ddd96), all nine files in the comparison differ from their submitted versions. The pull request template and contribution guide already differed on 15 December. The other seven files have since changed in this fork.
+
+| Proposal | Document in the fork | Git blob on 17 December |
+| --- | --- | --- |
+| #262 | [`.github/ISSUE_TEMPLATE/bug_report.yml`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/.github/ISSUE_TEMPLATE/bug_report.yml) | `0b6e0fb3786dafa096438c8798e9f33cb8d5d921` |
+| #262 | [`.github/ISSUE_TEMPLATE/config.yml`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/.github/ISSUE_TEMPLATE/config.yml) | `a209df5e2612486e5483c5165fd9320c08bd567e` |
+| #262 | [`.github/ISSUE_TEMPLATE/feature_request.yml`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/.github/ISSUE_TEMPLATE/feature_request.yml) | `9b222213ff04fbbf74f028a77f6e288532be8dff` |
+| #262 | [`.github/PULL_REQUEST_TEMPLATE.md`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/.github/PULL_REQUEST_TEMPLATE.md) | `13d4835591aa0f326c03e494b40aee3f55795787` |
+| #262 | [`CODE_OF_CONDUCT.md`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/CODE_OF_CONDUCT.md) | `c77443dc3e2acdef1fd21d7491bab842216c8024` |
+| #262 | [`CONTRIBUTING.md`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/CONTRIBUTING.md) | `40e0a6636216823a4cd7095c95d65985bb0606c1` |
+| #262 | [`SECURITY.md`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/SECURITY.md) | `669794115d3c2021332f31d7117324572dc5c75b` |
+| #263 | [`README_ES.md`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/README_ES.md) | `1ac7e9c92c87bdadd63d96ad9ee551cdb123904d` |
+| #263 | [`README_PT.md`](https://github.com/OffensiveCollective/ARTEX/blob/d199a93cda9c9004a4f445ae14eb454ed84ddd96/README_PT.md) | `fae8245a3388ec2dacc1983635daf51c2dca38aa` |
+
+To quote what the upstream reviewers received, use the **Proposal** column in the earlier comparison. For a later change in this fork, use the dated file above. The heads of [#262](https://github.com/RuoJi6/ARTEX/pull/262) and [#263](https://github.com/RuoJi6/ARTEX/pull/263) still matched the proposed revisions at this check. Both proposals were open.
