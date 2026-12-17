@@ -319,7 +319,9 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	s.ensureProxySupervisor()
 	s.proxyPoolWG.Add(1)
 	go func() { defer s.proxyPoolWG.Done(); s.runProxyPoolSupervisor(s.ctx) }()
-	go s.reconcileConcurrency()
+	if s.ctx.Err() == nil {
+		go s.reconcileConcurrency()
+	}
 	s.startTaskArchiveWorker()
 	if m.pg != nil {
 		agent.CredentialRecorded = func() {
