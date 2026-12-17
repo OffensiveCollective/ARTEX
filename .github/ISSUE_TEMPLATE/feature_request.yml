@@ -8,25 +8,28 @@ body:
       value: |
         Do not post security reports here. Follow [this fork's private reporting instructions](https://github.com/OffensiveCollective/ARTEX/blob/HEAD/SECURITY.md#reporting-a-vulnerability).
 
+        The title and all answers will be public. Use a short, fictional example throughout. Leave out names, customer details and private links, including in the title.
+
         Describe the problem first. A request that starts from a solution is hard to evaluate.
   - type: textarea
     id: problem
     attributes:
       label: The problem
-      description: What are you trying to do that ARTEX Reloaded makes difficult or impossible today? Use a fictional example and omit names, private links and customer data.
+      description: What are you trying to do that ARTEX Reloaded makes difficult or impossible today?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposed solution
-      description: If you have a proposal, describe it here. Check any screenshots and filenames for personal or confidential details before attaching them.
+      description: If you have a proposal, describe it here. Prefer a text description. If an image is essential, check its filename, visible content and embedded metadata before uploading it. Leave it out if unsure.
     validations:
       required: false
   - type: textarea
     id: alternatives
     attributes:
       label: Alternatives considered
+      description: Summarize other options in your own words. Omit private conversations, internal tickets and links to shared documents.
     validations:
       required: false
   - type: checkboxes
