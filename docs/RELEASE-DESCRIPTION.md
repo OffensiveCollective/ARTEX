@@ -6,7 +6,7 @@ Use this worksheet for the text readers will see on the release page. Keep uncon
 
 > **[Project name and approved version]**
 >
-> [Exact tag and public link] · [Commit] · [Publication date, once confirmed]
+> [Exact version or tag under review] · [Link to the exact commit]
 >
 > Compared with [previous release and public link], this version [one verified change and its effect on readers].
 >
@@ -17,6 +17,14 @@ Use this worksheet for the text readers will see on the release page. Keep uncon
 > **Credits.** [Include approved public acknowledgements and applicable source notices.]
 
 Remove the prompts before publication. Omit the credits paragraph if there is no public credit to include. Check the [reporter's preference](../SECURITY.md#what-to-expect) and leave private correspondence out of the draft.
+
+## Moving text from the worksheet to a release page
+
+**While drafting**, link to a fixed public revision. A path such as `../SECURITY.md` depends on the location of this worksheet. If a reader needs the source, give the full URL to the passage you checked. For example, the [v1.0.1 changelog heading](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L7) identifies the version and the printed date. Keep editorial reminders and private review material out of the copy.
+
+**When a public record exists**, check the tag spelling and the UTC date in `published_at` before citing them. Omit an unconfirmed date from the opening line. A historical citation can stand on its own outside the repository.
+
+> [ARTEX v1.0.1](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.1) · [Commit `5d38e653`](https://github.com/OffensiveCollective/ARTEX/commit/5d38e653d4b9af04ff23939366ac528b8e452dc5) · Published 10 December 2026 UTC
 
 ## Check the opening sentence
 
