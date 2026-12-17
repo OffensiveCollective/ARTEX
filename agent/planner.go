@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -114,6 +115,9 @@ func (p *Planner) wantConstraints() bool { return p.injectConstraints == nil || 
 func (p *Planner) todoFor(expID int64) *actool.TodoStore {
 	p.todoMu.Lock()
 	defer p.todoMu.Unlock()
+	if p.todos == nil {
+		p.todos = map[int64]*actool.TodoStore{}
+	}
 	s := p.todos[expID]
 	if s == nil {
 		s = actool.NewTodoStore()
@@ -359,6 +363,9 @@ func plannerSystem(goal, dataDir, workDir string) string {
 // for time/heartbeat wakes). They are spelled out at the top of the prompt so the
 // planner looks first at the actual change (which intent, its output/finding).
 func (p *Planner) Plan(ctx context.Context, taskID int64, as *db.AssetStore, ts *db.ExplorationStore, goal string, triggers []TriggerEvent, emit func(db.Activity)) (met bool, reason string, err error) {
+	if p.prov == nil {
+		return false, "", errors.New("planner has no LLM provider configured")
+	}
 	// cold-digest §2.3/§7: advance this task's planner-round counter, maintain the
 	// cold_since_round stamps, and (if a threshold is hit) kick off background
 	// compaction. Synchronous part is cheap (a few queries); the LLM compaction
