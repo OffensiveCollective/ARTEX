@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        This issue will be public. Search existing issues first.
+        This issue will be public. To correct or remove personal information about you, follow the [private correction instructions](https://github.com/OffensiveCollective/ARTEX/blob/HEAD/CODE_OF_CONDUCT.md#correcting-or-removing-personal-information). Keep the person's identity and the page location out of public issues.
+
+        For an ordinary documentation error, search existing issues first.
         Leave out private links, personal data, logs and attachments.
         For sensitive reports, follow the [security policy](https://github.com/OffensiveCollective/ARTEX/blob/HEAD/SECURITY.md#reporting-a-vulnerability).
         For conduct concerns, use the [private reporting channel](https://github.com/OffensiveCollective/ARTEX/blob/HEAD/CODE_OF_CONDUCT.md#reporting).
@@ -22,7 +24,7 @@ body:
     id: correction
     attributes:
       label: What needs correcting?
-      description: Describe the problem in your own words. Suggest replacement wording if you have it.
+      description: Describe the problem in your own words. For a missing credit, cite an existing public notice or describe the omission without adding anyone's private details.
     validations:
       required: true
   - type: input

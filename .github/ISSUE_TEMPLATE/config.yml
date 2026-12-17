@@ -3,3 +3,9 @@ contact_links:
   - name: Private security reporting
     url: https://github.com/OffensiveCollective/ARTEX/blob/HEAD/SECURITY.md#reporting-a-vulnerability
     about: Read how to report a security issue to OffensiveCollective without posting details publicly.
+  - name: Correct or remove personal information
+    url: https://github.com/OffensiveCollective/ARTEX/blob/HEAD/CODE_OF_CONDUCT.md#correcting-or-removing-personal-information
+    about: Read how to request a correction privately without identifying a person or page in a public issue.
+  - name: Report a conduct concern privately
+    url: https://github.com/OffensiveCollective/ARTEX/blob/HEAD/CODE_OF_CONDUCT.md#reporting
+    about: Read how to contact maintainers without describing the incident in public.
