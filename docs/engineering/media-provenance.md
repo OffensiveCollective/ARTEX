@@ -29,4 +29,28 @@ Each revision link identifies the repository's root tree. Follow the `screenshot
 
 All 12 names in the BaaRai comparison have different content. In artex-global, all 14 match. The [localization note](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/screenshots/README.md#L41-L44) distinguishes the files in the parent directory from the English edition in a subdirectory. That subdirectory is outside this comparison.
 
+### Which files differ?
+
+The directory totals hide two distinct cases. `chainreactors.png` is absent from both comparison directories. `dashboard.png` and `wx.png` match this fork in artex-global and are absent from the BaaRai directory. The other 12 filenames occur in all three directories, with different content in BaaRai.
+
+The table uses the [directory trees above](#comparison-on-16-december-2026). Each cell shows the first 12 characters of a Git blob ID for lookup. The comparison used all 40 characters. “Absent” applies only to the top level of the selected directory.
+
+| PNG filename | This fork at `04ab7bfd` | BaaRai at `17c136ee` | artex-global at `06b36d72` |
+| --- | --- | --- | --- |
+| `agents.png` | `2654dbdb7669` | `15063744b5bb` | `2654dbdb7669` |
+| `assets.png` | `226cfbee726d` | `62678b3b680f` | `226cfbee726d` |
+| `assets_test.png` | `6d81bae8ce8b` | `d33d3c33380a` | `6d81bae8ce8b` |
+| `chainreactors.png` | `0474444d0391` | Absent | Absent |
+| `chat.png` | `6cc4b2faa449` | `e8d298560d36` | `6cc4b2faa449` |
+| `dashboard.png` | `e1176d7edb94` | Absent | `e1176d7edb94` |
+| `findings.png` | `0443cde2eb3f` | `aedadefeeddf` | `0443cde2eb3f` |
+| `graph.png` | `a813adcdead8` | `bfda4581f4c0` | `a813adcdead8` |
+| `intercept.png` | `b9552ccee765` | `7f45cbf90404` | `b9552ccee765` |
+| `llm.png` | `36fb79dbd977` | `bca39dcdb344` | `36fb79dbd977` |
+| `logs.png` | `ee331151c56d` | `7cc5190e0ed4` | `ee331151c56d` |
+| `sessions.png` | `d418b6c2946e` | `03e49143c465` | `d418b6c2946e` |
+| `tasks.png` | `36af78e2bdd6` | `5bca8bad69b2` | `36af78e2bdd6` |
+| `traffic.png` | `4fa09bae7837` | `e0d430537d12` | `4fa09bae7837` |
+| `wx.png` | `e1ab8b83663f` | Absent | `e1ab8b83663f` |
+
 For a proposed credit, cite a statement that names the creator and identifies the image. Keep the file history and the credit separate when that statement is unavailable. This comparison used Markdown and Git metadata only. The images were not inspected.
