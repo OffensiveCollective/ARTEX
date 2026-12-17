@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"iter"
 	"os"
 	"path/filepath"
@@ -94,11 +95,13 @@ func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) 
 			if withResult == "" || last.Parent.ConversationID != 987654 || !strings.Contains(string(lastRaw), "main finished") {
 				t.Fatalf("missing real tool result/final reply: result=%q last=%s", withResult, lastRaw)
 			}
-			// Temporary: dump what the snapshots actually carry so the failure is readable.
+			// Temporary: the job log keeps only the verifier summary, so dump to stderr,
+			// which is echoed whole, instead of t.Logf.
 			if withResult == "" || !strings.Contains(string(lastRaw), "main finished") {
+				fmt.Fprintf(os.Stderr, "SIDEDUMP withResult=%d snaps=%d lastMsgs=%d\n", len(withResult), len(snapshots), len(last.Request.Messages))
 				for i, s := range snapshots {
 					raw, _ := json.Marshal(s)
-					t.Logf("snapshot %d/%d v=%d msgs=%d: %s", i+1, len(snapshots), s.Version, len(s.Request.Messages), truncateForLog(string(raw)))
+					fmt.Fprintf(os.Stderr, "SIDEDUMP %d/%d v=%d msgs=%d %s\n", i+1, len(snapshots), s.Version, len(s.Request.Messages), truncateForLog(string(raw)))
 				}
 			}
 			before, err := os.ReadFile(store.MainPath("conv-987654"))
