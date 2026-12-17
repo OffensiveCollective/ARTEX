@@ -138,7 +138,9 @@ func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) 
 			}
 		})
 	}
-}func truncateForLog(s string) string {
+}
+
+func truncateForLog(s string) string {
 	if len(s) <= 600 {
 		return s
 	}
