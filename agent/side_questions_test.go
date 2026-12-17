@@ -91,7 +91,7 @@ func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) 
 			}
 			last := snapshots[len(snapshots)-1]
 			lastRaw, _ := json.Marshal(last)
-			if withResult == "" || last.Parent.ConversationID != 987654 || !strings.Contains(lastRaw, "main finished") {
+			if withResult == "" || last.Parent.ConversationID != 987654 || !strings.Contains(string(lastRaw), "main finished") {
 				t.Fatalf("missing real tool result/final reply: result=%q last=%s", withResult, lastRaw)
 			}
 			before, err := os.ReadFile(store.MainPath("conv-987654"))
