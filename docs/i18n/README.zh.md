@@ -1,4 +1,4 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=200&section=header&text=ARTEX&fontSize=70&fontColor=ffffff&animation=twinkling" width="100%" alt="header banner"/>
+# ARTEX
 
 <p align="center"><strong>AI 自主渗透测试系统</strong><br/>Go 后端 · Next.js 前端 · PostgreSQL</p>
 
@@ -23,7 +23,7 @@
 
 ## 在线 Demo
 
-<a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-Demo-00c853?style=for-the-badge" alt="Demo"/></a>
+<a href="https://t.me/Artex_Reloaded">在线 Demo</a>
 
 ---
 
@@ -242,5 +242,3 @@ For private reports, follow the [security policy](../../SECURITY.md#reporting-a-
 > ARTEX Reloaded 仅用于经授权的安全测试、个人学习与本地技术验证。请勿对不属于你或未获书面许可的系统使用。
 >
 > **Additional restrictions (English).** The [full notice](../../README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=0,2,2,5,30&height=120&section=footer" width="100%" alt="footer banner"/>
