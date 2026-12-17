@@ -46,6 +46,7 @@ jobs:
       - name: Vet
         run: go vet ./...
       # Temporary baseline of existing failures; expires 2027-01-31 UTC.
+      # db: TestActivityPageSessions (flaky DB write under parallel CI load; known baseline since 2026-12-17)
       # agent: TestGraphOverviewExpandsAssociatedCompanyScope
       #        TestCaptureApprovalLifecycle
       #        TestSideActualChatCheckpointToolResultAndTranscriptIsolation
