@@ -25,6 +25,18 @@ The cited wording is unchanged in each pair. The BaaRai credit moved from line 1
 
 All three reference repositories reported AGPL-3.0. Preserve original attribution and license notices; see FORK.md.
 
+### Locating the BaaRai credit across revisions
+
+The 15 December comparison and the [license review](attribution-sources.md#root-license-comparison) cite different revisions of the same README. The following check on 17 December 2026 compared the full source line, including its link destinations.
+
+| Public record | BaaRai/ARTEX README | Result |
+| --- | --- | --- |
+| Credit comparison above | [`17c136ee`, line 1225](https://github.com/BaaRai/ARTEX/blob/17c136eed74fa0c2d8c51e1a76edf38323e41023/README.md#L1225) | Reference wording |
+| License review | [`f90fb235`, line 1225](https://github.com/BaaRai/ARTEX/blob/f90fb235d8664a83a96008f2a0d53eb3e93f0cb5/README.md#L1225) | Identical line at the same location |
+| Later snapshot | [`9c5069c6`, line 1246](https://github.com/BaaRai/ARTEX/blob/9c5069c6534391fd9ee656457cd8d53c6e9aa185/README.md#L1246) | Identical line 21 lines lower |
+
+Cite the line in the revision you consulted. The credit still describes a community continuation in all three snapshots. These links document the wording of that statement only.
+
 ## Contributor policies reviewed on 15 December 2026
 
 The links below identify the exact revisions compared. The 10 December snapshot above remains a historical record. This review covers written policies only. The availability of private forms and actual handling of reports remain unverified.
