@@ -182,6 +182,12 @@ jobs:
                       guarded_logs = ("[tools] ", "[mcp-server] ")
                       scan_output = "\n".join(row for row in output.splitlines() if not any(log_prefix in row for log_prefix in guarded_logs))
                       markers = [marker for marker in fatal_markers if marker in scan_output]
+                      # A test that recovered its own panic logs "panic:" and still passes
+                      # (TestGuardPanicConvertsPanicToToolError does exactly that). When the
+                      # test reports pass, that line is context, not a failure. stderr is
+                      # handled above and keeps the marker unconditionally.
+                      if markers and action == "pass":
+                          markers = []
                       if action == "build-fail" or markers:
                           problems.append("Build, race, panic, timeout or process failure")
                           for label in markers or ["build-fail"]:
