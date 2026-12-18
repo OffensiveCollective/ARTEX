@@ -11,7 +11,7 @@ This proposed guide covers issue text, review notes, attachments and public summ
 | Sensitive report | Follow the private reporting route. If it is unavailable, contact the maintainers with a request for a private channel only. | [Security policy](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/SECURITY.md#L3-L7) |
 | Credentials, customer records or third-party personal data | Omit them from the report even when the channel is private. Describe the type of information only if it matters. | [Reporting limits](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/SECURITY.md#L9-L16) |
 | Private deliberation | Keep the discussion restricted. Publish only a cleared decision and public evidence. | [Confidentiality rules](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/AGENTS.md#L11-L15) |
-| Contributor credit | Check whether the reporter declined credit before including a name in public text. | [Credit policy](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/SECURITY.md#L18-L22) |
+| Reporter credit | Use the latest private preference. Confirm unclear wording privately before identifying anyone. | [Updating a preference](../../SECURITY.md#changing-how-you-are-credited) and [wording for each choice](../RELEASE-PROCESS.md#reporter-credit-in-release-notes) |
 
 ## Prepare a minimal record
 
@@ -22,6 +22,18 @@ This proposed guide covers issue text, review notes, attachments and public summ
 5. **Correction.** When two accounts disagree, link their permitted references and distinguish their dates and scope. Explain any correction without repeating removed material.
 
 These practices apply the [privacy principle](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/.specify/memory/constitution.md#L9-L10) and the [evidence requirements](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/engineering/workflow.md#L28-L29).
+
+## Checking a public acknowledgement
+
+Check the text and its links together against the reporter's latest choice. A profile link can identify someone even when the visible text uses only an alias.
+
+| Requested credit | Check before sharing |
+| --- | --- |
+| Public name or alias | Use the requested spelling. Include a profile link only when explicitly requested. Remove any automatic link to a different identity. |
+| Anonymous thanks | Check that the wording, link destination and nearby details do not identify the reporter. |
+| No acknowledgement | Omit the credit and any explanation of why it is absent. |
+
+If the preference changes while a draft is circulating, check the copy intended for publication again. Keep the correspondence in the private channel. For identifying details already published in error, use the [private correction procedure](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information).
 
 ## Example of a public correction
 
