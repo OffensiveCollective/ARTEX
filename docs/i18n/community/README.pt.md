@@ -1,8 +1,12 @@
 # Guia da comunidade do ARTEX
 
+[English](README.md) · [Español](README.es.md) · **Português (Brasil)** · [简体中文](README.zh.md)
+
 Este guia se refere à edição do ARTEX mantida pela OffensiveCollective. Aqui você encontra os canais para sugerir uma correção ou enviar um relato em particular e aprende a citar a versão consultada.
 
 ## Onde solicitar uma correção
+
+![Erros de documentação podem ser corrigidos em público. Use canais privados para questões de privacidade, conduta e segurança.](route.pt.svg)
 
 | O que você quer comunicar | Canal indicado | O que incluir |
 | --- | --- | --- |

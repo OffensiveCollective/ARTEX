@@ -1,8 +1,12 @@
 # Guía de la comunidad de ARTEX
 
+[English](README.md) · **Español** · [Português (Brasil)](README.pt.md) · [简体中文](README.zh.md)
+
 Esta guía corresponde a la edición de ARTEX que mantiene OffensiveCollective. Explica dónde proponer una corrección, cómo enviar un informe privado y cómo citar la versión que consultaste.
 
 ## Dónde comunicar una corrección
+
+![Los errores de documentación se corrigen en público. Los asuntos de privacidad, conducta y seguridad se tratan en privado.](route.es.svg)
 
 | Qué quieres comunicar | A quién dirigirte | Qué incluir |
 | --- | --- | --- |

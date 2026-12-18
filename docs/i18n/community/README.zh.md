@@ -1,8 +1,12 @@
 # ARTEX 社区指南
 
+[English](README.md) · [Español](README.es.md) · [Português (Brasil)](README.pt.md) · **简体中文**
+
 本指南适用于 OffensiveCollective 维护的 ARTEX 版本，介绍如何提交文档更正、私下报告问题，以及如何引用所查阅的版本。
 
 ## 如何选择反馈渠道
+
+![一般文档错误可公开反馈。个人信息、社区行为和安全问题请通过私密渠道报告。](route.zh.svg)
 
 | 反馈事项 | 反馈渠道 | 需要提供的信息 |
 | --- | --- | --- |
