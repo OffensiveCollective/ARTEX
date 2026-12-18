@@ -4,6 +4,29 @@ The [fork record](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce
 
 On 15 December 2026, the [upstream release list](https://api.github.com/repos/RuoJi6/ARTEX/releases?per_page=100) contained 25 published records in that range. Matching the tag names to the headings after removing the leading `v` gave 14 matching dates, two differing dates and nine records without a corresponding heading. The dates below use the UTC calendar day of GitHub's `published_at` field.
 
+## Fourteen dates that match the publication record
+
+The table gives the matching cases counted above. For each version, the printed date in both documents equals the UTC date of `published_at` in the linked release record.
+
+| Upstream record | Shared date (UTC) | Publication time (UTC) |
+| --- | --- | --- |
+| [`v0.3.16`](https://api.github.com/repos/RuoJi6/ARTEX/releases/407610380) | 2026-10-09 | 06:48:02 |
+| [`v0.3.17`](https://api.github.com/repos/RuoJi6/ARTEX/releases/408497055) | 2026-10-10 | 01:37:02 |
+| [`v0.3.18`](https://api.github.com/repos/RuoJi6/ARTEX/releases/410264436) | 2026-10-12 | 06:36:58 |
+| [`v0.3.28`](https://api.github.com/repos/RuoJi6/ARTEX/releases/440448060) | 2026-11-10 | 14:11:46 |
+| [`v0.3.29`](https://api.github.com/repos/RuoJi6/ARTEX/releases/441390404) | 2026-11-11 | 08:04:12 |
+| [`v0.3.30`](https://api.github.com/repos/RuoJi6/ARTEX/releases/445314124) | 2026-11-14 | 13:26:30 |
+| [`v0.3.31`](https://api.github.com/repos/RuoJi6/ARTEX/releases/455292486) | 2026-11-23 | 10:51:14 |
+| [`v0.3.32`](https://api.github.com/repos/RuoJi6/ARTEX/releases/460312882) | 2026-11-27 | 08:07:55 |
+| [`v0.3.33`](https://api.github.com/repos/RuoJi6/ARTEX/releases/468816021) | 2026-12-04 | 07:24:17 |
+| [`v0.3.34`](https://api.github.com/repos/RuoJi6/ARTEX/releases/468841084) | 2026-12-04 | 07:53:51 |
+| [`v0.3.35`](https://api.github.com/repos/RuoJi6/ARTEX/releases/469606623) | 2026-12-04 | 19:17:32 |
+| [`v0.3.36`](https://api.github.com/repos/RuoJi6/ARTEX/releases/472156130) | 2026-12-07 | 10:50:44 |
+| [`v0.3.37`](https://api.github.com/repos/RuoJi6/ARTEX/releases/473858896) | 2026-12-08 | 14:31:00 |
+| [`v0.3.38`](https://api.github.com/repos/RuoJi6/ARTEX/releases/473935457) | 2026-12-08 | 15:26:22 |
+
+A date alone can point to more than one release. For example, three records share 4 December and two share 8 December. Cite the tag or record ID along with the date to distinguish them.
+
 ## Two headings have different dates
 
 | Upstream tag | Source heading | Heading in this fork | Published upstream (UTC) |
