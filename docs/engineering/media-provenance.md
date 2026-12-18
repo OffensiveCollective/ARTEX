@@ -13,6 +13,20 @@ The 81 local image references in the following documents resolve to 15 distinct 
 | [`README_ES.md`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/README_ES.md#L28-L40) and [`README_PT.md`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/README_PT.md#L28-L40) | 7 each |
 | [`docs/i18n/README.es.md`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/i18n/README.es.md#L38-L85), [`docs/i18n/README.pt.md`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/i18n/README.pt.md#L38-L85) and [`docs/i18n/README.zh.md`](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/docs/i18n/README.zh.md#L38-L85) | 13 each |
 
+## Where to check a correction to one image
+
+At `e4dfb87e`, a correction to one image can affect one, five or seven documents. The table groups the 15 filenames in the [image directory](https://api.github.com/repos/OffensiveCollective/ARTEX/git/trees/c4da7841ddb729e2f64b66f652c32776abe84c09) by the pages that reference them. Each listed page uses the file once.
+
+| Filenames | Editions to check | References |
+| --- | --- | ---: |
+| `dashboard.png`, `tasks.png`, `sessions.png`, `graph.png`, `findings.png`, `assets.png`, `assets_test.png` | All seven editions | 7 × 7 = 49 |
+| `traffic.png`, `chat.png`, `agents.png`, `llm.png`, `intercept.png`, `logs.png` | Main README, English reference and all three translations under `docs/i18n/` | 6 × 5 = 30 |
+| `chainreactors.png`, `wx.png` | English reference only | 2 × 1 = 2 |
+
+Check the [main README](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/README.md#L48-L95), the English reference ([first image](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/README_EN.md#L11), [gallery](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/README_EN.md#L28-L52), [last image](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/README_EN.md#L707)), the root [Spanish](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/README_ES.md#L28-L40) and [Portuguese](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/README_PT.md#L28-L40) references and the translations in [Spanish](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/docs/i18n/README.es.md#L38-L85), [Portuguese](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/docs/i18n/README.pt.md#L38-L85) and [Chinese](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/docs/i18n/README.zh.md#L38-L85).
+
+The three groups account for all 81 local references. If a correction concerns personal information, use the [private procedure](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information) and leave the image out of public discussions.
+
 ## Comparison on 16 December 2026
 
 Each revision link identifies the repository's root tree. Follow the `screenshots` entry or open its directory tree in the next column. Count only PNG files directly inside that directory. The last two columns compare each list with OffensiveCollective at `04ab7bfd`. A content match requires both the same filename and the same full Git blob ID.
