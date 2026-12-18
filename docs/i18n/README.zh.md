@@ -9,6 +9,8 @@
   <a href="README.zh.md">中文</a>
 </p>
 
+> **私下反馈。** 使用下方的社区链接前，请先了解如何[更正个人信息](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information)、[举报不当行为](../../CODE_OF_CONDUCT.md#reporting)或[报告安全问题](../../SECURITY.md#reporting-a-vulnerability)。请勿在公开消息中透露姓名或敏感信息。
+
 <p align="center">
   <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
   <a href="https://t.me/Artex_Reloaded">Telegram</a> ·

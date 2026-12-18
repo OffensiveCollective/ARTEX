@@ -9,6 +9,8 @@
   <a href="README.zh.md">中文</a>
 </p>
 
+> **Solicitudes privadas.** Antes de usar los enlaces de la comunidad, consulta cómo [corregir datos personales](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [informar de una conducta inapropiada](../../CODE_OF_CONDUCT.md#reporting) o [comunicar un problema de seguridad](../../SECURITY.md#reporting-a-vulnerability). Evita publicar nombres o información sensible.
+
 <p align="center">
   <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
   <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
