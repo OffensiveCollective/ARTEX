@@ -23,6 +23,8 @@ No relato privado de segurança, você pode indicar um nome público ou pseudôn
 
 ## História do projeto
 
+![Origem RuoJi6/ARTEX v0.3.39. A OffensiveCollective publicou 1.0.0 em 9 de dezembro de 2026 e v1.0.1 em 10 de dezembro de 2026.](history.pt.svg)
+
 A OffensiveCollective mantém esta versão derivada do ARTEX. Sua [origem direta](../../../FORK.md#our-starting-point) é **RuoJi6/ARTEX** na versão `v0.3.39` ([`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)). O [aviso dessa revisão](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721) reconhece **Autumn-27/ARTEX** como projeto anterior e identifica a **ChainReactors** como responsável pela manutenção daquela edição.
 
 | Duas primeiras versões desta edição | Publicação em UTC | Commit |

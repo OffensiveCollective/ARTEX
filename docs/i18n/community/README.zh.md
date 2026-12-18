@@ -23,6 +23,8 @@
 
 ## 项目沿革
 
+![本分支源自 RuoJi6/ARTEX v0.3.39。OffensiveCollective 于 2026 年 12 月 9 日发布 1.0.0，次日发布 v1.0.1。](history.zh.svg)
+
 本分支由 OffensiveCollective 维护，[直接来源](../../../FORK.md#our-starting-point)为 **RuoJi6/ARTEX** 的 `v0.3.39` 版本（[`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)）。[该版本的声明](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721) 将 **Autumn-27/ARTEX** 列为前身项目，并注明该版本由 **ChainReactors** 维护。
 
 | 本分支最早发布的两个版本 | 发布日期（UTC） | 提交 |

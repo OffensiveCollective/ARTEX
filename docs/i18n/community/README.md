@@ -23,6 +23,8 @@ In a private security report, choose a public name or alias, anonymous thanks or
 
 ## Project history
 
+![Source RuoJi6/ARTEX v0.3.39. OffensiveCollective published 1.0.0 on 9 December 2026 and v1.0.1 on 10 December 2026.](history.en.svg)
+
 OffensiveCollective maintains this fork. Its [direct source](../../../FORK.md#our-starting-point) is **RuoJi6/ARTEX** at `v0.3.39` ([`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)). The [notice at that revision](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721) credits **Autumn-27/ARTEX** as the earlier project and names **ChainReactors** as maintainer of that edition.
 
 | First two releases of this fork | Published in UTC | Commit |
