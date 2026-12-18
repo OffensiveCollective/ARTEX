@@ -50,6 +50,16 @@ The following comparisons use fixed commits. In each row the earlier commit is t
 
 These counts describe Git history. They establish that both releases descend from the recorded source revision. Original authorship and ownership of individual contributions remain unverified by this comparison.
 
+### Which date belongs in a citation?
+
+| Event | Date | Evidence |
+| --- | --- | --- |
+| GitHub repository creation | 30 November 2026, 17:52:47 UTC | The [repository record](https://api.github.com/repos/OffensiveCollective/ARTEX) gives this value in `created_at`. |
+| Start of maintenance stated by the fork | 1 December 2026 | The [notice at v1.0.1](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/README.md#L20) and the [later notice](https://github.com/OffensiveCollective/ARTEX/blob/e4dfb87e95dddf12c1ea89c5a9f74644551bd6cb/README.md#L20) both give this calendar date without a time zone. |
+| First publication in this version line | 9 December 2026 | The [1.0.0 release record](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/475493902) gives the publication time in `published_at`. |
+
+Use the date for the event you are describing. The maintenance date is a statement in the notices. The repository timestamp alone cannot establish when that work began.
+
 ## Commitment
 
 We aim to propose each change upstream in a separate pull request with its own test.
