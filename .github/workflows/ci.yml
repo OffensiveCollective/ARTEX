@@ -312,6 +312,10 @@ jobs:
   web:
     name: Frontend build
     runs-on: [self-hosted, artex-ci]
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      CI: "1"
     defaults:
       run:
         working-directory: web
@@ -330,7 +334,7 @@ jobs:
       - name: Frontend regression tests
         run: npm run test:i18n
       - name: Build static export
-        run: npm run build:static
+        run: timeout 600 npm run build:static
       - name: Type check
         run: npx tsc --noEmit
 
