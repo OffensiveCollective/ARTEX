@@ -305,7 +305,11 @@ jobs:
         run: |
           set -euo pipefail
           rc=0
-          sudo ./deploy/install.sh --check || rc=$?
+          if sudo -n true 2>/dev/null; then
+            sudo ./deploy/install.sh --check || rc=$?
+          else
+            ./deploy/install.sh --check || rc=$?
+          fi
           echo "Installer preflight exit status: $rc"
           case "$rc" in
             0|2) ;;
