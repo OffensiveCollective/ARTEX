@@ -1,3 +1,4 @@
+
 package report
 
 import (
@@ -35,7 +36,7 @@ func TestFindingsCSVPrefixesFormulaCells(t *testing.T) {
 }
 
 func TestFindingFilenameTruncatesByRunes(t *testing.T) {
-	f := &db.DBFinding{ID: 9, Severity: "high", Name: strings.Repeat(o", 200)}
+	f := &db.DBFinding{ID: 9, Severity: "high", Name: strings.Repeat("", 200)}
 	name := FindingFilename(f)
 	if !utf8.ValidString(name) {
 		t.Fatalf("invalid UTF-8: %q", name)
@@ -48,3 +49,4 @@ func TestFindingFilenameTruncatesByRunes(t *testing.T) {
 		t.Fatalf("missing extension: %q", name)
 	}
 }
+
