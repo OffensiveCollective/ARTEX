@@ -55,11 +55,21 @@ func (p *sideAgentProvider) Complete(_ context.Context, req llm.CompletionReques
 	return llm.Message{Role: llm.RoleAssistant, Content: []llm.ContentBlock{llm.TextBlock("main finished")}}, "end_turn", llm.Usage{}, nil
 }
 
+// The fixture must live inside the session workspace: the chat agent confines its
+// file tools there, and the previous commit that only added a comment was an empty
+// tree, which GitHub does not run workflows for.
 func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) {
 	for _, streaming := range []bool{false, true} {
 		t.Run(map[bool]string{true: "stream", false: "atomic"}[streaming], func(t *testing.T) {
 			dir := t.TempDir()
-			file := filepath.Join(dir, "asset.txt")
+			// The chat agent confines its file tools to the session workspace
+			// (dir/sessions/<session>), so a fixture in dir itself is outside it and
+			// Read fails before the assertion ever runs.
+			sessionDir := filepath.Join(dir, "sessions", "conv-987654")
+			if err := os.MkdirAll(sessionDir, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			file := filepath.Join(sessionDir, "asset.txt")
 			if err := os.WriteFile(file, []byte("controlled-homepage-result"), 0600); err != nil {
 				t.Fatal(err)
 			}
@@ -102,7 +112,7 @@ func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) 
 			}
 			// Reset the fake to request another Read; the side executor cannot run it.
 			p.calls = 0
-			p.path = filepath.Join(dir, "nonexistent")
+			p.path = filepath.Join(sessionDir, "nonexistent")
 			answer, err := (sidequestion.SideQuestionService{Provider: bound}).Answer(t.Context(), req, streaming, nil)
 			if err != nil || !answer.ToolUse || p.calls != 1 || !strings.Contains(answer.Text, "不能执行工具") {
 				t.Fatalf("tool denial %+v %v", answer, err)
