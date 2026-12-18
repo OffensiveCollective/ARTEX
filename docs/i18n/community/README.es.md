@@ -36,6 +36,8 @@ Al citar un pasaje, indica el documento, el apartado y un enlace a la revisión 
 
 ## Licencia y atribución
 
+![El aviso de origen reconoce a Autumn-27/ARTEX como proyecto anterior. ChainReactors mantenía la edición de origen. OffensiveCollective mantiene esta variante.](credits.es.svg)
+
 La [licencia del repositorio](../../../LICENSE) contiene el texto de la GNU Affero General Public License, versión 3. El aviso de derechos de autor reconoce a la Free Software Foundation por el texto de la licencia. Los [créditos del proyecto](../README.md#project-credits) se documentan por separado. La autoría original y la titularidad de los derechos de autor de ARTEX siguen sin verificarse. El [inventario de licencias](../../engineering/license-inventory.md) también identifica dos avisos MIT distintos en [`web/LICENSE`](../../../web/LICENSE) y [`.specify/LICENSE`](../../../.specify/LICENSE).
 
 ## Límites de uso

@@ -36,6 +36,8 @@
 
 ## 许可证与署名
 
+![上游声明将 Autumn-27/ARTEX 列为前身项目。上游版本由 ChainReactors 维护，本分支由 OffensiveCollective 维护。](credits.zh.svg)
+
 [仓库根目录的许可证](../../../LICENSE) 包含 GNU Affero General Public License 第 3 版的全文。其中的版权声明注明许可证文本的版权归自由软件基金会所有。[项目署名](../README.md#project-credits) 另有记录。ARTEX 的原始作者和著作权归属仍未核实。[许可证清单](../../engineering/license-inventory.md) 还列出了 [`web/LICENSE`](../../../web/LICENSE) 和 [`.specify/LICENSE`](../../../.specify/LICENSE) 中两份不同的 MIT 许可声明。
 
 ## 使用限制

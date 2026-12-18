@@ -36,6 +36,8 @@ When citing a passage, give the document, the heading and a link to the exact re
 
 ## License and attribution
 
+![The source notice credits Autumn-27/ARTEX as the earlier project. ChainReactors maintained the source edition. OffensiveCollective maintains this fork.](credits.en.svg)
+
 The [root license](../../../LICENSE) contains the GNU Affero General Public License, version 3. Its copyright line credits the Free Software Foundation for the license text. Project credits are recorded [separately](../README.md#project-credits). The original authorship and copyright ownership of ARTEX remain unverified. The [license inventory](../../engineering/license-inventory.md) also identifies the distinct MIT notices in [`web/LICENSE`](../../../web/LICENSE) and [`.specify/LICENSE`](../../../.specify/LICENSE).
 
 ## Limits on use
