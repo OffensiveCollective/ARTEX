@@ -314,7 +314,7 @@ jobs:
 
   web:
     name: Frontend build
-    runs-on: [self-hosted, artex-ci]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
