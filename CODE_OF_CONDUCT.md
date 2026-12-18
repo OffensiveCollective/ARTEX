@@ -43,8 +43,10 @@ If a project page or discussion identifies you without permission or contains in
 
 In private, give the location, the section or comment date, and what you want corrected or removed. A short description such as “my contact details in the acknowledgements” is enough to start. Leave out identity documents, screenshots and copies of the information.
 
+If you notice someone else's personal information in a public contribution, you can flag the exposure without speaking for that person. Follow the [private reporting instructions for exposed information](CONTRIBUTING.md#security). Share the location privately and describe the kind of information involved. Leave out the actual details, and avoid tagging the person or quoting the post in a public reply.
+
 For maintainers handling a request:
 
-- Acknowledge it privately. Use a reference to the affected item instead of copying the personal information into a new discussion.
+- Acknowledge it privately. If a third party raised the concern, keep any correspondence with the affected person separate. Use a reference to the affected item instead of copying the personal information into a new discussion.
 - Check nearby quotations and attachments that the project controls. Keep the person's identity and the reason for the request out of public edit summaries.
 - Confirm privately which locations changed and which remain unverified. An edit to one page establishes only what changed on that page. Other copies may remain.
