@@ -424,3 +424,4 @@ The [LICENSE](LICENSE) file contains the GNU Affero General Public License v3.0.
 > ARTEX Reloaded is intended for authorised security testing, personal study and local technical validation only. Do not use it against systems you do not own or have written permission to test.
 >
 > **Additional restrictions (English).** The [full notice](README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
+<!-- CI trigger -->
