@@ -9,7 +9,7 @@
   <a href="README.zh.md">中文</a>
 </p>
 
-> **Private requests.** Before using the community links below, check the instructions for [personal information corrections](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [conduct concerns](../../CODE_OF_CONDUCT.md#reporting) or [security reports](../../SECURITY.md#reporting-a-vulnerability). Keep names and sensitive details out of public messages.
+> **Solicitações privadas.** Antes de usar os links da comunidade, consulte as orientações para [corrigir dados pessoais](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [relatar uma conduta inadequada](../../CODE_OF_CONDUCT.md#reporting) ou [informar um problema de segurança](../../SECURITY.md#reporting-a-vulnerability). Não publique nomes nem informações sensíveis.
 
 <p align="center">
   <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
