@@ -42,4 +42,10 @@ A [licença do repositório](../../../LICENSE) contém o texto da GNU Affero Gen
 
 O [aviso completo em inglês](../../../README_EN.md#prohibited-conduct) proíbe testes em sistemas em operação mesmo com autorização. Este guia não concede exceções. Consulte o [aviso original](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753).
 
+## Sobre as imagens
+
+As 13 capturas de tela originais do README em português mostram a interface em chinês simplificado. Os diagramas deste guia estão em português. As mesmas informações estão disponíveis no texto desta página.
+
+[Documentação do projeto](../../README.md) · [Como contribuir](../../../CONTRIBUTING.md) · [Registro de alterações](../../../CHANGELOG.md)
+
 [Voltar ao README em português](../README.pt.md)

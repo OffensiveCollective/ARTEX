@@ -42,4 +42,10 @@ The [root license](../../../LICENSE) contains the GNU Affero General Public Lice
 
 The [full notice](../../../README_EN.md#prohibited-conduct) prohibits testing live systems even with authorization. This guide grants no exception. See the [original notice](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753).
 
+## About the illustrations
+
+The English README shows 13 original screenshots in Simplified Chinese. The diagrams in this guide are in English. Each has a text equivalent on this page.
+
+[Project records](../../README.md) · [Contributing](../../../CONTRIBUTING.md) · [Changelog](../../../CHANGELOG.md)
+
 [Back to the English README](../../../README.md)

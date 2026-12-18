@@ -42,4 +42,10 @@ La [licencia del repositorio](../../../LICENSE) contiene el texto de la GNU Affe
 
 El [aviso completo en inglés](../../../README_EN.md#prohibited-conduct) prohíbe realizar pruebas en sistemas en funcionamiento incluso con autorización. Esta guía no concede excepciones. Consulta el [aviso original](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753).
 
+## Acerca de las imágenes
+
+Las 13 capturas originales del README en español muestran la interfaz en chino simplificado. Los diagramas de esta guía están en español. También puedes consultar su contenido en el texto de esta página.
+
+[Documentación del proyecto](../../README.md) · [Cómo contribuir](../../../CONTRIBUTING.md) · [Registro de cambios](../../../CHANGELOG.md)
+
 [Volver al README en español](../README.es.md)
