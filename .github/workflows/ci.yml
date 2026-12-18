@@ -16,7 +16,7 @@ concurrency:
 jobs:
   go:
     name: Go build, vet and test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, artex-ci]
     env:
       ARTEX_PG_DSN: postgres://artex:citest@localhost:5432/artex?sslmode=disable
     services:
@@ -227,7 +227,7 @@ jobs:
 
   shell:
     name: Shell script syntax
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, artex-ci]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -247,7 +247,7 @@ jobs:
 
   install:
     name: Installer validation
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, artex-ci]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -285,7 +285,7 @@ jobs:
 
   web:
     name: Frontend build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, artex-ci]
     defaults:
       run:
         working-directory: web
@@ -310,7 +310,7 @@ jobs:
 
   docker:
     name: Docker build smoke test
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, artex-ci]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -402,7 +402,7 @@ jobs:
 
   governance:
     name: Engineering governance checks
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, artex-ci]
     steps:
       - uses: actions/checkout@v4
         with:
