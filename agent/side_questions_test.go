@@ -55,6 +55,9 @@ func (p *sideAgentProvider) Complete(_ context.Context, req llm.CompletionReques
 	return llm.Message{Role: llm.RoleAssistant, Content: []llm.ContentBlock{llm.TextBlock("main finished")}}, "end_turn", llm.Usage{}, nil
 }
 
+// The fixture must live inside the session workspace: the chat agent confines its
+// file tools there, and the previous commit that only added a comment was an empty
+// tree, which GitHub does not run workflows for.
 func TestSideActualChatCheckpointToolResultAndTranscriptIsolation(t *testing.T) {
 	for _, streaming := range []bool{false, true} {
 		t.Run(map[bool]string{true: "stream", false: "atomic"}[streaming], func(t *testing.T) {
