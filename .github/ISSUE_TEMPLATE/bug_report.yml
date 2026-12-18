@@ -6,18 +6,21 @@ body:
   - type: markdown
     attributes:
       value: |
+        This report will be public. Check the title, every answer and any attachment for private details before posting. Use fictional examples and omit screenshots or logs if you cannot share them safely.
+
         Do not post security reports here. Follow [this fork's private reporting instructions](https://github.com/OffensiveCollective/ARTEX/blob/HEAD/SECURITY.md#reporting-a-vulnerability).
   - type: textarea
     id: what-happened
     attributes:
       label: What happened
-      description: Describe the problem without naming customers or linking to private records. Check the title and any attachments too.
+      description: Describe the problem without naming customers or linking to private records.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
       label: What you expected to happen
+      description: Describe the expected result in your own words. Leave out names, private messages and customer records.
     validations:
       required: true
   - type: textarea
@@ -53,6 +56,7 @@ body:
     id: platform
     attributes:
       label: OS and architecture
+      description: Leave out machine names, user names, addresses and internal domains.
       placeholder: Ubuntu 24.04 amd64
     validations:
       required: true
@@ -60,7 +64,7 @@ body:
     id: logs
     attributes:
       label: Relevant logs
-      description: Paste only the lines needed. Remove credentials, tokens, keys, private URLs and personal or customer data. Leave this field blank if the excerpt is still sensitive.
+      description: This field is optional. Paste only the lines needed. Remove credentials, tokens, keys, private URLs and personal or customer data. Leave this field blank if the excerpt is still sensitive.
       render: shell
     validations:
       required: false

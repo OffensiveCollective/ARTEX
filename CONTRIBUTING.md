@@ -22,8 +22,9 @@ Use the bug report template and include:
 
 - what you expected and what happened,
 - exact steps using fictional names and sample data,
-- the shortest relevant log excerpt, with private details removed,
-- your platform (Docker or binary, OS, architecture).
+- your platform (Docker or binary, OS, architecture), without hostnames or account names.
+
+The [log field](.github/ISSUE_TEMPLATE/bug_report.yml) is optional. If an excerpt is useful, include only the shortest safe portion. Omit it entirely if it could identify someone or reveal private information. The same applies to attachments and their filenames.
 
 ## Reporting a documentation error
 
