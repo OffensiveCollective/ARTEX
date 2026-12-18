@@ -101,14 +101,7 @@ jobs:
 
           module = "github.com/Autumn-27/artex"
           baseline = {
-              (module + "/agent", "TestGraphOverviewExpandsAssociatedCompanyScope"),
               (module + "/agent", "TestCaptureApprovalLifecycle"),
-              (module + "/agent", "TestSideActualChatCheckpointToolResultAndTranscriptIsolation"),
-              (module + "/db", "TestActivityPageSessions"),
-              (module + "/db", "TestDeleteByTaskID"),
-              (module + "/server", "TestHTTPResumeTaskEndpoint"),
-              (module + "/server", "TestStdioMCPClientUsesWorkingDirectoryAndCapturesStderr"),
-              (module + "/server", "TestAutoAndMainAgentToolResolutionIncludesReopenTools"),
                     }
           expiry = datetime.date(2027, 1, 31)
           active = datetime.datetime.now(datetime.timezone.utc).date() < expiry
