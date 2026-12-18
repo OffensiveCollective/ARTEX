@@ -258,9 +258,18 @@ jobs:
           done
       - name: shellcheck
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq shellcheck
-          shellcheck -S warning install.sh start.sh update.sh build.sh dev.sh reset-password.sh || true
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            if [ "$(id -u)" = "0" ]; then
+              apt-get update -qq && apt-get install -y -qq shellcheck
+            elif sudo -n true 2>/dev/null; then
+              sudo -n apt-get update -qq && sudo -n apt-get install -y -qq shellcheck
+            fi
+          fi
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -S warning install.sh start.sh update.sh build.sh dev.sh reset-password.sh || true
+          else
+            echo "shellcheck not installed on this runner; skipping"
+          fi
 
   install:
     name: Installer validation
