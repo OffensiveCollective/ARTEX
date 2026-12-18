@@ -1,3 +1,4 @@
+
 package report
 
 import (
@@ -9,6 +10,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Autumn-27/artex/db"
 )
@@ -146,8 +148,9 @@ func FindingFilename(f *db.DBFinding) string {
 	}
 	// 防御性:再剥一层路径,杜绝 zip slip。
 	name = path.Base(name)
-	if len(name) > 120 {
-		name = name[:120]
+	if utf8.RuneCountInString(name) > 120 {
+		runes := []rune(name)
+		name = string(runes[:120])
 	}
 	return name + ".md"
 }
@@ -169,19 +172,28 @@ func FindingsCSV(fs []*db.DBFinding) []byte {
 		}
 		_ = w.Write([]string{
 			id,
-			findingTitle(f),
-			f.VulnClass,
+			csvText(findingTitle(f)),
+			csvText(f.VulnClass),
 			nz(f.Severity, "info"),
-			nz(f.Status, "pending"),
-			f.TaskDescription,
+			csvText(nz(f.Status, "pending")),
+			csvText(f.TaskDescription),
 			f.CreatedAt.Format("2006-01-02 15:04:05"),
-			strings.TrimSpace(f.Summary),
-			strings.TrimSpace(f.Remark),
+			csvText(strings.TrimSpace(f.Summary)),
+			csvText(strings.TrimSpace(f.Remark)),
 			fmt.Sprint(len(f.TrafficBindings)), findingTrafficIDs(f),
 		})
 	}
 	w.Flush()
 	return buf.Bytes()
+}
+
+// csvText guards a CSV cell against spreadsheet formula evaluation.
+func csvText(s string) string {
+	trimmed := strings.TrimLeft(s, " \t\r\n")
+	if trimmed != "" && (trimmed[0] == '=' || trimmed[0] == '+' || trimmed[0] == '-' || trimmed[0] == '@') {
+		return "'" + s
+	}
+	return s
 }
 
 func findingTrafficIDs(f *db.DBFinding) string {
@@ -215,3 +227,4 @@ func findingTrafficMarkdown(f *db.DBFinding, attachments bool) string {
 	out.WriteString("\n")
 	return out.String()
 }
+
