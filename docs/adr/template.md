@@ -6,10 +6,14 @@ Replace the prompts with a concise, public record. Use “Unverified” for fact
 | --- | --- |
 | Status | Proposed |
 | Date written | YYYY-MM-DD |
-| Decision date and authority | Pending |
+| Decision date | |
+| Decision status | Pending |
+| Authority and public decision | Pending |
 | Scope and exclusions | What changes, for whom, and what stays unchanged? |
 | Related records | Link the earlier ADR or public issue, if any. |
 | Reviewed revision | Full commit SHA or Unverified |
+
+Use the date written for the [index entry](README.md#recording-a-decision). While the proposal is pending, leave the decision date blank. Once a decision is documented, cite its date, outcome, scope and authority. If a past decision is documented but its date is unknown, mark the date “Unverified”. Keep the date written unchanged.
 
 ## Context
 
@@ -42,7 +46,7 @@ Identify the author and reviewer by their public roles. Disclose conflicts and c
 
 ## Rollback and supersession
 
-Describe what would prompt reconsideration, which earlier policy would apply, and who can decide. Link any replacement ADR in both directions.
+Describe what would prompt reconsideration, which earlier policy would apply, and who can decide. When this record replaces an accepted decision, cite the earlier ADR under Related records and describe what changes. Link the replacement from the [index](README.md#recording-a-decision) so readers can follow the decision without rewriting the earlier rationale.
 
 ## Governing references
 
