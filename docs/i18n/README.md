@@ -4,6 +4,10 @@ The [repository license](../../LICENSE) contains the text of the GNU Affero Gene
 
 ## Project credits
 
+[Community guide](community/README.md) · [Guía de la comunidad](community/README.es.md) · [Guia da comunidade](community/README.pt.md) · [社区指南](community/README.zh.md)
+
+The guides explain the credits below, show the first two release dates and link to the private correction procedure. To correct personal information in a credit, [contact the maintainers privately](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information).
+
 - The [fork record](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/FORK.md#L3-L9) identifies OffensiveCollective as the maintainer of this fork and RuoJi6/ARTEX v0.3.39 as its direct source.
 - The [notice at that source revision](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721) credits [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) and names ChainReactors as maintainer of that version.
 
