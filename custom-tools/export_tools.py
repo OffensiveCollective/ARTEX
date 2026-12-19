@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Exporta las custom tools del panel a JSON en este directorio."""
+"""Exporta las custom tools del panel a JSON en este directorio.
+
+Usa ARTEX_URL (por defecto http://127.0.0.1:8797; en el stack panel-artx es http://127.0.0.1:8799) y
+ARTEX_PASSWORD (password del admin) para autenticarse."""
 import json, sys, urllib.request, os
 
 BASE = os.environ.get("ARTEX_URL", "http://127.0.0.1:8797")
