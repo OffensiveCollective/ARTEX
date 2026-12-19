@@ -1,0 +1,31 @@
+{
+  "key": "auth0_probe",
+  "description": "Sondea endpoints de un realm Auth0 (openid-configuration, /co/authenticate, /oauth/token).",
+  "kind": "script",
+  "schema": {
+    "type": "object",
+    "required": [
+      "base"
+    ],
+    "properties": {
+      "base": {
+        "type": "string"
+      },
+      "domain": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": true
+  },
+  "exec": {
+    "code": "\nimport json, sys, urllib.request, urllib.error\np = json.load(sys.stdin); base = p.get(\"base\") or p.get(\"domain\")\nif not base: print(\"ERROR: falta base\"); sys.exit(1)\nif not base.startswith(\"http\"): base = \"https://\" + base\neps = [\"/.well-known/openid-configuration\", \"/co/authenticate\", \"/oauth/token\", \"/u/login\", \"/authorize\"]\nout = {}\nfor e in eps:\n    u = base.rstrip(\"/\")+e\n    try:\n        r = urllib.request.urlopen(urllib.request.Request(u, headers={\"User-Agent\":\"Mozilla/5.0\"}), timeout=12)\n        out[e] = {\"status\": r.status, \"body\": r.read(1500).decode(\"utf-8\",\"replace\")}\n    except urllib.error.HTTPError as e2:\n        out[e] = {\"status\": e2.code, \"body\": e2.read(600).decode(\"utf-8\",\"replace\")}\n    except Exception as e2: out[e] = {\"error\": str(e2)}\nprint(json.dumps(out, indent=1)[:6000])\n",
+    "timeout_ms": 180000
+  },
+  "agents": [
+    "mainagent",
+    "planner",
+    "worker"
+  ],
+  "enabled": true,
+  "deferred": false
+}
