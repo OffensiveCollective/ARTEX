@@ -1,6 +1,7 @@
 import json, urllib.request
 
-BASE = "http://127.0.0.1:8797"
+import os
+BASE = os.environ.get("ARTEX_URL", "http://127.0.0.1:8797")
 def post(path, body, tok=None):
     req = urllib.request.Request(BASE+path, data=json.dumps(body).encode(), method="POST")
     req.add_header("Content-Type","application/json")
