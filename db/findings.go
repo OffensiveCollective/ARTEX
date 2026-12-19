@@ -82,6 +82,19 @@ func ValidSeverity(s string) bool {
 	return false
 }
 
+// normalizeSeverity canonicalizes a finding severity to one of the four levels
+// the stats and filters understand. Stored values that are not canonical (e.g.
+// "Medium", "Low", "info") used to make the panel counters and filters miss the
+// finding entirely, so anything unknown falls back to "low".
+func normalizeSeverity(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	switch s {
+	case SeverityCritical, SeverityHigh, SeverityMedium, SeverityLow:
+		return s
+	}
+	return SeverityLow
+}
+
 // MaxFindingRemarkRunes is the maximum rune count allowed for a finding remark.
 const MaxFindingRemarkRunes = 2000
 
@@ -104,7 +117,7 @@ func (d *DB) AddFinding(taskID, nodeID int64, vulnclass, name, severity, summary
 	err := d.QueryRow(
 		`INSERT INTO findings (task_id, node_id, vulnclass, name, severity, summary, evidence, worker, asset_ids)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-		tid, nid, vulnclass, name, severity, summary, evidence, worker, string(aidsJSON),
+		tid, nid, vulnclass, name, normalizeSeverity(severity), summary, evidence, worker, string(aidsJSON),
 	).Scan(&id)
 	return id, err
 }
@@ -204,7 +217,9 @@ func (f FindingFilter) where() (string, []any) {
 		args = append(args, val)
 		conds = append(conds, fmt.Sprintf("f.%s = $%d", col, len(args)))
 	}
-	add("severity", f.Severity)
+	if f.Severity != "" {
+		add("severity", normalizeSeverity(f.Severity))
+	}
 	add("status", f.Status)
 	add("vulnclass", f.VulnClass)
 	if from := strings.TrimSpace(f.From); from != "" {
@@ -588,10 +603,10 @@ func (d *DB) FindingStats() (*FindingStats, error) {
 	err := d.QueryRow(`SELECT
 		COUNT(*),
 		COUNT(*) FILTER (WHERE status = 'pending'),
-		COUNT(*) FILTER (WHERE severity = 'critical'),
-		COUNT(*) FILTER (WHERE severity = 'high'),
-		COUNT(*) FILTER (WHERE severity = 'medium'),
-		COUNT(*) FILTER (WHERE severity = 'low')
+		COUNT(*) FILTER (WHERE lower(severity) = 'critical'),
+		COUNT(*) FILTER (WHERE lower(severity) = 'high'),
+		COUNT(*) FILTER (WHERE lower(severity) = 'medium'),
+		COUNT(*) FILTER (WHERE lower(severity) = 'low')
 		FROM findings`).Scan(&st.Total, &st.Pending, &st.Critical, &st.High, &st.Medium, &st.Low)
 	if err != nil {
 		return nil, err
