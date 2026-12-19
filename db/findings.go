@@ -88,6 +88,9 @@ func ValidSeverity(s string) bool {
 // finding entirely, so anything unknown falls back to "low".
 func normalizeSeverity(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
+	if s == "" {
+		return ""
+	}
 	switch s {
 	case SeverityCritical, SeverityHigh, SeverityMedium, SeverityLow:
 		return s
