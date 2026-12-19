@@ -1,0 +1,41 @@
+{
+  "key": "http_probe",
+  "description": "Peticion HTTP controlada (metodo, cabeceras, body, UA, TLS permisivo). Devuelve status, cabeceras, tamano, hash y cuerpo.",
+  "kind": "script",
+  "schema": {
+    "type": "object",
+    "required": [
+      "url"
+    ],
+    "properties": {
+      "url": {
+        "type": "string"
+      },
+      "data": {},
+      "method": {
+        "type": "string"
+      },
+      "headers": {
+        "type": "object"
+      },
+      "timeout": {
+        "type": "number"
+      },
+      "user_agent": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": true
+  },
+  "exec": {
+    "code": "\nimport json, sys, ssl, urllib.request, urllib.error\np = json.load(sys.stdin)\nurl = p.get(\"url\") or p.get(\"target\")\nif not url: print(\"ERROR: falta url\"); sys.exit(1)\nmethod = (p.get(\"method\") or \"GET\").upper()\nhdrs = p.get(\"headers\") or {}\nhdrs.setdefault(\"User-Agent\", p.get(\"user_agent\") or \"Mozilla/5.0 (compatible; ARTEX)\")\ndata = p.get(\"data\")\nif isinstance(data, (dict, list)): data = json.dumps(data).encode(); hdrs.setdefault(\"Content-Type\",\"application/json\")\nelif isinstance(data, str): data = data.encode()\nctx = ssl.create_default_context(); ctx.check_hostname=False; ctx.verify_mode=ssl.CERT_NONE\nreq = urllib.request.Request(url, data=data, method=method, headers=hdrs)\ntry:\n    with urllib.request.urlopen(req, timeout=int(p.get(\"timeout\",15)), context=ctx) as r:\n        body = r.read(2_000_000); code = r.status; h = dict(r.headers)\nexcept urllib.error.HTTPError as e:\n    body = e.read(2_000_000); code = e.code; h = dict(e.headers)\nexcept Exception as e:\n    print(\"ERROR:\", e); sys.exit(1)\nimport hashlib\nh2 = {k: v for k, v in h.items() if k.lower() not in (\"set-cookie\",)}\nprint(json.dumps({\"status\": code, \"headers\": h2, \"length\": len(body),\n                  \"sha256\": hashlib.sha256(body).hexdigest()[:16],\n                  \"body\": body[:4000].decode(\"utf-8\",\"replace\")}, indent=1))\n",
+    "timeout_ms": 180000
+  },
+  "agents": [
+    "mainagent",
+    "planner",
+    "worker"
+  ],
+  "enabled": true,
+  "deferred": false
+}
