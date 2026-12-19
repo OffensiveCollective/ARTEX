@@ -108,6 +108,7 @@ jobs:
               (module + "/db", "TestUpsertOtherService"),
               (module + "/db", "TestUpsertIPBoundDomains"),
               (module + "/server", "TestStdioMCPClientUsesWorkingDirectoryAndCapturesStderr"),
+              (module + "/server", "TestRemarksRoundTripPreservesExecutionState"),
               (module + "/server", "TestCredentialProcessingFlowBindingAndScopes"),
                     }
           expiry = datetime.date(2027, 1, 31)
