@@ -1,0 +1,40 @@
+{
+  "key": "aura_caller",
+  "description": "Construye y envia el sobre de Salesforce Aura (/s/sfsites/aura).",
+  "kind": "script",
+  "schema": {
+    "type": "object",
+    "required": [
+      "host"
+    ],
+    "properties": {
+      "host": {
+        "type": "string"
+      },
+      "fwuid": {
+        "type": "string"
+      },
+      "token": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string"
+      },
+      "params": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": true
+  },
+  "exec": {
+    "code": "\nimport json, sys, urllib.request\np = json.load(sys.stdin); host = p.get(\"host\"); action = p.get(\"action\") or \"aura\"\nif not host: print(\"ERROR: falta host\"); sys.exit(1)\nurl = host.rstrip(\"/\") + \"/s/sfsites/aura\"\nmsg = {\"actions\":[{\"id\":\"1;a\",\"descriptor\":action,\"callingDescriptor\":\"UNKNOWN\",\"params\":p.get(\"params\") or {}}]}\nbody = json.dumps({\"message\":json.dumps(msg),\"aura.context\":json.dumps({\"mode\":\"PROD\",\"fwuid\":p.get(\"fwuid\",\"\")}),\"aura.token\":p.get(\"token\",\"\")}).encode()\nreq = urllib.request.Request(url, data=body, headers={\"Content-Type\":\"application/x-www-form-urlencoded\",\"User-Agent\":\"Mozilla/5.0\"})\ntry:\n    r = urllib.request.urlopen(req, timeout=20); print(r.status); print(r.read(4000).decode(\"utf-8\",\"replace\"))\nexcept Exception as e: print(\"ERROR:\", e); sys.exit(1)\n",
+    "timeout_ms": 180000
+  },
+  "agents": [
+    "mainagent",
+    "planner",
+    "worker"
+  ],
+  "enabled": true,
+  "deferred": false
+}
