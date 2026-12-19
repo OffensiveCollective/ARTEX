@@ -134,7 +134,12 @@ func (c *ChatAgent) Chat(ctx context.Context, agentKey, sessionID, message strin
 	// Pure assistant: DefaultTools as the base; AugmentTools layers in the key's
 	// visible skills/MCP and lets the DB tools table filter/override. DefaultTools
 	// have no tools-table rows, so they always pass through.
-	base := guardedDefaultTools()
+	// The Auto operator is orchestration-only: it dispatches work via spawn_task
+	// instead of running pentest tools itself (solo roles keep the defaults).
+	var base []actool.CoreTool
+	if agentKey != "auto" {
+		base = guardedDefaultTools()
+	}
 	displayWorkDir := sessionWorkDir
 	displayDataDir := c.workDir
 	tmpDir := ""
@@ -186,7 +191,7 @@ func (c *ChatAgent) Chat(ctx context.Context, agentKey, sessionID, message strin
 		DeferredTools:   def.Deferred,
 		UnlockSet:       def.Unlock,
 		PermissionMode:  permission.ModeBypass,
-		EnableWebFetch:  true, // 走记录代理留痕；载入代理 CA 验证 MITM 重签的 HTTPS 证书
+		EnableWebFetch:  agentKey != "auto", // Auto is orchestration-only: no WebFetch for it
 		WebFetchProxy:   webFetchProxy,
 		WebFetchCACert:  c.proxyCACert,
 		// WebSearchProxy 是独立出口代理(http/https/socks5)，与记录流量的 MITM 代理无关；空则直连。
