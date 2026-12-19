@@ -1,0 +1,42 @@
+{
+  "key": "jwt_toolkit",
+  "description": "Decodifica y forja JWT (alg none / HS256).",
+  "kind": "script",
+  "schema": {
+    "type": "object",
+    "required": [
+      "mode"
+    ],
+    "properties": {
+      "mode": {
+        "enum": [
+          "decode",
+          "forge_none",
+          "forge_hs256"
+        ],
+        "type": "string"
+      },
+      "token": {
+        "type": "string"
+      },
+      "secret": {
+        "type": "string"
+      },
+      "payload": {
+        "type": "object"
+      }
+    },
+    "additionalProperties": true
+  },
+  "exec": {
+    "code": "\nimport json, sys, base64, hmac, hashlib\np = json.load(sys.stdin)\ndef b64d(s): return base64.urlsafe_b64decode(s + \"=\"*(-len(s)%4))\ndef b64e(b): return base64.urlsafe_b64encode(b).rstrip(b\"=\")\ndef parts(t):\n    a = t.split(\".\"); return a\nmode = p.get(\"mode\") or \"decode\"\ntok = p.get(\"token\") or \"\"\nif mode == \"decode\":\n    a = parts(tok)\n    out = {\"header\": json.loads(b64d(a[0])) if len(a)>0 else None, \"payload\": json.loads(b64d(a[1])) if len(a)>1 else None}\n    print(json.dumps(out, indent=1)); sys.exit(0)\nheader = {\"alg\": \"none\", \"typ\":\"JWT\"} if mode==\"forge_none\" else {\"alg\":\"HS256\",\"typ\":\"JWT\"}\npayload = p.get(\"payload\") or {}\nh = b64e(json.dumps(header,separators=(\",\",\":\")).encode()); b = b64e(json.dumps(payload,separators=(\",\",\":\")).encode())\nif mode == \"forge_none\": print(h.decode()+\".\"+b.decode()+\".\")\nelif mode == \"forge_hs256\":\n    sig = hmac.new((p.get(\"secret\") or \"\").encode(), (h.decode()+\".\"+b.decode()).encode(), hashlib.sha256).digest()\n    print(h.decode()+\".\"+b.decode()+\".\"+b64e(sig).decode())\nelse: print(\"ERROR: mode desconocido\")\n",
+    "timeout_ms": 180000
+  },
+  "agents": [
+    "mainagent",
+    "planner",
+    "worker"
+  ],
+  "enabled": true,
+  "deferred": false
+}
