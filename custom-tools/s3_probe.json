@@ -1,0 +1,28 @@
+{
+  "key": "s3_probe",
+  "description": "Prueba un bucket S3: endpoints, website y errores de acceso.",
+  "kind": "script",
+  "schema": {
+    "type": "object",
+    "required": [
+      "bucket"
+    ],
+    "properties": {
+      "bucket": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": true
+  },
+  "exec": {
+    "code": "\nimport json, sys, ssl, urllib.request, urllib.error\np = json.load(sys.stdin); b = (p.get(\"bucket\") or \"\").strip()\nif not b: print(\"ERROR: falta bucket\"); sys.exit(1)\nctx = ssl.create_default_context(); ctx.check_hostname=False; ctx.verify_mode=ssl.CERT_NONE\nres = {}\nfor proto in (\"https\",):\n    for ep in (\"s3.amazonaws.com\", \"s3.us-east-1.amazonaws.com\", \"s3.eu-west-1.amazonaws.com\"):\n        u = proto+\"://\"+b+\".\"+ep+\"/\"\n        try:\n            r = urllib.request.urlopen(urllib.request.Request(u, headers={\"User-Agent\":\"Mozilla/5.0\"}), timeout=12, context=ctx)\n            body = r.read(4000).decode(\"utf-8\",\"replace\"); res[u] = {\"status\": r.status, \"body\": body[:800]}\n        except urllib.error.HTTPError as e:\n            body = e.read(2000).decode(\"utf-8\",\"replace\"); res[u] = {\"status\": e.code, \"body\": body[:400]}\n        except Exception as e: res[u] = {\"error\": str(e)}\nw = \"http://\"+b+\".s3-website-us-east-1.amazonaws.com/\"\ntry:\n    r = urllib.request.urlopen(w, timeout=12); res[w] = {\"status\": r.status}\nexcept Exception as e: res[w] = {\"error\": str(e)}\nprint(json.dumps(res, indent=1)[:6000])\n",
+    "timeout_ms": 180000
+  },
+  "agents": [
+    "mainagent",
+    "planner",
+    "worker"
+  ],
+  "enabled": true,
+  "deferred": false
+}
