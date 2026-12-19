@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""waybackurls (reemplazo): consulta el CDX de Internet Archive por HTTPS.
+Lee dominios por stdin; imprime una URL por linea."""
+import sys, json, urllib.parse, urllib.request
+
+def cdx(domain):
+    q = urllib.parse.urlencode({"url": domain + "/*", "output": "json", "fl": "original",
+                                "collapse": "urlkey", "limit": "5000"})
+    url = "https://web.archive.org/cdx/search/cdx?" + q
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=45) as r:
+            rows = json.loads(r.read().decode("utf-8", "replace") or "[]")
+    except Exception as e:
+        print("waybackurls: error %s" % e, file=sys.stderr)
+        return []
+    return [row[0] for row in rows[1:]] if rows else []
+
+seen = set()
+for line in sys.stdin:
+    d = line.strip().lower()
+    if not d:
+        continue
+    for u in cdx(d):
+        if u not in seen:
+            seen.add(u)
+            print(u)
