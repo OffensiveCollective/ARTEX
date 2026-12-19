@@ -1,0 +1,31 @@
+{
+  "key": "subdomain_enum",
+  "description": "Enumera subdominios via crt.sh + rapiddns + hackertarget y resuelve DNS.",
+  "kind": "script",
+  "schema": {
+    "type": "object",
+    "required": [
+      "domain"
+    ],
+    "properties": {
+      "domain": {
+        "type": "string"
+      },
+      "timeout": {
+        "type": "number"
+      }
+    },
+    "additionalProperties": true
+  },
+  "exec": {
+    "code": "\nimport json, sys, re, ssl, socket, urllib.request\np = json.load(sys.stdin); d = (p.get(\"domain\") or \"\").strip().lower()\nif not d: print(\"ERROR: falta domain\"); sys.exit(1)\nnames = set(); out = {}\ndef get(u):\n    try:\n        req = urllib.request.Request(u, headers={\"User-Agent\":\"Mozilla/5.0\"})\n        return urllib.request.urlopen(req, timeout=int(p.get(\"timeout\",20))).read().decode(\"utf-8\",\"replace\")\n    except Exception: return \"\"\ntry:\n    data = json.loads(get(\"https://crt.sh/?q=%25.\"+d+\"&output=json\"))\n    for e in data:\n        for n in (e.get(\"name_value\") or \"\").split(\"\\n\"):\n            n = n.strip().lower().lstrip(\"*.\")\n            if n.endswith(\".\"+d) or n == d: names.add(n)\nexcept Exception: pass\nfor line in get(\"https://rapiddns.io/subdomain/\"+d+\"?full=1\").split(\"\\n\"):\n    for m in re.findall(r\"([a-z0-9_.-]+\\.\"+re.escape(d)+r\")\", line.lower()): names.add(m.lstrip(\"*.\"))\nfor line in get(\"https://api.hackertarget.com/hostsearch/?q=\"+d).split(\"\\n\"):\n    m = re.search(r\"([a-z0-9_.-]+\\.\"+re.escape(d)+r\")\", line.lower())\n    if m: names.add(m.group(1))\nfor n in sorted(names):\n    try: ip = socket.gethostbyname(n)\n    except Exception: ip = \"\"\n    if ip: out[n] = ip\nprint(json.dumps({\"domain\": d, \"count\": len(out), \"subdomains\": out}, indent=1))\n",
+    "timeout_ms": 180000
+  },
+  "agents": [
+    "mainagent",
+    "planner",
+    "worker"
+  ],
+  "enabled": true,
+  "deferred": false
+}
