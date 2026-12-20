@@ -6,8 +6,6 @@ Esta guía corresponde a la edición de ARTEX que mantiene OffensiveCollective. 
 
 ## Dónde comunicar una corrección
 
-![Los errores de documentación se corrigen en público. Los asuntos de privacidad, conducta y seguridad se tratan en privado.](route.es.svg)
-
 | Qué quieres comunicar | A quién dirigirte | Qué incluir |
 | --- | --- | --- |
 | Un enlace roto, una fecha incorrecta o un crédito que falta | [Corrección pública de la documentación](../../../CONTRIBUTING.md#reporting-a-documentation-error) | Archivo, apartado, revisión y texto propuesto. Cita una fuente pública si la tienes. |
@@ -23,8 +21,6 @@ En tu informe de seguridad privado puedes indicar un nombre público o un alias,
 
 ## Historia del proyecto
 
-![Origen RuoJi6/ARTEX v0.3.39. OffensiveCollective publicó 1.0.0 el 9 de diciembre de 2026 y v1.0.1 el 10 de diciembre de 2026.](history.es.svg)
-
 OffensiveCollective mantiene esta variante de ARTEX. Su [fuente directa](../../../FORK.md#our-starting-point) es **RuoJi6/ARTEX** en la versión `v0.3.39` ([`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)). El [aviso de esa revisión](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721) reconoce a **Autumn-27/ARTEX** como proyecto anterior y señala que **ChainReactors** mantenía aquella edición.
 
 | Primeras dos versiones de esta variante | Publicación en UTC | Commit |
@@ -36,17 +32,15 @@ Al citar un pasaje, indica el documento, el apartado y un enlace a la revisión 
 
 ## Licencia y atribución
 
-![El aviso de origen reconoce a Autumn-27/ARTEX como proyecto anterior. ChainReactors mantenía la edición de origen. OffensiveCollective mantiene esta variante.](credits.es.svg)
-
 La [licencia del repositorio](../../../LICENSE) contiene el texto de la GNU Affero General Public License, versión 3. El aviso de derechos de autor reconoce a la Free Software Foundation por el texto de la licencia. Los [créditos del proyecto](../README.md#project-credits) se documentan por separado. La autoría original y la titularidad de los derechos de autor de ARTEX siguen sin verificarse. El [inventario de licencias](../../engineering/license-inventory.md) también identifica dos avisos MIT distintos en [`web/LICENSE`](../../../web/LICENSE) y [`.specify/LICENSE`](../../../.specify/LICENSE).
 
 ## Límites de uso
 
 El [aviso completo en inglés](../../../README_EN.md#prohibited-conduct) prohíbe realizar pruebas en sistemas en funcionamiento incluso con autorización. Esta guía no concede excepciones. Consulta el [aviso original](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753).
 
-## Acerca de las imágenes
+## Acerca de las capturas
 
-Las 13 capturas originales del README en español muestran la interfaz en chino simplificado. Los diagramas de esta guía están en español. También puedes consultar su contenido en el texto de esta página.
+Las 13 capturas originales del README en español muestran la interfaz en chino simplificado.
 
 [Documentación del proyecto](../../README.md) · [Cómo contribuir](../../../CONTRIBUTING.md) · [Registro de cambios](../../../CHANGELOG.md)
 
