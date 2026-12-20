@@ -1,6 +1,6 @@
 # ARTEX
 
-<p align="center"><strong>Sistema autônomo de pentest com IA</strong><br/>Backend em Go · Frontend Next.js · PostgreSQL</p>
+<p align="center"><strong>Sistema autônomo de testes de invasão com IA</strong><br/>Backend em Go · Frontend em Next.js · PostgreSQL</p>
 
 <p align="center">
   <a href="../../README.md">English</a> ·
@@ -12,28 +12,40 @@
 > **Solicitações privadas.** Antes de usar os links da comunidade, consulte as orientações para [corrigir dados pessoais](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [relatar uma conduta inadequada](../../CODE_OF_CONDUCT.md#reporting) ou [informar um problema de segurança](../../SECURITY.md#reporting-a-vulnerability). Não publique nomes nem informações sensíveis.
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
+  <a href="mailto:offensivecollective@protonmail.com">E-mail</a> ·
   <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
   <a href="https://github.com/OffensiveCollective">GitHub</a>
 </p>
 
 ---
 
-> **Aviso de fork** — ARTEX Reloaded é um fork modificado de [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). Modificado e mantido por OffensiveCollective desde 2026-12-01. [LICENSE](../../LICENSE) · [Upstream credit](README.md#project-credits) — [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
+> **Aviso sobre o fork** — O ARTEX Reloaded é uma versão modificada de [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). A OffensiveCollective modifica e mantém esta versão desde 1º de dezembro de 2026. Consulte [FORK.md](../../FORK.md) para identificar a revisão de origem e [LICENSE](../../LICENSE) para ler a licença.
 
 ---
 
-## Demo ao vivo
+## Versão
 
-<a href="https://t.me/Artex_Reloaded">Demo ao vivo</a>
+A OffensiveCollective iniciou sua própria série de versões em 9 de dezembro de 2026 com a publicação da [1.0.0](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0).
+O [registro do fork](../../FORK.md) identifica RuoJi6/ARTEX v0.3.39 ([`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)) como base.
+
+A versão seguinte, [v1.0.1](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.1), foi publicada em 10 de dezembro de 2026 a partir do commit [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/commit/5d38e653d4b9af04ff23939366ac528b8e452dc5).
+Consulte o [histórico de versões](https://github.com/OffensiveCollective/ARTEX/releases) para conferir as datas de publicação e os nomes exatos das tags.
+
+---
+
+## Demonstração ao vivo
+
+<a href="https://t.me/Artex_Reloaded">Demonstração ao vivo</a>
 
 ---
 
 ## Capturas de tela
 
+As 13 capturas de tela originais a seguir mostram a interface em chinês simplificado.
+
 <table>
 <tr>
-<td width="50%" align="center"><strong>Painel</strong><br/>(Visão geral / Tokens / Atividade)</td>
+<td width="50%" align="center"><strong>Painel</strong><br/>(Visão geral / Consumo de tokens / Fluxo de atividades)</td>
 <td width="50%" align="center"><strong>Lista de tarefas</strong></td>
 </tr>
 <tr>
@@ -57,14 +69,14 @@
 <td><img src="../../screenshots/assets.png" alt="Ativos" width="100%"/></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><strong>Grafo de cobertura de ativos</strong><br/>(Layout de forças)</td>
+<td colspan="2" align="center"><strong>Grafo de cobertura de ativos</strong><br/>(Disposição por forças)</td>
 </tr>
 <tr>
-<td colspan="2"><img src="../../screenshots/assets_test.png" alt="Cobertura" width="100%"/></td>
+<td colspan="2"><img src="../../screenshots/assets_test.png" alt="Cobertura de ativos" width="100%"/></td>
 </tr>
 <tr>
 <td width="50%" align="center"><strong>Gravação de tráfego</strong></td>
-<td width="50%" align="center"><strong>Diálogo humano no loop</strong></td>
+<td width="50%" align="center"><strong>Diálogo com intervenção humana</strong></td>
 </tr>
 <tr>
 <td><img src="../../screenshots/traffic.png" alt="Tráfego" width="100%"/></td>
@@ -80,11 +92,11 @@
 </tr>
 <tr>
 <td width="50%" align="center"><strong>Aprovação de interceptação</strong></td>
-<td width="50%" align="center"><strong>Logs do backend</strong></td>
+<td width="50%" align="center"><strong>Registros do backend</strong></td>
 </tr>
 <tr>
 <td><img src="../../screenshots/intercept.png" alt="Interceptação" width="100%"/></td>
-<td><img src="../../screenshots/logs.png" alt="Logs" width="100%"/></td>
+<td><img src="../../screenshots/logs.png" alt="Registros" width="100%"/></td>
 </tr>
 </table>
 
@@ -225,22 +237,26 @@ O planner mantém uma todolist por tarefa e entre despertares: uma cadeia de exp
 
 ## Comunidade
 
-For private reports, follow the [security policy](../../SECURITY.md#reporting-a-vulnerability) or the [conduct reporting instructions](../../CODE_OF_CONDUCT.md#reporting) (both in English). Keep sensitive details out of public messages.
+Consulte o [guia da comunidade](community/README.pt.md) para solicitar correções na documentação ou indicar como prefere receber os créditos pela sua contribuição.
+
+Para [corrigir dados pessoais](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [relatar uma conduta inadequada](../../CODE_OF_CONDUCT.md#reporting) ou [informar um problema de segurança](../../SECURITY.md#reporting-a-vulnerability), use o canal privado adequado. Não publique nomes nem informações sensíveis.
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
+  <a href="mailto:offensivecollective@protonmail.com">E-mail</a> ·
   <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
   <a href="https://github.com/OffensiveCollective">GitHub</a>
 </p>
+
+[Documentação do projeto](../README.md) · [Como contribuir](../../CONTRIBUTING.md) · [Registro de alterações](../../CHANGELOG.md)
 
 ---
 
 ## Licença
 
-<strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong> — consulte [LICENSE](../../LICENSE) para o texto completo.
+O arquivo [LICENSE](../../LICENSE) contém a GNU Affero General Public License v3.0. A [linha de direitos autorais no cabeçalho](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/LICENSE#L1-L5) menciona a Free Software Foundation. Para consultar os créditos do projeto, veja o [aviso do repositório de origem](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721-L729) e [FORK.md](../../FORK.md).
 
-> **Aviso de fork** — ARTEX Reloaded é um fork modificado de [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). Modificado e mantido por OffensiveCollective desde 2026-12-01. [LICENSE](../../LICENSE) · [Upstream credit](README.md#project-credits) — [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
+> **Aviso sobre o fork** — O ARTEX Reloaded é uma versão modificada de [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX) (AGPL-3.0). A OffensiveCollective modifica e mantém esta versão desde 1º de dezembro de 2026.
 
 > ARTEX Reloaded destina-se apenas a testes de segurança autorizados, estudo pessoal e validação técnica local. Não o utilize contra sistemas que não sejam seus ou para os quais não tenha autorização escrita.
 >
-> **Additional restrictions (English).** The [full notice](../../README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
+> **Restrições adicionais (em inglês).** O [aviso completo](../../README_EN.md#prohibited-conduct) proíbe expressamente testes em sistemas em operação, mesmo com autorização. Consulte o [texto original de RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). Este resumo não concede exceções.

@@ -12,28 +12,40 @@
 > **私下反馈。** 使用下方的社区链接前，请先了解如何[更正个人信息](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information)、[举报不当行为](../../CODE_OF_CONDUCT.md#reporting)或[报告安全问题](../../SECURITY.md#reporting-a-vulnerability)。请勿在公开消息中透露姓名或敏感信息。
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
+  <a href="mailto:offensivecollective@protonmail.com">电子邮件</a> ·
   <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
   <a href="https://github.com/OffensiveCollective">GitHub</a>
 </p>
 
 ---
 
-> **Fork 声明** — ARTEX Reloaded 是 [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX)（AGPL-3.0）的修改版 fork。自 2026-12-01 起由 OffensiveCollective 修改与维护。 [LICENSE](../../LICENSE) · [Upstream credit](README.md#project-credits) — [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
+> **分支声明** — ARTEX Reloaded 是 [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX)（AGPL-3.0）的修改版，自 2026 年 12 月 1 日起由 OffensiveCollective 修改和维护。上游版本见 [FORK.md](../../FORK.md)，许可证全文见 [LICENSE](../../LICENSE)。
 
 ---
 
-## 在线 Demo
+## 版本
 
-<a href="https://t.me/Artex_Reloaded">在线 Demo</a>
+OffensiveCollective 于 2026 年 12 月 9 日发布 [1.0.0](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0)，由此开始独立的版本系列。
+[分支记录](../../FORK.md)列出的上游基础版本为 RuoJi6/ARTEX v0.3.39（[`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)）。
+
+下一版本 [v1.0.1](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.1) 于 2026 年 12 月 10 日发布，对应提交 [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/commit/5d38e653d4b9af04ff23939366ac528b8e452dc5)。
+各版本的发布日期和准确的标签名称见[发布历史](https://github.com/OffensiveCollective/ARTEX/releases)。
+
+---
+
+## 在线演示
+
+<a href="https://t.me/Artex_Reloaded">在线演示</a>
 
 ---
 
 ## 截图
 
+以下 13 张原始截图展示的是简体中文界面。
+
 <table>
 <tr>
-<td width="50%" align="center"><strong>仪表盘</strong><br/>(总览 / Token / 活动流)</td>
+<td width="50%" align="center"><strong>仪表盘</strong><br/>(概览 / Token 用量 / 活动流)</td>
 <td width="50%" align="center"><strong>任务列表</strong></td>
 </tr>
 <tr>
@@ -60,11 +72,11 @@
 <td colspan="2" align="center"><strong>资产覆盖图</strong><br/>(力导向布局)</td>
 </tr>
 <tr>
-<td colspan="2"><img src="../../screenshots/assets_test.png" alt="覆盖" width="100%"/></td>
+<td colspan="2"><img src="../../screenshots/assets_test.png" alt="资产覆盖情况" width="100%"/></td>
 </tr>
 <tr>
 <td width="50%" align="center"><strong>流量录制</strong></td>
-<td width="50%" align="center"><strong>人在环路对话</strong></td>
+<td width="50%" align="center"><strong>人机协作对话</strong></td>
 </tr>
 <tr>
 <td><img src="../../screenshots/traffic.png" alt="流量" width="100%"/></td>
@@ -225,22 +237,26 @@ planner 维护按任务、跨唤醒的 todolist：串行利用链只记录一次
 
 ## 社区
 
-For private reports, follow the [security policy](../../SECURITY.md#reporting-a-vulnerability) or the [conduct reporting instructions](../../CODE_OF_CONDUCT.md#reporting) (both in English). Keep sensitive details out of public messages.
+如需更正文档或说明署名偏好，请参阅[社区指南](community/README.zh.md)。
+
+如需[更正个人信息](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information)、[举报不当行为](../../CODE_OF_CONDUCT.md#reporting)或[报告安全问题](../../SECURITY.md#reporting-a-vulnerability)，请使用相应的私密渠道。请勿在公开消息中透露姓名或敏感信息。
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
+  <a href="mailto:offensivecollective@protonmail.com">电子邮件</a> ·
   <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
   <a href="https://github.com/OffensiveCollective">GitHub</a>
 </p>
+
+[项目文档](../README.md) · [贡献指南](../../CONTRIBUTING.md) · [变更日志](../../CHANGELOG.md)
 
 ---
 
 ## 许可证
 
-<strong>GNU Affero General Public License v3.0（AGPL-3.0）</strong> — 完整条款见 [LICENSE](../../LICENSE)。
+[LICENSE](../../LICENSE) 文件包含 GNU Affero General Public License v3.0 全文。[文件开头的版权声明](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/LICENSE#L1-L5)列出了自由软件基金会（Free Software Foundation）。项目署名信息见[上游仓库的声明](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721-L729)和 [FORK.md](../../FORK.md)。
 
-> **Fork 声明** — ARTEX Reloaded 是 [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX)（AGPL-3.0）的修改版 fork。自 2026-12-01 起由 OffensiveCollective 修改与维护。 [LICENSE](../../LICENSE) · [Upstream credit](README.md#project-credits) — [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)
+> **分支声明** — ARTEX Reloaded 是 [RuoJi6/ARTEX](https://github.com/RuoJi6/ARTEX)（AGPL-3.0）的修改版，自 2026 年 12 月 1 日起由 OffensiveCollective 修改和维护。
 
 > ARTEX Reloaded 仅用于经授权的安全测试、个人学习与本地技术验证。请勿对不属于你或未获书面许可的系统使用。
 >
-> **Additional restrictions (English).** The [full notice](../../README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
+> **附加限制（英文）。** [完整声明](../../README_EN.md#prohibited-conduct)明确禁止对实际运行中的系统进行测试，即使已获得授权也不例外。请参阅 [RuoJi6/ARTEX v0.3.39 的原文](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753)。本摘要不授予任何例外许可。
