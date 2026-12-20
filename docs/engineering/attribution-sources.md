@@ -47,3 +47,19 @@ The [local MIT notice](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bf
 | [tasks-template.md](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bfd83ce365517758889a1db83f8aa46a3fe/.specify/templates/tasks-template.md) | [Original](https://github.com/github/spec-kit/blob/5e688358d1b016b4ea9ff0c06d463e0a526bdecf/templates/tasks-template.md) | `7fff087cc5a3c51a889d865fd9126607a032d233` |
 
 Dependency licenses, binary contents, third-party media and individual contributor agreements are outside this review and remain **unverified**.
+
+## Template comparison on 18 December 2026
+
+**20 December check.** The five templates in the table have identical Git blob IDs at [`a457413a`](https://github.com/OffensiveCollective/ARTEX/commit/a457413aea73e1d3c4df4e6a43ab86a6db0042cd) and [`39420083`](https://github.com/OffensiveCollective/ARTEX/commit/39420083bd546d35689fb6ef1a0f3561577ac334). The upstream references below retain their original dates.
+
+The five matches above describe `04ab7bfd`. [PR #82](https://github.com/OffensiveCollective/ARTEX/pull/82) changed three of the five local templates. At [the later revision](https://github.com/OffensiveCollective/ARTEX/tree/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/.specify/templates), the constitution and specification templates still match the pinned Spec Kit source. The [MIT notice](license-inventory.md#notice-comparison-on-18-december-2026) also matches.
+
+| Template | Local file at `a457413a` | Spec Kit v1.5.0 | Comparison of full Git blob IDs |
+| --- | --- | --- | --- |
+| `checklist-template.md` | [`84b5a3acccba`](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/.specify/templates/checklist-template.md) | [`9d1e801c3e16`](https://github.com/github/spec-kit/blob/5e688358d1b016b4ea9ff0c06d463e0a526bdecf/templates/checklist-template.md) | Different |
+| `constitution-template.md` | [`a4670ff46919`](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/.specify/templates/constitution-template.md) | [`a4670ff46919`](https://github.com/github/spec-kit/blob/5e688358d1b016b4ea9ff0c06d463e0a526bdecf/templates/constitution-template.md) | Identical |
+| `plan-template.md` | [`ee04d9fb03bb`](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/.specify/templates/plan-template.md) | [`36f2eab16880`](https://github.com/github/spec-kit/blob/5e688358d1b016b4ea9ff0c06d463e0a526bdecf/templates/plan-template.md) | Different |
+| `spec-template.md` | [`ceb28776215a`](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/.specify/templates/spec-template.md) | [`ceb28776215a`](https://github.com/github/spec-kit/blob/5e688358d1b016b4ea9ff0c06d463e0a526bdecf/templates/spec-template.md) | Identical |
+| `tasks-template.md` | [`c37fc7074e66`](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/.specify/templates/tasks-template.md) | [`7fff087cc5a3`](https://github.com/github/spec-kit/blob/5e688358d1b016b4ea9ff0c06d463e0a526bdecf/templates/tasks-template.md) | Different |
+
+Each label abbreviates the blob ID. Use the linked revisions when describing a local adaptation. File identity alone does not determine authorship, ownership or permission to redistribute other material.
