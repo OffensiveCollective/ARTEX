@@ -25,8 +25,6 @@
 
 ## Version
 
-![Source RuoJi6/ARTEX v0.3.39. OffensiveCollective published 1.0.0 on 9 December 2026 and v1.0.1 on 10 December 2026.](docs/i18n/community/history.en.svg)
-
 OffensiveCollective started its own version line with [1.0.0](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0) on 9 December 2026.
 The [fork record](FORK.md) identifies RuoJi6/ARTEX v0.3.39 ([`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)) as the upstream base.
 
@@ -410,8 +408,6 @@ Every request the agent makes is recorded, not just the ones it decides to save.
 ## Community
 
 See the [community guide](docs/i18n/community/README.md) for documentation corrections and credit preferences.
-
-![Report ordinary documentation errors publicly. Use private channels for personal information, conduct or security concerns.](docs/i18n/community/route.en.svg)
 
 For [personal information corrections](CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [conduct concerns](CODE_OF_CONDUCT.md#reporting) or [security reports](SECURITY.md#reporting-a-vulnerability), use the appropriate private channel. Keep names and sensitive details out of public messages.
 
