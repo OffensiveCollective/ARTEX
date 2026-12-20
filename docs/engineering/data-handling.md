@@ -41,6 +41,35 @@ If the preference changes while a draft is circulating, check the copy intended 
 
 This is a fictional example. For a real correction, cite the affected public revision and the revision that corrects it. A private link or screenshot can disclose the very information the summary omits.
 
+## When to review a record
+
+The person responsible for a record should review it when the reason for keeping it changes. A request to change a public credit can be handled even if a separate restricted record must be preserved. Use the [private correction procedure](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information) to acknowledge the request and agree on a safe way to reply.
+
+| Event | Decision for the custodian | What to keep in the restricted record |
+| --- | --- | --- |
+| A report arrives | Identify the purpose and the smallest group that needs access. Request a reference to the affected item where possible. | A case reference, the responsible role and the point at which to review the need again. |
+| A draft changes hands | Check whether the next reader needs the source or only the edited summary. Review access left over from the previous assignment. | The current roles, the revision shared and the next review date. |
+| A contributor changes a credit preference | Check the visible text, links and translated copies. Withhold an ambiguous credit while seeking clarification privately. | The decision, its date and the affected revisions. Leave the correspondence in its original private channel. |
+| The original purpose ends | Identify any reason to preserve the record. Check working copies and attachments separately from the original. | The applicable rule, who can decide, the scope of any hold and the next review point. |
+| Someone requests removal | Identify which copies the project controls and what each custodian can confirm. | A separate outcome for each location and a date for following up on unresolved copies. |
+
+If the governing rule or decision maker is unclear, restrict access, record the uncertainty and set a follow-up date with the custodian. This guide sets no default retention period. Keep the [worksheet](#restricted-record-worksheet) out of public issues and version control.
+
+## Confirming corrections and removal
+
+Use one row per location in a restricted record. Mark a request complete only for the locations that have been checked. Keep the reason for a private request out of the public edit history.
+
+| Outcome | What the custodian can substantiate |
+| --- | --- |
+| Corrected | A reader checked the revised text and its link destination in the named revision. |
+| Removed from this location | The authorized custodian confirmed absence from the specified page, attachment or working copy and recorded the date. |
+| Retained for review | The responsible role recorded a continuing purpose or preservation requirement, the access limit and the next review point. |
+| Unverified | Control or confirmation is missing. Identify what remains unknown, including earlier revisions, caches, exports or copies held elsewhere. |
+
+**Example · a withdrawn profile link.** A contributor asks privately to keep an alias but remove its link. The editor checks the release draft and all translated copies that contain the acknowledgement. One translation still links to the profile. The editor records that translation as outstanding and avoids attaching the original request to the correction. After checking the revised translation, the editor can send the following private reply.
+
+> We removed the profile link from the current draft and the translations we checked. Your alias remains. We could not verify copies already downloaded by others.
+
 ## Restricted record worksheet
 
 Use this worksheet only in an approved restricted location. Keep a pointer to the minimum necessary material instead of copying the original into multiple discussions.
@@ -52,7 +81,7 @@ Use this worksheet only in an approved restricted location. Keep a pointer to th
 | Access | Roles with a current need and the person authorized to review access |
 | Public derivative | Cleared revision, omitted categories and review date |
 | Retention | Applicable policy reference, next review date and any preservation requirement |
-| Disposition | Decision, authority, date, scope and confirmation or “Unverified” |
+| Disposition per location | [Outcome](#confirming-corrections-and-removal), authority, date, scope, confirmation and any follow-up |
 
 If the governing retention rule is unknown, record that gap for the custodian. Check for preservation obligations before removal. Record only actions that can be substantiated. Removing one visible copy does not establish removal from every archive.
 
