@@ -23,7 +23,7 @@ The [earlier register](https://github.com/OffensiveCollective/ARTEX/blob/04ab7bf
 
 The cited wording is unchanged in each pair. The BaaRai credit moved from line 1179 to line 1225. These statements document how each project describes its origins. The identity of the original developer remains unverified by this comparison.
 
-All three reference repositories reported AGPL-3.0. Preserve original attribution and license notices; see FORK.md.
+All three reference repositories reported AGPL-3.0. Preserve original attribution and license notices as described in the [fork record](../../FORK.md).
 
 ### Locating the BaaRai credit across revisions
 
@@ -36,6 +36,20 @@ The 15 December comparison and the [license review](attribution-sources.md#root-
 | Later snapshot | [`9c5069c6`, line 1246](https://github.com/BaaRai/ARTEX/blob/9c5069c6534391fd9ee656457cd8d53c6e9aa185/README.md#L1246) | Identical line 21 lines lower |
 
 Cite the line in the revision you consulted. The credit still describes a community continuation in all three snapshots. These links document the wording of that statement only.
+
+## Credits checked on 18 December 2026
+
+**20 December check.** The four community guides have identical Git blob IDs at [`a457413a`](https://github.com/OffensiveCollective/ARTEX/commit/a457413aea73e1d3c4df4e6a43ab86a6db0042cd) and [`39420083`](https://github.com/OffensiveCollective/ARTEX/commit/39420083bd546d35689fb6ef1a0f3561577ac334). The upstream references below retain their original dates.
+
+Use the [fork record](../../FORK.md#our-starting-point) to identify the direct source at `74bdd6d9`. The following comparisons concern the credit lines at later snapshots. See the [notice inventory](license-inventory.md#notice-comparison-on-18-december-2026) for the corresponding license files.
+
+| Reference | What the cited text supports | Editorial decision |
+| --- | --- | --- |
+| [RuoJi6/ARTEX · `c8a694f1`](https://github.com/RuoJi6/ARTEX/blob/c8a694f17f98f2fd5a75aa424481e67e9f16bd9a/README_EN.md#L721) | The notice names Autumn-27/ARTEX as the earlier project and ChainReactors as maintainer of that edition. | Retain both roles and identify OffensiveCollective separately as maintainer of this fork. |
+| [BaaRai/ARTEX · `9c5069c6`](https://github.com/BaaRai/ARTEX/blob/9c5069c6534391fd9ee656457cd8d53c6e9aa185/README.md#L1246) | The continuation credits Autumn-27. The corresponding passage was at [line 1225](https://github.com/BaaRai/ARTEX/blob/17c136eed74fa0c2d8c51e1a76edf38323e41023/README.md#L1225) in the earlier review. | Use line 1246 with the new revision. Preserve older links with their original revision. |
+| [jiwoochris/artex-global · `06b36d72`](https://github.com/jiwoochris/artex-global/blob/06b36d7219244c5e2b6467394f60eca160c785cf/README.md#L31) | The project describes itself as a localized edition. | Cite it as a comparison source. The notice alone cannot establish that a specific translation was imported. |
+
+The four community guides at `a457413a` give the same account of the project's origins in [English](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/docs/i18n/community/README.md#L28-L39), [Spanish](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/docs/i18n/community/README.es.md#L28-L39), [Portuguese](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/docs/i18n/community/README.pt.md#L28-L39) and [Chinese](https://github.com/OffensiveCollective/ARTEX/blob/a457413aea73e1d3c4df4e6a43ab86a6db0042cd/docs/i18n/community/README.zh.md#L28-L39). This review concerns attribution only. No upstream change was adopted through this comparison.
 
 ## Contributor policies reviewed on 15 December 2026
 
