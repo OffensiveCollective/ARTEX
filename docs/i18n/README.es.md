@@ -106,6 +106,14 @@ Las 13 capturas originales que aparecen a continuación muestran la interfaz en 
 
 > Requiere <strong>PostgreSQL</strong>. La exploración necesita un <strong>LLM</strong> (`ANTHROPIC_API_KEY` o `OPENAI_API_KEY`, también configurable desde la interfaz).
 
+> **¿Servidor ARM64 nuevo?** [docs/ARM64.md](../ARM64.md) trata la instalación desde cero en Ubuntu 24.04 aarch64, los requisitos, los puertos, las restricciones iniciales de UFW y la imagen exclusiva para ARM64.
+
+### Opción 0 — Imágenes de contenedor (la más rápida)
+
+Hay tres imágenes públicas. Una contiene el panel, otra el entorno aislado donde se ejecutan las herramientas y la tercera la puerta de enlace que gestiona el tráfico de salida de ese entorno.
+
+El entorno aislado en contenedor requiere **Docker Engine API 1.44 o posterior** (Docker 25 o posterior). La versión 1.43 de la API admite el cliente, pero el contenedor aislado no puede iniciarse con ella.
+
 ### Opción 1 — Instalación con un clic (recomendada)
 
 ```bash
@@ -131,7 +139,7 @@ docker compose up -d
 # http://localhost:8787
 ```
 
-La imagen incluye herramientas habituales (ripgrep, curl, vim, npm, nmap); `./skills` y `./data` se montan como volúmenes.
+La imagen del panel contiene solo el binario de Go, curl, los certificados de las autoridades de certificación y tzdata. Las herramientas de pruebas de penetración están en la imagen independiente del entorno aislado. `./skills` y `./data` se montan como volúmenes. Consulta <strong>Entorno aislado y herramientas</strong> para conocer los modos disponibles.
 
 ### Opción 3 — Binario precompilado
 
@@ -171,9 +179,25 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 <strong>LLM</strong> — `export ANTHROPIC_API_KEY=sk-...` (o `OPENAI_API_KEY`), o configúralo en la interfaz.
 Opcional: `ARTEX_LLM_PROVIDER`, `ARTEX_LLM_MODEL`, `ARTEX_LLM_BASE_URL`, `ARTEX_LLM_PROXY`.
 
-<strong>Concurrencia</strong> — agentes de trabajo por tarea, en Ajustes del sistema (por defecto 3).
+<strong>Concurrencia</strong> — número de ejecutores por tarea en Ajustes del sistema (3 de forma predeterminada).
 
 <strong>Puertos</strong> — `./start.sh -addr :8787 -proxy :8788`.
+
+### Referencia de variables de entorno
+
+| Variable | Valor predeterminado | Función |
+|---|---|---|
+| `ARTEX_PG_DSN` | de `config.json` | DSN de conexión a PostgreSQL |
+| `ARTEX_SANDBOX_MODE` | `local` | Modo de ejecución de las herramientas dentro del panel o en un contenedor temporal |
+| `ARTEX_SANDBOX_IMAGE` | `artex-sandbox` | Imagen del contenedor aislado |
+| `ARTEX_SANDBOX_SUBNET` / `ARTEX_SANDBOX_GATEWAY` | automático | Red y puerta de enlace del entorno aislado |
+| `ARTEX_SANDBOX_CPUS` / memoria | `1` | Límites de recursos por contenedor aislado |
+| `ARTEX_SANDBOX_ALLOW_NET_RAW` | desactivado | Permiso de acceso a sockets sin procesar en el entorno aislado |
+| `ARTEX_DOCKER_API_VERSION` | `1.44` | Versión de la API del motor para el servicio de Docker o el proxy de socket |
+| `ARTEX_GATEWAY_RULE_PRIO` | automático | Prioridad de la regla de enrutamiento del dispositivo TUN |
+| `ARTEX_GATEWAY_MITM_ADDR` | - | Dirección del proxy de registro del panel que recibe el tráfico de la puerta de enlace |
+| `ARTEX_HOST_DATA_DIR` | `./data` | Ruta del equipo anfitrión montada en los contenedores aislados |
+| `ARTEX_LLM_PROVIDER` / `MODEL` / `BASE_URL` / `PROXY` | - | Valores predeterminados del LLM cuando no se ha seleccionado un perfil en la interfaz |
 
 ---
 
@@ -206,8 +230,8 @@ O desde <strong>Ajustes del sistema → Versión y actualización</strong> en la
 
 - Backend: `go run ./cmd/artex` (sin `-tags embedui` el frontend no se embebe)
 - Frontend: `cd web && npm run dev`
-- Tests: `go test ./...`
-- Vista previa con datos falsos: `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
+- Pruebas: `go test ./...`
+- Vista previa con datos simulados: `cd web && NEXT_PUBLIC_MOCK=1 npm run dev`
 
 ---
 

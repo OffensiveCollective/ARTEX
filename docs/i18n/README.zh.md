@@ -106,6 +106,14 @@ OffensiveCollective 于 2026 年 12 月 9 日发布 [1.0.0](https://github.com/O
 
 > 需要 <strong>PostgreSQL</strong>。探索功能需要配置 <strong>LLM</strong>（`ANTHROPIC_API_KEY` 或 `OPENAI_API_KEY`，也可在界面中配置）。
 
+> **全新的 ARM64 服务器？** [docs/ARM64.md](../ARM64.md) 介绍了在 Ubuntu 24.04 aarch64 上全新安装时的环境要求、端口、UFW 的默认限制和仅适用于 ARM64 的镜像。
+
+### 方式零 — 容器镜像（最快）
+
+共有三个公开镜像，分别用于面板、运行工具的沙箱和负责沙箱出站流量的网关。
+
+容器沙箱需要 **Docker Engine API 1.44 或更高版本**（Docker 25 或更高版本）。客户端兼容 1.43 版 API，但容器沙箱无法在该版本下启动。
+
 ### 方式一 — 一键安装（推荐）
 
 ```bash
@@ -131,7 +139,7 @@ docker compose up -d
 # http://localhost:8787
 ```
 
-镜像内置常用工具（ripgrep、curl、vim、npm、nmap）；`./skills` 与 `./data` 以卷方式挂载。
+面板镜像仅包含 Go 二进制文件、curl、CA 证书和 tzdata。渗透测试工具位于独立的沙箱镜像中。`./skills` 和 `./data` 作为数据卷挂载。可用的模式见<strong>沙箱与工具</strong>。
 
 ### 方式三 — 预编译二进制
 
@@ -171,9 +179,25 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 <strong>LLM</strong> — `export ANTHROPIC_API_KEY=sk-...`（或 `OPENAI_API_KEY`），也可在界面中设置。
 可选：`ARTEX_LLM_PROVIDER`、`ARTEX_LLM_MODEL`、`ARTEX_LLM_BASE_URL`、`ARTEX_LLM_PROXY`。
 
-<strong>并发</strong> — 每个任务的 work agent 数，在系统设置中配置（默认 3）。
+<strong>并发</strong> — 系统设置中每个任务的执行器数量（默认为 3）。
 
 <strong>端口</strong> — `./start.sh -addr :8787 -proxy :8788`。
+
+### 环境变量参考
+
+| 变量 | 默认值 | 用途 |
+|---|---|---|
+| `ARTEX_PG_DSN` | 来自 `config.json` | PostgreSQL 连接字符串 |
+| `ARTEX_SANDBOX_MODE` | `local` | 工具运行模式，位于面板内或临时沙箱容器中 |
+| `ARTEX_SANDBOX_IMAGE` | `artex-sandbox` | 沙箱容器镜像 |
+| `ARTEX_SANDBOX_SUBNET` / `ARTEX_SANDBOX_GATEWAY` | 自动 | 沙箱网络与网关 |
+| `ARTEX_SANDBOX_CPUS` / 内存 | `1` | 每个沙箱容器的资源上限 |
+| `ARTEX_SANDBOX_ALLOW_NET_RAW` | 关闭 | 沙箱的原始套接字访问权限 |
+| `ARTEX_DOCKER_API_VERSION` | `1.44` | 与 Docker 守护进程或套接字代理通信时使用的引擎 API 版本 |
+| `ARTEX_GATEWAY_RULE_PRIO` | 自动 | TUN 设备的策略路由规则优先级 |
+| `ARTEX_GATEWAY_MITM_ADDR` | - | 接收网关流量的面板记录代理地址 |
+| `ARTEX_HOST_DATA_DIR` | `./data` | 挂载到沙箱容器中的主机路径 |
+| `ARTEX_LLM_PROVIDER` / `MODEL` / `BASE_URL` / `PROXY` | - | 界面中未选择配置方案时使用的大语言模型默认值 |
 
 ---
 
