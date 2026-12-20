@@ -8,23 +8,48 @@ This file records significant changes using the [Keep a Changelog](https://keepa
 | --- | --- | --- | --- |
 | 9 Dec 2026 | [ARTEX v1.0.0](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0) | [`1.0.0`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/1.0.0) | [`3c793ec5`](https://github.com/OffensiveCollective/ARTEX/commit/3c793ec5192923051a6b15665d49e11dfb16733c) |
 | 10 Dec 2026 | [v1.0.1](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.1) | [`v1.0.1`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/v1.0.1) | [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/commit/5d38e653d4b9af04ff23939366ac528b8e452dc5) |
+| 19 Dec 2026 | [v1.0.2](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.2) | [`v1.0.2`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/ref/tags/v1.0.2) | [`b25eaa09`](https://github.com/OffensiveCollective/ARTEX/commit/b25eaa0908e51287bcb61f817f0fab3a94fa7263) |
 
-## [Unreleased](https://github.com/OffensiveCollective/ARTEX/compare/5d38e653d4b9af04ff23939366ac528b8e452dc5...04ab7bfd83ce365517758889a1db83f8aa46a3fe)
+## [Unreleased](https://github.com/OffensiveCollective/ARTEX/compare/b25eaa0908e51287bcb61f817f0fab3a94fa7263...39420083bd546d35689fb6ef1a0f3561577ac334)
 
-### Documentation
+The 20 December 2026 review covers changes through [`39420083`](https://github.com/OffensiveCollective/ARTEX/commit/39420083bd546d35689fb6ef1a0f3561577ac334). Five PRs merged after the v1.0.2 tag. No later version has been assigned in this record.
+
+## [1.0.2](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.2) - 2026-12-19
+
+GitHub published [v1.0.2](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.2) at [`b25eaa09`](https://github.com/OffensiveCollective/ARTEX/commit/b25eaa0908e51287bcb61f817f0fab3a94fa7263). The [full comparison](https://github.com/OffensiveCollective/ARTEX/compare/5d38e653d4b9af04ff23939366ac528b8e452dc5...b25eaa0908e51287bcb61f817f0fab3a94fa7263) begins at v1.0.1. The entries below highlight changes for readers and contributors. The release page cites 96 distinct PRs.
+
+The [18 December review](docs/RELEASE-NOTES-DRAFT.md#review-of-18-december-2026) ended at [`a457413a`](https://github.com/OffensiveCollective/ARTEX/commit/a457413aea73e1d3c4df4e6a43ab86a6db0042cd). Four further PRs merged before publication ([#97](https://github.com/OffensiveCollective/ARTEX/pull/97), [#101](https://github.com/OffensiveCollective/ARTEX/pull/101), [#102](https://github.com/OffensiveCollective/ARTEX/pull/102), [#103](https://github.com/OffensiveCollective/ARTEX/pull/103)).
+
+### Community guides and private reporting
+
+- Readers can follow illustrated guides in [English](docs/i18n/community/README.md), [Spanish](docs/i18n/community/README.es.md), [Brazilian Portuguese](docs/i18n/community/README.pt.md) and [Simplified Chinese](docs/i18n/community/README.zh.md). Each explains how to report a concern, check a publication date and identify the source project ([#95](https://github.com/OffensiveCollective/ARTEX/pull/95)).
+- The four editions now point to private reporting before the first community links. Contributors can leave out log excerpts and report another person's exposed information privately ([#86](https://github.com/OffensiveCollective/ARTEX/pull/86), [#88](https://github.com/OffensiveCollective/ARTEX/pull/88), [#89](https://github.com/OffensiveCollective/ARTEX/pull/89)).
+- Credit preferences cover profile links as well as visible names. Reporters can change a preference privately ([#68](https://github.com/OffensiveCollective/ARTEX/pull/68), [#87](https://github.com/OffensiveCollective/ARTEX/pull/87)).
+
+### Project records
+
+- The decision template separates the date of a decision from its status. The governance overview identifies which proposals still await a decision ([#84](https://github.com/OffensiveCollective/ARTEX/pull/84), [#85](https://github.com/OffensiveCollective/ARTEX/pull/85)).
+- The records distinguish repository creation, maintenance and publication dates. Release identifiers disambiguate upstream releases published on the same UTC day ([#91](https://github.com/OffensiveCollective/ARTEX/pull/91), [#93](https://github.com/OffensiveCollective/ARTEX/pull/93)).
+- The documentation index points readers to the source behind each credit. A new image table lists which editions share a given file ([#90](https://github.com/OffensiveCollective/ARTEX/pull/90), [#92](https://github.com/OffensiveCollective/ARTEX/pull/92)).
+
+### Earlier entries through 12 December
+
+The next two sections cover [the original comparison](https://github.com/OffensiveCollective/ARTEX/compare/5d38e653d4b9af04ff23939366ac528b8e452dc5...04ab7bfd83ce365517758889a1db83f8aa46a3fe).
+
+#### Documentation
 
 - Added a contributor workflow and an index of architecture decisions ([#1](https://github.com/OffensiveCollective/ARTEX/pull/1), [record](https://github.com/OffensiveCollective/ARTEX/commit/0ad16030e972400ecd5bd89b31b78d89abe48ec2)). Individual proposals retain their own review status.
 
-### Maintenance
+#### Maintenance
 
 - Clarified responsibility for the lifetime of the archive worker ([#2](https://github.com/OffensiveCollective/ARTEX/pull/2), [record](https://github.com/OffensiveCollective/ARTEX/commit/789e5dc459ee0e1169c9fe1afd8d94c2497101a1)).
 - Corrected how a test represents a paused task ([#3](https://github.com/OffensiveCollective/ARTEX/pull/3), [record](https://github.com/OffensiveCollective/ARTEX/commit/04ab7bfd83ce365517758889a1db83f8aa46a3fe)). This entry concerns test coverage only.
 
-See the [draft notes](docs/RELEASE-NOTES-DRAFT.md) for the comparison boundary and outstanding checks.
+The [dated reviews](docs/RELEASE-NOTES-DRAFT.md) retain the original comparison boundaries.
 
 ### Later documentation changes
 
-The following selection covers the [next comparison](https://github.com/OffensiveCollective/ARTEX/compare/04ab7bfd83ce365517758889a1db83f8aa46a3fe...13853f14b05c5f62057b090da5c433d18bacdace) through `13853f14`. The [earlier draft](docs/RELEASE-NOTES-DRAFT.md) ends at `04ab7bfd`.
+The following selection covers the [next comparison](https://github.com/OffensiveCollective/ARTEX/compare/04ab7bfd83ce365517758889a1db83f8aa46a3fe...13853f14b05c5f62057b090da5c433d18bacdace) through `13853f14`. The [original draft](docs/RELEASE-NOTES-DRAFT.md#original-review-of-15-december-2026) ends at `04ab7bfd`.
 
 - Added a public documentation correction form and a private route for correcting personal information ([#40](https://github.com/OffensiveCollective/ARTEX/pull/40), [#41](https://github.com/OffensiveCollective/ARTEX/pull/41)).
 - Distinguished a reviewer's assignment from an approval and a policy decision from a pull request review ([#16](https://github.com/OffensiveCollective/ARTEX/pull/16), [#34](https://github.com/OffensiveCollective/ARTEX/pull/34)).
