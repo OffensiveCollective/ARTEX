@@ -213,25 +213,151 @@ Ou em <strong>Configurações do sistema → Versão e atualização</strong> na
 
 ## Arquitetura
 
-ARTEX Reloaded é um <strong>sistema autônomo de pentest multiagente com LLM</strong>: backend monolítico em Go com frontend Next.js embutido, sobre PostgreSQL. As capacidades do agente vêm do SDK `norma`. O núcleo é um <strong>desenho de grafo duplo</strong> com dois mecanismos de autonomia: <strong>troca de informação a nível de processo entre workers</strong> e uma <strong>todolist compartilhada multirodada do planner</strong> para cadeias de ataque estáveis.
+O ARTEX Reloaded é um <strong>sistema autônomo de testes de invasão com vários agentes baseados em modelos de linguagem (LLM)</strong>. O backend monolítico em Go incorpora o frontend em Next.js e usa PostgreSQL. O SDK `norma` fornece os recursos dos agentes. O núcleo combina um <strong>modelo de grafo duplo</strong> com dois mecanismos de autonomia que dão continuidade às cadeias de ataque, a <strong>troca de informações entre executores no nível dos processos</strong> e uma <strong>lista de tarefas compartilhada que o planejador mantém entre as rodadas</strong>.
+
+### Visão geral das camadas
+
+```mermaid
+flowchart TB
+  subgraph UI["Frontend - Next.js incorporado com go:embed"]
+    W["Painel - Tarefas - Ativos - Cobertura - Tráfego - Sessões - Configurações"]
+  end
+  subgraph SRV["Servidor - Go net/http"]
+    API["REST /api - JWT - Fluxo SSE"]
+    ENG["Motor - Ciclo de distribuição"]
+    MGR["Gerenciador - Ciclo de vida das tarefas, do motor e do armazenamento"]
+  end
+  subgraph AG["Agentes"]
+    GOALS["Objetivos - Decomposição do objetivo"]
+    PLAN["Planejador"]
+    WORK["Executor"]
+    REP["Gerador de relatórios"]
+  end
+  subgraph SBX["Ambiente isolado"]
+    GW["artex-gateway - TUN e pilha de rede do gVisor"]
+    SC["Contêiner temporário - Ferramentas"]
+    TP["Proxy de tráfego - Registro MITM"]
+  end
+  subgraph PG["PostgreSQL 16"]
+    EG[("Grafo de exploração")]
+    AG2[("Grafo de ativos")]
+  end
+  UI --> API
+  API --> ENG
+  ENG --> GOALS
+  ENG --> PLAN
+  PLAN --> WORK
+  WORK --> SC
+  SC --> GW
+  GW --> TP
+  WORK --> EG
+  REP --> EG
+  WORK --> AG2
+  MGR --> ENG
+```
+
+O painel é distribuído em um único binário. Durante a compilação, `go:embed` incorpora a exportação do Next.js (`-tags embedui`). Isso dispensa um servidor web separado. O frontend e a API compartilham a mesma origem e dispensam o uso de CORS.
+
+### Ambiente isolado e ferramentas
+
+As ferramentas dos agentes são executadas em um de dois modos.
+
+| Modo | Onde as ferramentas são executadas | Quando usar |
+|---|---|---|
+| `local` (padrão) | Dentro do contêiner do painel | É a opção mais simples. As ferramentas compartilham o espaço de nomes do painel. |
+| `docker` | Um contêiner temporário `artex-sbx-*` por execução | Permite o isolamento com permissões reduzidas, sistema de arquivos próprio e saída pelo gateway. |
+
+No modo `docker`, o painel se comunica com o serviço do Docker por meio de um **proxy de socket**. Antes de encaminhar cada solicitação, o proxy valida a configuração do contêiner, as capacidades, os volumes montados e a rede. Isso impede que um agente solicite um contêiner privilegiado.
+
+O tráfego de saída do ambiente isolado passa por um dispositivo TUN do `artex-gateway`. A pilha de rede do gVisor processa as conexões e as encaminha ao proxy de registro do painel. A visualização de tráfego mostra cada solicitação.
+
+O gateway usa uma prioridade livre abaixo da menor prioridade existente no host. Em hosts com roteamento por políticas, as regras de prioridade fixa podem ficar sem efeito. Se o gateway não conseguir instalar a regra, a inicialização será interrompida para evitar uma indicação incorreta de funcionamento.
 
 ### Grafo duplo — exploração e ativos
 
 - <strong>Grafo de ativos</strong> (global, compartilhado): fonte única de verdade entre tarefas. Nós `root_domain / subdomain / ip / service / app / endpoint`, agrupados por empresa.
 - <strong>Grafo de exploração</strong> (por tarefa): o rasto de raciocínio de uma tarefa. Nós `goal / intent / fact / finding / hint`, ligados por arestas como `spawns / derived_from / yields / proves`.
-- <strong>Âncoras</strong> que ligam ambos: `exploration_anchors(node_id, asset_id)`.
+- As <strong>âncoras</strong> ligam os dois grafos por meio de `exploration_anchors(node_id, asset_id)`.
 
-### Motor e ciclo de vida dos intents
+```mermaid
+flowchart LR
+  G["Objetivo - O que precisa ser demonstrado"] -->|gera| I1["Intenção A"]
+  I1 -->|produz| F1["Fato - O que foi observado"]
+  F1 -->|gera| I2["Intenção B"]
+  I2 -->|produz| FD["Achado - Vulnerabilidade"]
+  FD -->|comprova| G
+  F1 -.->|âncora| ASSET[("Grafo de ativos")]
+  FD -.->|âncora| ASSET
+```
 
-Orientado a eventos: qualquer alteração no grafo acorda o planner, que despacha intents; os workers reclamam-nos e executam-nos, escrevendo resultados em ambos os grafos até o objetivo ficar provado (`prove_goal`).
+Um objetivo só é cumprido quando um achado documentado em um relatório escrito o comprova. `prove_goal` rejeita achados sem relatório. Neste fork, também rejeita relatórios que apenas repetem o objetivo.
 
-### Troca de informação entre workers
+### Motor e ciclo de vida das intenções
 
-Os workers consultam os traços dos outros dentro de uma tarefa através de `search_all_worker_traces(q)` e `get_worker_trace(intent_id, step_ids)`.
+O motor é orientado a eventos. Cada alteração no grafo ativa o planejador, que distribui as intenções. Os executores assumem as intenções, executam o trabalho e registram os resultados nos dois grafos até comprovar o objetivo.
 
-### Todolist multirodada do planner
+```mermaid
+sequenceDiagram
+  autonumber
+  participant EV as Alterações agrupadas do grafo
+  participant P as Planejador
+  participant FR as Intenções pendentes
+  participant W as Executor
+  participant PX as Proxy de registro
+  participant DB as Grafos e atividade
+  EV->>P: Ativação com a visão geral
+  P->>FR: add_intent (objetivo, destino, expectativas)
+  FR->>W: Assumir uma intenção
+  W->>PX: Chamadas de ferramentas
+  PX-->>W: Resposta e tráfego registrado
+  W->>DB: record_fact / update_finding_report
+  DB->>EV: O grafo mudou
+  P->>DB: prove_goal após o registro das evidências
+```
 
-O planner mantém uma todolist por tarefa e entre despertares: uma cadeia de exploração serial registada uma vez e despachada passo a passo à medida que as dependências se resolvem.
+O SDK aplica os limites de tempo e de turnos. Quando um deles é atingido, interrompe a ferramenta em uso, executa um turno de encerramento e registra o motivo do término da intenção. Neste fork, o executor conhece os limites desde o início e pode registrar o que confirmou antes de uma interrupção.
+
+### Troca de informações entre executores
+
+Na mesma tarefa, os executores consultam os registros uns dos outros por meio de `search_all_worker_traces(q)` e `get_worker_trace(intent_id, step_ids)`.
+
+```mermaid
+flowchart LR
+  WA["Executor A - Intenção 12"] -->|cada etapa| ACT[("Grafo de exploração - Registro de atividades")]
+  WB["Executor B - Intenção 34"] -->|cada etapa| ACT
+  WC["Executor C - Intenção 56"] ==>|"1) search_all_worker_traces"| ACT
+  ACT ==>|"2) Etapas correspondentes de A e B, sem as de C"| WC
+  WC ==>|"3) get_worker_trace"| ACT
+  ACT ==>|"4) Conteúdo completo da etapa"| WC
+```
+
+A troca ocorre entre processos. Cada executor pode consultar diretamente o que os outros fizeram sem que essas informações precisem constar nas instruções que recebe.
+
+### Lista de tarefas do planejador entre rodadas
+
+O planejador mantém uma lista por tarefa entre ativações. A cadeia de exploração é registrada uma única vez e cada etapa é distribuída à medida que suas dependências são atendidas.
+
+### Registro de tráfego
+
+O sistema registra todas as solicitações do agente, inclusive as que ele não seleciona para salvar. O proxy de registro encerra as conexões TLS por meio de uma autoridade certificadora do ambiente isolado. A visualização de tráfego e os relatórios de achados incluem as respostas, preservando as evidências necessárias para reproduzir cada achado.
+
+### O que muda neste fork
+
+| Versão de origem v0.3.39 | Este fork |
+|---|---|
+| A versão da API do mecanismo é fixa em 1.43 e o ambiente isolado em contêiner não inicia com Docker 25 ou posterior. | A versão é configurável e o padrão é 1.44. |
+| A regra do gateway tem prioridade fixa 218 e pode perder efeito sem aviso em hosts com roteamento por políticas. | O sistema escolhe uma prioridade livre abaixo da menor do host e interrompe a inicialização se a regra não puder ser instalada. |
+| Cada reinicialização duplica a regra de roteamento. | A regra existente é reutilizada e as duplicatas são removidas. |
+| O mesmo objetivo aparece várias vezes em `set_goals`. | O nó é reutilizado mesmo quando o objetivo é reformulado. |
+| Um achado sem relatório pode comprovar um objetivo. | É obrigatório apresentar um relatório que vá além de repetir o objetivo. |
+| As regras de qualidade dos objetivos ficam em instruções editáveis. | O código acrescenta as regras ao final e as preserva quando as instruções são editadas. |
+| O executor desconhece seus limites de execução. | Ele conhece os limites desde o início e recebe a orientação de registrar os fatos antes de atingi-los. |
+| Não há relatório de encerramento quando um objetivo conclui a tarefa. | É solicitado um relatório de encerramento. |
+| As conversas iniciadas aparecem apenas na lista global. | Também aparecem na tarefa correspondente, com o agente e o título. |
+| As opções de `no_result` e o prazo ficam em cache na inicialização. | Os valores são lidos novamente durante a execução. |
+| Uma tarefa sem planejamento pode ser marcada como concluída. | A conclusão exige pelo menos uma intenção. |
+| A intenção inicial repete o objetivo. | Ela descreve uma primeira etapa concreta. |
+| As intenções que esgotam seus limites ficam sem explicação. | O motivo é registrado. |
 
 ---
 

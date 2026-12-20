@@ -213,25 +213,151 @@ O desde <strong>Ajustes del sistema → Versión y actualización</strong> en la
 
 ## Arquitectura
 
-ARTEX Reloaded es un <strong>sistema autónomo de pentesting multiagente con LLM</strong>: backend monolítico en Go con frontend Next.js embebido, sobre PostgreSQL. Las capacidades del agente vienen del SDK `norma`. El núcleo es un <strong>diseño de doble grafo</strong> con dos mecanismos de autonomía: <strong>intercambio de información a nivel de proceso entre workers</strong> y un <strong>todolist compartido multironda del planner</strong> para cadenas de ataque estables.
+ARTEX Reloaded es un <strong>sistema autónomo de pruebas de penetración con varios agentes basados en modelos de lenguaje (LLM)</strong>. El backend monolítico en Go integra el frontend de Next.js y utiliza PostgreSQL. El SDK `norma` proporciona las capacidades de los agentes. El núcleo combina un <strong>diseño de doble grafo</strong> con dos mecanismos de autonomía que dan continuidad a las cadenas de ataque, el <strong>intercambio de información entre ejecutores a nivel de proceso</strong> y una <strong>lista de tareas compartida que el planificador conserva entre rondas</strong>.
+
+### Vista general de las capas
+
+```mermaid
+flowchart TB
+  subgraph UI["Frontend - Next.js integrado con go:embed"]
+    W["Panel - Tareas - Activos - Cobertura - Tráfico - Sesiones - Ajustes"]
+  end
+  subgraph SRV["Servidor - Go net/http"]
+    API["REST /api - JWT - Flujo SSE"]
+    ENG["Motor - Bucle de asignación"]
+    MGR["Gestor - Ciclo de vida de tareas, motor y almacenamiento"]
+  end
+  subgraph AG["Agentes"]
+    GOALS["Objetivos - Descomposición del objetivo"]
+    PLAN["Planificador"]
+    WORK["Ejecutor"]
+    REP["Generador de informes"]
+  end
+  subgraph SBX["Entorno aislado"]
+    GW["artex-gateway - TUN y pila de red de gVisor"]
+    SC["Contenedor temporal - Herramientas"]
+    TP["Proxy de tráfico - Registro MITM"]
+  end
+  subgraph PG["PostgreSQL 16"]
+    EG[("Grafo de exploración")]
+    AG2[("Grafo de activos")]
+  end
+  UI --> API
+  API --> ENG
+  ENG --> GOALS
+  ENG --> PLAN
+  PLAN --> WORK
+  WORK --> SC
+  SC --> GW
+  GW --> TP
+  WORK --> EG
+  REP --> EG
+  WORK --> AG2
+  MGR --> ENG
+```
+
+El panel se distribuye como un único binario. Durante la compilación, `go:embed` integra la exportación de Next.js (`-tags embedui`). Así se prescinde de un servidor web independiente y el frontend y la API comparten origen, sin necesidad de CORS.
+
+### Entorno aislado y herramientas
+
+Las herramientas de los agentes se ejecutan en uno de dos modos.
+
+| Modo | Dónde se ejecutan las herramientas | Cuándo se usa |
+|---|---|---|
+| `local` (predeterminado) | Dentro del contenedor del panel | Es la opción más sencilla. Las herramientas comparten el espacio de nombres del panel. |
+| `docker` | Un contenedor temporal `artex-sbx-*` por ejecución | Proporciona aislamiento con permisos reducidos, sistema de archivos propio y salida por la puerta de enlace. |
+
+En modo `docker`, el panel se comunica con el servicio de Docker a través de un **proxy de socket**. Antes de reenviar cada solicitud, el proxy valida la configuración del contenedor, sus capacidades, los montajes y la red. Así se impide que un agente solicite un contenedor privilegiado.
+
+El tráfico de salida del entorno aislado pasa por un dispositivo TUN de `artex-gateway`. La pila de red de gVisor procesa las conexiones y las envía al proxy de registro del panel. La vista de tráfico muestra cada solicitud.
+
+La puerta de enlace utiliza una prioridad libre por debajo de la mínima existente en el equipo. Las reglas con prioridad fija pueden quedar ocultas en equipos con enrutamiento por políticas. Si la puerta de enlace no puede instalar su regla, interrumpe el arranque en lugar de indicar que funciona correctamente.
 
 ### Doble grafo — exploración y activos
 
 - <strong>Grafo de activos</strong> (global, compartido): fuente única de verdad entre tareas. Nodos `root_domain / subdomain / ip / service / app / endpoint`, agrupados por empresa.
 - <strong>Grafo de exploración</strong> (por tarea): el rastro de razonamiento de una tarea. Nodos `goal / intent / fact / finding / hint`, unidos por aristas como `spawns / derived_from / yields / proves`.
-- <strong>Anclas</strong> que unen ambos: `exploration_anchors(node_id, asset_id)`.
+- Los <strong>anclajes</strong> vinculan ambos grafos mediante `exploration_anchors(node_id, asset_id)`.
 
-### Motor y ciclo de vida de los intents
+```mermaid
+flowchart LR
+  G["Objetivo - Lo que debe demostrarse"] -->|genera| I1["Intención A"]
+  I1 -->|produce| F1["Hecho - Lo observado"]
+  F1 -->|genera| I2["Intención B"]
+  I2 -->|produce| FD["Hallazgo - Vulnerabilidad"]
+  FD -->|demuestra| G
+  F1 -.->|anclaje| ASSET[("Grafo de activos")]
+  FD -.->|anclaje| ASSET
+```
 
-Orientado a eventos: cualquier cambio en el grafo despierta al planner, que despacha intents; los workers los reclaman y ejecutan, escribiendo resultados en ambos grafos hasta que el objetivo queda probado (`prove_goal`).
+Un objetivo solo se cumple cuando lo demuestra un hallazgo con un informe escrito. `prove_goal` rechaza los hallazgos sin informe. En esta versión también rechaza los informes que se limitan a repetir el objetivo.
 
-### Intercambio de información entre workers
+### Motor y ciclo de vida de las intenciones
 
-Los workers consultan las trazas de los demás dentro de una tarea mediante `search_all_worker_traces(q)` y `get_worker_trace(intent_id, step_ids)`.
+El motor responde a eventos. Cada cambio en el grafo activa al planificador, que distribuye las intenciones. Los ejecutores las toman, las ejecutan y escriben los resultados en ambos grafos hasta que se demuestra el objetivo.
 
-### Todolist multironda del planner
+```mermaid
+sequenceDiagram
+  autonumber
+  participant EV as Cambios agrupados del grafo
+  participant P as Planificador
+  participant FR as Intenciones pendientes
+  participant W as Ejecutor
+  participant PX as Proxy de registro
+  participant DB as Grafos y actividad
+  EV->>P: Activación con el resumen general
+  P->>FR: add_intent (objetivo, destino, expectativas)
+  FR->>W: Tomar una intención
+  W->>PX: Llamadas a herramientas
+  PX-->>W: Respuesta y tráfico registrado
+  W->>DB: record_fact / update_finding_report
+  DB->>EV: El grafo ha cambiado
+  P->>DB: prove_goal tras registrar la evidencia
+```
 
-El planner mantiene un todolist por tarea y entre despertares: una cadena de explotación serial registrada una vez y despachada paso a paso conforme se resuelven las dependencias.
+El SDK aplica los límites de tiempo y de turnos. Cuando se agota cualquiera de ellos, interrumpe la herramienta en curso, concede un turno de cierre y registra por qué terminó la intención. En esta versión, el ejecutor conoce los límites desde el principio y puede dejar constancia de lo que confirmó antes de que se interrumpa el trabajo.
+
+### Intercambio de información entre ejecutores
+
+En una misma tarea, los ejecutores consultan las trazas de los demás mediante `search_all_worker_traces(q)` y `get_worker_trace(intent_id, step_ids)`.
+
+```mermaid
+flowchart LR
+  WA["Ejecutor A - Intención 12"] -->|cada paso| ACT[("Grafo de exploración - Registro de actividad")]
+  WB["Ejecutor B - Intención 34"] -->|cada paso| ACT
+  WC["Ejecutor C - Intención 56"] ==>|"1) search_all_worker_traces"| ACT
+  ACT ==>|"2) Pasos coincidentes de A y B, sin los de C"| WC
+  WC ==>|"3) get_worker_trace"| ACT
+  ACT ==>|"4) Contenido completo del paso"| WC
+```
+
+El intercambio se realiza entre procesos. Cada ejecutor puede consultar directamente la actividad de los demás sin que esta tenga que figurar en sus instrucciones.
+
+### Lista de tareas del planificador entre rondas
+
+El planificador conserva una lista por tarea entre activaciones. La cadena de explotación se registra una sola vez y cada paso se asigna a medida que se resuelven sus dependencias.
+
+### Registro de tráfico
+
+El sistema registra todas las solicitudes del agente, incluidas las que este no selecciona para guardar. El proxy de registro termina las conexiones TLS mediante una autoridad de certificación del entorno aislado. La vista de tráfico y los informes de hallazgos incluyen las respuestas, de modo que quede constancia de la evidencia que permite reproducir cada hallazgo.
+
+### Qué cambia en esta bifurcación
+
+| Versión de origen v0.3.39 | Esta bifurcación |
+|---|---|
+| La API del motor está fijada en 1.43 y el entorno aislado en contenedor no arranca con Docker 25 o posterior. | La versión es configurable y el valor predeterminado es 1.44. |
+| La regla de la puerta de enlace tiene prioridad fija 218 y puede quedar sin efecto sin aviso en equipos con enrutamiento por políticas. | Se elige una prioridad libre por debajo de la mínima del equipo. Si la regla no se puede instalar, el proceso se detiene. |
+| Cada reinicio duplica la regla de enrutamiento. | Se reutiliza la regla existente y se eliminan los duplicados. |
+| `set_goals` registra el mismo objetivo varias veces. | Se reutiliza el nodo incluso si se reformula el objetivo. |
+| Un hallazgo sin informe puede demostrar un objetivo. | Es obligatorio un informe que aporte más que una copia del objetivo. |
+| Las reglas de calidad de los objetivos forman parte de instrucciones editables. | El código añade estas reglas al final y las conserva cuando se editan las instrucciones. |
+| El ejecutor desconoce sus límites de ejecución. | Los conoce desde el principio y recibe la indicación de registrar los hechos antes del límite. |
+| No se genera un informe de cierre cuando un objetivo pone fin a la tarea. | Se solicita un informe de cierre. |
+| Las conversaciones iniciadas solo aparecen en la lista global. | También figuran en su tarea con el agente y el título. |
+| Las opciones de `no_result` y el plazo se guardan en caché al inicio. | Se consultan de nuevo durante la ejecución. |
+| Una tarea sin planificación puede marcarse como completada. | Debe existir al menos una intención para darla por terminada. |
+| La intención inicial repite el objetivo. | Describe un primer paso concreto. |
+| Las intenciones que agotan sus límites no dejan explicación. | Se registra el motivo. |
 
 ---
 
