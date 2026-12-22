@@ -10,7 +10,7 @@ When citing material from the repository, check the [license inventory](docs/eng
 
 Choose the right channel before you write a report.
 
-- **Security concern.** Follow the [private reporting instructions](SECURITY.md#reporting-a-vulnerability). If the private form is unavailable, ask the maintainers through GitHub for a private channel. Leave the details out of that request.
+- **Security concern.** Follow the [private reporting instructions](SECURITY.md#reporting-a-vulnerability). If the private form is unavailable, follow the official email fallback in the security policy or ask the maintainers through GitHub for a private channel. Leave sensitive details out of that request.
 - **Conduct concern.** Contact the maintainers privately as described in the [Code of Conduct](CODE_OF_CONDUCT.md#reporting).
 - **Public issue.** Search existing issues first. For a bug, check the latest release and note the version or commit.
 
