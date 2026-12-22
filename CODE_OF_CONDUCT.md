@@ -23,7 +23,7 @@ Issues, pull requests, discussions, and any space where you represent the projec
 
 ## Reporting
 
-Report conduct concerns privately to the repository maintainers through GitHub. If you need a private contact, ask for one without naming anyone or describing the incident in public.
+Report conduct concerns privately to the repository maintainers through GitHub or email **offensivecollective@protonmail.com** with the subject `Conduct concern`. If you need a more secure contact method, ask for one without naming anyone or describing the incident in public.
 
 In your private report, include only what the maintainers need to understand the incident.
 
