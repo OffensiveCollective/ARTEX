@@ -6,7 +6,9 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -213,5 +215,40 @@ time.sleep(10)
 `, nil, t.TempDir(), nil, 5*time.Second)
 	if err == nil || !strings.Contains(err.Error(), "memory limit exceeded") {
 		t.Fatalf("expected a memory limit error, got %v", err)
+	}
+}
+
+// TestPythonUsableRejectsStaleInterpreterPath pins the guard that keeps a stored
+// interpreter path from outliving the image that shipped it: after an upgrade the
+// old absolute path is gone and every script tool would fail with
+// "fork/exec <path>: no such file or directory" if the value were trusted blindly.
+func TestPythonUsableRejectsStaleInterpreterPath(t *testing.T) {
+	dir := t.TempDir()
+
+	if pythonUsable("") {
+		t.Fatalf("empty path reported usable")
+	}
+	missing := filepath.Join(dir, "python3")
+	if pythonUsable(missing) {
+		t.Fatalf("missing path %q reported usable", missing)
+	}
+	if pythonUsable(dir) {
+		t.Fatalf("directory reported usable")
+	}
+
+	nonExec := filepath.Join(dir, "python-not-exec")
+	if err := os.WriteFile(nonExec, []byte("#!/bin/sh\nexit 0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if pythonUsable(nonExec) {
+		t.Fatalf("non-executable file reported usable")
+	}
+
+	executable := filepath.Join(dir, "python-ok")
+	if err := os.WriteFile(executable, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if !pythonUsable(executable) {
+		t.Fatalf("executable file reported unusable")
 	}
 }
