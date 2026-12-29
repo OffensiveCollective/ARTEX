@@ -75,8 +75,9 @@ RUN printf '#!/bin/sh\nif [ -f /etc/artex/ca.crt ] && [ -w /usr/local/share/ca-c
 RUN groupadd -g 1000 sandbox \
     && useradd -u 1000 -g 1000 -m -s /bin/bash sandbox \
     && chown -R 1000:1000 /workspace
-# ffuf（content_discovery 工具依赖）：面板镜像刻意保持最小，扫描器住在这里。
-# 固定发行版版本，TARGETARCH 与 release 产物名一致（amd64 / arm64）。
+# ffuf, required by the content_discovery custom tool. The panel image stays
+# deliberately minimal, so scanner binaries live here. Pinned release; the
+# TARGETARCH value (amd64 / arm64) matches the published asset names.
 ARG TARGETARCH
 RUN curl -fsSL "https://github.com/ffuf/ffuf/releases/download/v2.1.0/ffuf_2.1.0_linux_${TARGETARCH}.tar.gz" -o /tmp/ffuf.tgz \
     && tar -xzf /tmp/ffuf.tgz -C /usr/local/bin ffuf \
