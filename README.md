@@ -1,20 +1,20 @@
-# ARTEX
+<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=gradient&amp;customColorList=0,2,2,5,30&amp;height=200&amp;section=header&amp;text=ARTEX&amp;fontSize=70&amp;fontColor=ffffff&amp;animation=twinkling" width="100%" alt="ARTEX"/>
 
 <p align="center"><strong>AI Autonomous Penetration Testing System</strong><br/>Go backend · Next.js frontend · PostgreSQL</p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
-  <a href="docs/i18n/README.es.md">Español</a> ·
-  <a href="docs/i18n/README.pt.md">Português</a> ·
-  <a href="docs/i18n/README.zh.md">中文</a>
+  <a href="README.md"><img src="https://img.shields.io/badge/English-0f0c29?style=for-the-badge" alt="English"/></a>
+  <a href="docs/i18n/README.es.md"><img src="https://img.shields.io/badge/Espa%C3%B1ol-0f0c29?style=for-the-badge" alt="Español"/></a>
+  <a href="docs/i18n/README.pt.md"><img src="https://img.shields.io/badge/Portugu%C3%AAs-0f0c29?style=for-the-badge" alt="Português"/></a>
+  <a href="docs/i18n/README.zh.md"><img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-0f0c29?style=for-the-badge" alt="中文"/></a>
 </p>
 
 > **Private requests.** Before using the community links below, check the instructions for [personal information corrections](CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [conduct concerns](CODE_OF_CONDUCT.md#reporting) or [security reports](SECURITY.md#reporting-a-vulnerability). Keep names and sensitive details out of public messages.
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
-  <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
-  <a href="https://github.com/OffensiveCollective">GitHub</a>
+  <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&amp;logo=protonmail&amp;logoColor=white" alt="Email"/></a>
+  <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&amp;logo=telegram&amp;logoColor=white" alt="Telegram"/></a>
+  <a href="https://github.com/OffensiveCollective"><img src="https://img.shields.io/badge/GitHub-OffensiveCollective-181717?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub"/></a>
 </p>
 
 ---
@@ -37,7 +37,7 @@ See the [release history](https://github.com/OffensiveCollective/ARTEX/releases)
 
 ## Live Demo
 
-<a href="https://t.me/Artex_Reloaded">Live Demo</a>
+<a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Try%20the%20Demo-Live-00c853?style=for-the-badge" alt="Live Demo"/></a>
 
 ---
 
@@ -416,9 +416,9 @@ See the [community guide](docs/i18n/community/README.md) for documentation corre
 For [personal information corrections](CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [conduct concerns](CODE_OF_CONDUCT.md#reporting) or [security reports](SECURITY.md#reporting-a-vulnerability), use the appropriate private channel. Keep names and sensitive details out of public messages.
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com">Email</a> ·
-  <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
-  <a href="https://github.com/OffensiveCollective">GitHub</a>
+  <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&amp;logo=protonmail&amp;logoColor=white" alt="Email"/></a>
+  <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&amp;logo=telegram&amp;logoColor=white" alt="Telegram"/></a>
+  <a href="https://github.com/OffensiveCollective"><img src="https://img.shields.io/badge/GitHub-OffensiveCollective-181717?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub"/></a>
 </p>
 
 [Project records](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
@@ -434,3 +434,5 @@ The [LICENSE](LICENSE) file contains the GNU Affero General Public License v3.0.
 > ARTEX Reloaded is intended for authorised security testing, personal study and local technical validation only. Do not use it against systems you do not own or have written permission to test.
 >
 > **Additional restrictions (English).** The [full notice](README_EN.md#prohibited-conduct) expressly prohibits testing live systems even with authorization. See the [original wording in RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). This summary grants no exception.
+
+<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=gradient&amp;customColorList=0,2,2,5,30&amp;height=120&amp;section=footer" width="100%" alt="footer banner"/>
