@@ -383,6 +383,7 @@ func (s *Server) restoreTaskRuntimes() {
 		// loop——非活跃任务重启后也能在到点后被收尾(deadline 已过则立即走收尾时序)。
 		if !isTerminalStatus(lifecycle.Status) {
 			s.engine.startDeadlineCoordinator(s.ctx, t)
+			s.engine.startIntentBudgetWatcher(s.ctx, t)
 		}
 	}
 	go newScheduler(s).Run(s.ctx)
