@@ -29,6 +29,8 @@ Before publication, send your latest preference in the same private conversation
 
 If a published credit identifies you without permission or contains incorrect personal information, follow the [private correction instructions](CODE_OF_CONDUCT.md#correcting-or-removing-personal-information). Give the location and the requested change in private. Leave the report itself out of the request.
 
+Maintainers can use the [retention review guide](docs/engineering/data-handling.md#when-to-review-a-record) when a report closes or a credit preference changes. Keep the report and the public wording separate.
+
 ## Supported versions
 
 The latest release is supported. Older releases are not patched.

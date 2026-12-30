@@ -50,3 +50,5 @@ For maintainers handling a request:
 - Acknowledge it privately. If a third party raised the concern, keep any correspondence with the affected person separate. Use a reference to the affected item instead of copying the personal information into a new discussion.
 - Check nearby quotations and attachments that the project controls. Keep the person's identity and the reason for the request out of public edit summaries.
 - Confirm privately which locations changed and which remain unverified. An edit to one page establishes only what changed on that page. Other copies may remain.
+
+The [contributor records guide](docs/engineering/data-handling.md#confirming-corrections-and-removal) includes a private reply example and explains how to distinguish a corrected page from a copy whose status is unknown.
