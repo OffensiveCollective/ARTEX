@@ -12,7 +12,7 @@
 > **Solicitações privadas.** Antes de usar os links da comunidade, consulte as orientações para [corrigir dados pessoais](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [relatar uma conduta inadequada](../../CODE_OF_CONDUCT.md#reporting) ou [informar um problema de segurança](../../SECURITY.md#reporting-a-vulnerability). Não publique nomes nem informações sensíveis.
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&amp;logo=protonmail&amp;logoColor=white" alt="E-mail"/></a>
+  <a href="mailto:offensivecollective@protonmail.com">Email</a>
   <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&amp;logo=telegram&amp;logoColor=white" alt="Telegram"/></a>
   <a href="https://github.com/OffensiveCollective"><img src="https://img.shields.io/badge/GitHub-OffensiveCollective-181717?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub"/></a>
 </p>
