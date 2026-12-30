@@ -2,7 +2,7 @@
 
 This file records significant changes using the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
-## [Unreleased]
+## [Unreleased](https://github.com/OffensiveCollective/ARTEX/compare/5d38e653d4b9af04ff23939366ac528b8e452dc5...04ab7bfd83ce365517758889a1db83f8aa46a3fe)
 
 Consolidated batch accumulated after v1.0.2 while running two live engagements.
 No release is cut by this entry; it records what is already on `release/panel`.
@@ -55,8 +55,6 @@ No release is cut by this entry; it records what is already on `release/panel`.
 | --- | --- | --- | --- |
 | 9 Dec 2026 | [ARTEX v1.0.0](https://github.com/OffensiveCollective/ARTEX/releases/tag/1.0.0) | [`1.0.0`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/1.0.0) | [`3c793ec5`](https://github.com/OffensiveCollective/ARTEX/commit/3c793ec5192923051a6b15665d49e11dfb16733c) |
 | 10 Dec 2026 | [v1.0.1](https://github.com/OffensiveCollective/ARTEX/releases/tag/v1.0.1) | [`v1.0.1`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/v1.0.1) | [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/commit/5d38e653d4b9af04ff23939366ac528b8e452dc5) |
-
-## [Unreleased](https://github.com/OffensiveCollective/ARTEX/compare/5d38e653d4b9af04ff23939366ac528b8e452dc5...04ab7bfd83ce365517758889a1db83f8aa46a3fe)
 
 ### Documentation
 
