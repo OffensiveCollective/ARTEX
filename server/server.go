@@ -229,6 +229,15 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	// override row, agents keep their built-in defaults — behavior is unchanged.
 	if m.pg != nil {
 		agent.OpsecEnabled = func() bool { return m.pg.GetBool(settingOpsecEnabled, false) }
+		// Configured output language: setting wins, ARTEX_LANG is the fallback for
+		// deployments that prefer environment wiring. Empty keeps the historical
+		// "infer from the objective" behaviour.
+		agent.OutputLanguage = func() string {
+			if v, ok, err := m.pg.GetSetting(settingOutputLanguage); err == nil && ok && strings.TrimSpace(v) != "" {
+				return strings.TrimSpace(v)
+			}
+			return strings.TrimSpace(os.Getenv("ARTEX_LANG"))
+		}
 		agent.PromptOverride = func(key string) (string, bool) {
 			a, err := m.pg.GetAgentByKey(key)
 			if err != nil || a == nil {
@@ -287,6 +296,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		}
 		go s.evidenceStore().RunGC(s.ctx)
 		s.seedPythonInterpreter() // 自定义脚本工具:开机检测 python 解释器入库(仅空时)
+		s.preflightToolBinaries() // 自定义脚本工具:开机核对依赖的可执行文件(sandbox 模式相关)
 		// Calendar scheduler starts after persisted tasks are restored.
 		// 漏洞 IM 推送投递引擎。与 Scheduler 并列但独立：推送的实时性要求(3s)
 		// 与触发器的业务节奏不同，且两者失败互不牵连——推送卡住不该影响 agent 触发。
@@ -382,6 +392,7 @@ func (s *Server) restoreTaskRuntimes() {
 		// loop——非活跃任务重启后也能在到点后被收尾(deadline 已过则立即走收尾时序)。
 		if !isTerminalStatus(lifecycle.Status) {
 			s.engine.startDeadlineCoordinator(s.ctx, t)
+			s.engine.startIntentBudgetWatcher(s.ctx, t)
 		}
 	}
 	go newScheduler(s).Run(s.ctx)
