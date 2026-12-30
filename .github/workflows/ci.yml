@@ -83,7 +83,7 @@ jobs:
           errors="$RUNNER_TEMP/artex-go-stderr.txt"
           go list -race ./... > "$inventory"
           rc=0
-          go test ./... -race -count=1 -json > "$results" 2> "$errors" || rc=$?
+          go test ./... -race -count=1 -p 1 -json > "$results" 2> "$errors" || rc=$?
           printf '%s\n' "$rc" > "$RUNNER_TEMP/artex-go-exit.txt"
       - name: Verify Go test results (blocking)
         shell: bash
