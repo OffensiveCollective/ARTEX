@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"strings"
 	"bytes"
 	"text/template"
 	"time"
@@ -54,6 +55,60 @@ func nowStr() string { return time.Now().Format("2006-01-02 15:04:05 MST") }
 // templates ship in Chinese, so without this the agents answer in Chinese no matter what
 // language the operator used - goals, intents, facts and reports all came back in Chinese on a
 // task written in English.
+// OutputLanguage, when set by the server, returns the language every operator-facing
+// string must be written in (BCP-47-ish tag such as "es", "en", "pt-BR"). It exists
+// because inferring the language from the objective is unreliable: the prompt bodies
+// ship in Chinese, and on a Spanish objective the models still answered in Chinese.
+// When it returns "" the policy falls back to the historical inference.
+var OutputLanguage func() string
+
+// languageNames maps a language tag to the phrase the model is told to use, in that
+// language's own script, which is what the reference implementations found reliable.
+var languageNames = map[string]string{
+	"en":    "English",
+	"es":    "español (Spanish)",
+	"pt":    "português (Portuguese)",
+	"pt-br": "português do Brasil (Brazilian Portuguese)",
+	"fr":    "français (French)",
+	"de":    "Deutsch (German)",
+	"it":    "italiano (Italian)",
+	"zh":    "中文 (Chinese)",
+	"zh-cn": "简体中文 (Simplified Chinese)",
+	"zh-tw": "繁體中文 (Traditional Chinese)",
+	"ja":    "日本語 (Japanese)",
+	"ko":    "한국어 (Korean)",
+}
+
+// normalizeOutputLanguage trims and lowercases a configured tag; anything unknown is
+// returned unchanged so the operator sees their own string echoed back by the model.
+func normalizeOutputLanguage(tag string) string {
+	return strings.ToLower(strings.TrimSpace(tag))
+}
+
+// languagePolicyBlockFor builds the code-owned language tail. A configured language
+// wins over inference, and the directive is repeated as the last line of every system
+// prompt because that is the position models weight most.
+func languagePolicyBlockFor(lang string) string {
+	lang = normalizeOutputLanguage(lang)
+	if name, ok := languageNames[lang]; ok {
+		return `
+
+LANGUAGE (code-owned, overrides anything above). Write EVERY operator-facing string in ` + name + `.
+This applies to goals, intents, facts, findings, reports and chat replies, even though the
+instructions above are written in Chinese. Do not switch languages mid-run.
+
+Never translate command output, file paths, HTTP headers, JSON keys or tool output: quote them
+exactly as they came.
+
+Respond in ` + name + `.
+`
+	}
+	return languagePolicyBlock
+}
+
+// languagePolicyBlock is the fallback policy used when no output language is
+// configured: infer it from the objective. Kept verbatim so existing deployments
+// behave exactly as before.
 const languagePolicyBlock = `
 LANGUAGE (code-owned, overrides anything above).
 Write everything the operator reads - goals, intents, facts, findings and reports - in the
@@ -88,7 +143,11 @@ func withSystemTails(s string) string {
 	if OpsecEnabled != nil && OpsecEnabled() {
 		s += "\n\n" + opsecPromptBlock
 	}
-	return s + languagePolicyBlock
+	lang := ""
+	if OutputLanguage != nil {
+		lang = OutputLanguage()
+	}
+	return s + languagePolicyBlockFor(lang)
 }
 
 func renderTmpl(tmpl string, vars any) (string, error) {

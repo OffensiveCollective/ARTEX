@@ -1,20 +1,20 @@
-# ARTEX
+<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=gradient&amp;customColorList=0,2,2,5,30&amp;height=200&amp;section=header&amp;text=ARTEX&amp;fontSize=70&amp;fontColor=ffffff&amp;animation=twinkling" width="100%" alt="ARTEX"/>
 
 <p align="center"><strong>Sistema autônomo de testes de invasão com IA</strong><br/>Backend em Go · Frontend em Next.js · PostgreSQL</p>
 
 <p align="center">
-  <a href="../../README.md">English</a> ·
-  <a href="README.es.md">Español</a> ·
-  <a href="README.pt.md">Português</a> ·
-  <a href="README.zh.md">中文</a>
+  <a href="../../README.md"><img src="https://img.shields.io/badge/English-0f0c29?style=for-the-badge" alt="English"/></a>
+  <a href="README.es.md"><img src="https://img.shields.io/badge/Espa%C3%B1ol-0f0c29?style=for-the-badge" alt="Español"/></a>
+  <a href="README.pt.md"><img src="https://img.shields.io/badge/Portugu%C3%AAs-0f0c29?style=for-the-badge" alt="Português"/></a>
+  <a href="README.zh.md"><img src="https://img.shields.io/badge/%E4%B8%AD%E6%96%87-0f0c29?style=for-the-badge" alt="中文"/></a>
 </p>
 
 > **Solicitações privadas.** Antes de usar os links da comunidade, consulte as orientações para [corrigir dados pessoais](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [relatar uma conduta inadequada](../../CODE_OF_CONDUCT.md#reporting) ou [informar um problema de segurança](../../SECURITY.md#reporting-a-vulnerability). Não publique nomes nem informações sensíveis.
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com">E-mail</a> ·
-  <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
-  <a href="https://github.com/OffensiveCollective">GitHub</a>
+  <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&amp;logo=protonmail&amp;logoColor=white" alt="E-mail"/></a>
+  <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&amp;logo=telegram&amp;logoColor=white" alt="Telegram"/></a>
+  <a href="https://github.com/OffensiveCollective"><img src="https://img.shields.io/badge/GitHub-OffensiveCollective-181717?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub"/></a>
 </p>
 
 ---
@@ -35,7 +35,7 @@ Consulte o [histórico de versões](https://github.com/OffensiveCollective/ARTEX
 
 ## Demonstração ao vivo
 
-<a href="https://t.me/Artex_Reloaded">Demonstração ao vivo</a>
+<a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Testar%20a%20demo-Ao%20vivo-00c853?style=for-the-badge" alt="Demonstração ao vivo"/></a>
 
 ---
 
@@ -392,9 +392,9 @@ Consulte o [guia da comunidade](community/README.pt.md) para solicitar correçõ
 Para [corrigir dados pessoais](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information), [relatar uma conduta inadequada](../../CODE_OF_CONDUCT.md#reporting) ou [informar um problema de segurança](../../SECURITY.md#reporting-a-vulnerability), use o canal privado adequado. Não publique nomes nem informações sensíveis.
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com">E-mail</a> ·
-  <a href="https://t.me/Artex_Reloaded">Telegram</a> ·
-  <a href="https://github.com/OffensiveCollective">GitHub</a>
+  <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&amp;logo=protonmail&amp;logoColor=white" alt="E-mail"/></a>
+  <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&amp;logo=telegram&amp;logoColor=white" alt="Telegram"/></a>
+  <a href="https://github.com/OffensiveCollective"><img src="https://img.shields.io/badge/GitHub-OffensiveCollective-181717?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub"/></a>
 </p>
 
 [Documentação do projeto](../README.md) · [Como contribuir](../../CONTRIBUTING.md) · [Registro de alterações](../../CHANGELOG.md)
@@ -410,3 +410,5 @@ O arquivo [LICENSE](../../LICENSE) contém a GNU Affero General Public License v
 > ARTEX Reloaded destina-se apenas a testes de segurança autorizados, estudo pessoal e validação técnica local. Não o utilize contra sistemas que não sejam seus ou para os quais não tenha autorização escrita.
 >
 > **Restrições adicionais (em inglês).** O [aviso completo](../../README_EN.md#prohibited-conduct) proíbe expressamente testes em sistemas em operação, mesmo com autorização. Consulte o [texto original de RuoJi6/ARTEX v0.3.39](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753). Este resumo não concede exceções.
+
+<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=gradient&amp;customColorList=0,2,2,5,30&amp;height=120&amp;section=footer" width="100%" alt="footer banner"/>

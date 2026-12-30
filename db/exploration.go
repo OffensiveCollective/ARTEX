@@ -323,6 +323,30 @@ WHERE exploration_id=$1 AND kind='intent' AND state='running'`, s.expID)
 // back to 'open' so a worker re-claims it (graph writes it already produced stay).
 // The worker resumes from its prior LLM transcript instead of restarting from scratch.
 // done/open/running are left untouched. Returns whether a row changed. Used by "重跑".
+// StaleRunningIntents lists intents claimed before cutoff and still 'running'.
+// updated_at is stamped when an intent is claimed, so this answers "claimed
+// longer than the budget ago". Used by the engine's intent-budget watchdog: a
+// worker turn that never returns would otherwise hold its slot forever, and the
+// only remedy today is an operator pausing the intent by hand.
+func (s *ExplorationStore) StaleRunningIntents(cutoff time.Time) ([]int64, error) {
+	rows, err := s.db.Query(`SELECT id FROM exploration_nodes
+WHERE exploration_id=$1 AND kind='intent' AND state='running' AND updated_at < $2
+ORDER BY id`, s.expID, cutoff)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
+}
+
 func (s *ExplorationStore) ReopenIntent(id int64) (bool, error) {
 	res, err := s.db.Exec(`UPDATE exploration_nodes
 SET state='open', completed_at=NULL, blocked_reason=NULL
