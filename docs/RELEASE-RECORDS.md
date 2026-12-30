@@ -19,22 +19,24 @@ These dates establish when the wording entered the changelog. The first release 
 
 ## Publication metadata
 
-Reviewed on 15 December 2026. Use GitHub's `published_at` field for publication dates. The links below preserve the exact tag spellings and identify the commits used for this comparison.
+First reviewed on 15 December 2026. The 20 December update adds v1.0.2. Use GitHub's `published_at` field for publication dates. The links below preserve the exact tag spellings and identify the commits used for this comparison.
 
 | Tag reference | Commit | Published (UTC) | GitHub release record |
 | --- | --- | --- | --- |
 | [`1.0.0`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/1.0.0) | [`3c793ec5`](https://github.com/OffensiveCollective/ARTEX/blob/3c793ec5192923051a6b15665d49e11dfb16733c/CHANGELOG.md#L5-L7) | 9 Dec 2026, 16:33:26 | [475493902](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/475493902) |
 | [`v1.0.1`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/refs/tags/v1.0.1) | [`5d38e653`](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L7-L10) | 10 Dec 2026, 18:03:58 | [477084607](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/477084607) |
+| [`v1.0.2`](https://api.github.com/repos/OffensiveCollective/ARTEX/git/ref/tags/v1.0.2) | [`b25eaa09`](https://github.com/OffensiveCollective/ARTEX/commit/b25eaa0908e51287bcb61f817f0fab3a94fa7263) | 19 Dec 2026, 01:44:22 | [488681826](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/488681826) |
 
-Both records report `immutable: true`, `draft: false` and `prerelease: false`. Each lists five ZIP files and one `SHA256SUMS` file with SHA-256 digest fields. This review covers the metadata only. File contents and checksum agreement remain unverified.
+All three records report `immutable: true`, `draft: false` and `prerelease: false`. Each lists five ZIP files and one `SHA256SUMS` file with SHA-256 digest fields. This review covers the metadata only. File contents and checksum agreement remain unverified.
 
 ### When a record changes after publication
 
-The first release illustrates why the choice of timestamp matters. On 9 December 2026, GitHub recorded an update **13 minutes and 49 seconds after publication**. The second release has the same publication and update times.
+The first release illustrates why the choice of timestamp matters. On 9 December 2026, GitHub recorded an update **13 minutes and 49 seconds after publication**. The publication and update times coincide for the next two releases.
 
 | Release record | Date (UTC) | `created_at` | `published_at` | `updated_at` |
 | --- | --- | --- | --- | --- |
 | [1.0.0](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/475493902) | 9 Dec 2026 | 15:24:55 | 16:33:26 | 16:47:15 |
 | [v1.0.1](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/477084607) | 10 Dec 2026 | 18:01:01 | 18:03:58 | 18:03:58 |
+| [v1.0.2](https://api.github.com/repos/OffensiveCollective/ARTEX/releases/488681826) | 19 Dec 2026 | 01:10:02 | 01:44:22 | 01:44:22 |
 
-These are the values observed on 17 December 2026. Cite `published_at` for the publication event. The later timestamp alone cannot tell us which field changed or whether any file changed.
+The first two rows preserve the 17 December observations. The third was checked on 20 December 2026. Cite `published_at` for the publication event. The later timestamp alone cannot tell us which field changed or whether any file changed.
