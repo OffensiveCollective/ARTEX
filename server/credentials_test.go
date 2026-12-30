@@ -75,9 +75,7 @@ func TestCredentialProcessingFlowBindingAndScopes(t *testing.T) {
 		t.Fatal(err)
 	}
 	mock := &credentialServerProvider{}
-	s.llmOn = true
-	s.llmProv = llmrec.Wrap(mock, s.m.pg, "fixture", "fixture", "", "", func() bool { return false })
-	s.llmCfg.Model = "fixture"
+	s.installLLMFixture(llmrec.Wrap(mock, s.m.pg, "fixture", "fixture", "", "", func() bool { return false }), "fixture")
 	first, err := s.m.pg.ClaimCredentialJob(t.Context(), false, taskID)
 	if err != nil || first == nil {
 		t.Fatal(err)

@@ -2,6 +2,53 @@
 
 This file records significant changes using the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
+## [Unreleased]
+
+Consolidated batch accumulated after v1.0.2 while running two live engagements.
+No release is cut by this entry; it records what is already on `release/panel`.
+
+### Fixed
+
+- **Script tools died after any image change.** `settings.python_interpreter` was written
+  once and trusted forever, so when the interpreter moved (`/usr/local/bin/python3` →
+  `/usr/bin/python3`) every script-backed tool failed with `fork/exec: no such file or
+  directory` and agents recorded "tool not available" facts instead of working. The stored
+  path is now validated (`pythonUsable`) and re-detected when it no longer resolves (#115).
+- **CI was red for every pull request.** `TestCredentialProcessingFlowBindingAndScopes`
+  wrote `llmOn`/`llmProv`/`llmCfg` without `cfgMu` while `globalProvider` read them under
+  the lock: a real data race, and the CI guard fails on any race even for baselined tests.
+  Test providers are now published through `installLLMFixture`, which takes the lock (#117).
+- **Duplicate findings were left pending.** The reporter detected that two records described
+  the same defect, rewrote both reports and stopped, so the operator saw two findings for one
+  bug. The seeded reporter prompt now calls `search_finding_duplicates` and, on a strong
+  duplicate, `merge_finding_records` (#118).
+
+### Added
+
+- **Start-up preflight for custom-tool binaries** (#119): one log line per enabled tool whose
+  required binary is missing, naming the active sandbox mode and both remedies. Log-only; it
+  never blocks start-up.
+- **Configurable output language** (#121): `output_language` setting (or `ARTEX_LANG`) makes the
+  code-owned language tail name the language explicitly, in its own script, and repeat it as
+  the last line. Unset keeps the historical inference, byte for byte.
+- **Intent-level budget** (#120, pending review): `intent_budget_seconds` (default 900) stops an
+  intent that outlives its budget through the existing `KillWork` path, instead of an operator
+  pausing it by hand. `0` disables it.
+
+### Changed
+
+- `Dockerfile.sandbox` ships `ffuf` 2.1.0 so `content_discovery` works in docker-sandbox mode (#116).
+- Adoption specifications for eight further improvements, each with upstream reference,
+  numbered requirements and the tests to write first, live under `specs/002..009` (#122).
+
+### Known limitations (operational, not code)
+
+- The panel image intentionally carries no scanners. A deployment running
+  `ARTEX_SANDBOX_MODE=local` must install `python3`, `nmap`, `ffuf` and `git` **inside the
+  container**, and they are lost on every recreate. Until `specs/009` lands, this is a manual step.
+- `ARTEX_TOOL_TIMEOUT_S` defaults to 120 s; long recon commands need 300 s (`specs/009`).
+- Nothing moves a finding out of `pending` automatically (`specs/002`, `specs/004`).
+
 > **Publication history.** The [published 1.0.1 entry](https://github.com/OffensiveCollective/ARTEX/blob/5d38e653d4b9af04ff23939366ac528b8e452dc5/CHANGELOG.md#L7-L10) calls it the first release of this fork. GitHub records an earlier release on 9 December 2026. The original entry is preserved below.
 
 | Published (UTC) | GitHub release | Git tag | Commit |
