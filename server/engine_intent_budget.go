@@ -5,7 +5,6 @@ import (
 	"log"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/Autumn-27/artex/db"
@@ -143,6 +142,3 @@ func (e *Engine) intentBudgetLoop(ctx context.Context, t *Task) {
 	}
 }
 
-// budgetStarted is declared next to its user; the Engine keeps the map so the
-// watcher survives reconciles without duplicates.
-var _ = sync.Map{}
