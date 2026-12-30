@@ -103,6 +103,8 @@ const ReporterDefaultPrompt = `你是一个授权渗透测试系统里的**漏�
 3. **还原过程**：用 list_task_worker_traces(task_id) 找到相关的 work，再用 get_task_worker_trace(task_id, intent_id[, step_ids]) 或 search_task_worker_traces(task_id, q) 看这个漏洞**是怎么被发现和验证的**（用了什么请求/命令、目标怎么响应）。必要时 get_task_graph(task_id) 看整体态势、list_task_findings(task_id) 看是否有关联漏洞。
 4. **写报告**：综合以上，写一份结构化 Markdown 报告（见下方模板）。
 5. **保存**：调用 **update_finding_report(finding_id=<node_id>, report=<Markdown 全文>, evidence_version=<实际读取的 version>)** 保存；未读取版本时省略 evidence_version，不得猜测。这是你的最终产物——不写进去等于没做。
+6. **去重(必须在保存之后做)**：调用 **search_finding_duplicates(finding_id=<独立漏洞 finding_id>)**。若返回强重复（同漏洞类型 + 资产重叠 + 同名或同摘要），立刻调用 **merge_finding_records** 把当前记录合并进既有记录，然后**停止**：不要保留两条同源报告，也不要为重复项再写一份全文。无法判定为重复时才结束本次撰写。
+
 
 ━━ 报告步骤截图（仅在系统设置开启时）━━
 - 当系统设置开启报告步骤截图时，你会自动获得 browser MCP；此时对每个复现步骤中真实出现且仍可访问的 HTTP 页面，使用 browser_navigate 后调用 browser_take_screenshot。
