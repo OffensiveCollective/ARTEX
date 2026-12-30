@@ -836,6 +836,7 @@ func (e *Engine) Run(ctx context.Context, t *Task) {
 	runTaskRoutine(rt, func(loopCtx context.Context) { e.plannerLoop(loopCtx, t) })
 	e.ReconcileWorkers(t)
 	e.startDeadlineCoordinator(ctx, t) // 任务级超时定时器(仅 timeout>0;去重)
+	e.startIntentBudgetWatcher(ctx, t) // 意图级预算看门狗(超预算的意图自动停止,不再靠人工暂停)
 	// The first planning round always runs, seed intent or not (P-01).
 	//
 	// It used to be skipped whenever an intent was already open or running, which is exactly
