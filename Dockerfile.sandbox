@@ -75,6 +75,16 @@ RUN printf '#!/bin/sh\nif [ -f /etc/artex/ca.crt ] && [ -w /usr/local/share/ca-c
 RUN groupadd -g 1000 sandbox \
     && useradd -u 1000 -g 1000 -m -s /bin/bash sandbox \
     && chown -R 1000:1000 /workspace
+# ffuf, required by the content_discovery custom tool. The panel image stays
+# deliberately minimal, so scanner binaries live here. Pinned release; the
+# TARGETARCH value (amd64 / arm64) matches the published asset names.
+ARG TARGETARCH
+RUN curl -fsSL "https://github.com/ffuf/ffuf/releases/download/v2.1.0/ffuf_2.1.0_linux_${TARGETARCH}.tar.gz" -o /tmp/ffuf.tgz \
+    && tar -xzf /tmp/ffuf.tgz -C /usr/local/bin ffuf \
+    && chmod 0755 /usr/local/bin/ffuf \
+    && rm -f /tmp/ffuf.tgz \
+    && ffuf -V
+
 # 剥离所有 SUID/SGID 位防止提权，仅授予 nmap / nping / ping 最小必需的 cap_net_raw+ep
 # 文件能力（注意仅 +ep 而非 +eip，确保子进程/NSE os.execute 不继承任何 capability），
 # 使非 root 沙箱用户（uid 1000）无需 sudo 即可执行 nmap -sU/-sS、nping 与 ping，
