@@ -6,8 +6,6 @@
 
 ## 如何选择反馈渠道
 
-![一般文档错误可公开反馈。个人信息、社区行为和安全问题请通过私密渠道报告。](route.zh.svg)
-
 | 反馈事项 | 反馈渠道 | 需要提供的信息 |
 | --- | --- | --- |
 | 链接失效、日期错误或署名遗漏 | [公开提交文档更正](../../../CONTRIBUTING.md#reporting-a-documentation-error) | 注明文件、章节、修订版本和建议修改的文字。如有公开来源，请附上链接。 |
@@ -23,8 +21,6 @@
 
 ## 项目沿革
 
-![本分支源自 RuoJi6/ARTEX v0.3.39。OffensiveCollective 于 2026 年 12 月 9 日发布 1.0.0，次日发布 v1.0.1。](history.zh.svg)
-
 本分支由 OffensiveCollective 维护，[直接来源](../../../FORK.md#our-starting-point)为 **RuoJi6/ARTEX** 的 `v0.3.39` 版本（[`74bdd6d9`](https://github.com/RuoJi6/ARTEX/commit/74bdd6d9084a03043d9557963f573817685ccd13)）。[该版本的声明](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L721) 将 **Autumn-27/ARTEX** 列为前身项目，并注明该版本由 **ChainReactors** 维护。
 
 | 本分支最早发布的两个版本 | 发布日期（UTC） | 提交 |
@@ -36,17 +32,15 @@
 
 ## 许可证与署名
 
-![上游声明将 Autumn-27/ARTEX 列为前身项目。上游版本由 ChainReactors 维护，本分支由 OffensiveCollective 维护。](credits.zh.svg)
-
 [仓库根目录的许可证](../../../LICENSE) 包含 GNU Affero General Public License 第 3 版的全文。其中的版权声明注明许可证文本的版权归自由软件基金会所有。[项目署名](../README.md#project-credits) 另有记录。ARTEX 的原始作者和著作权归属仍未核实。[许可证清单](../../engineering/license-inventory.md) 还列出了 [`web/LICENSE`](../../../web/LICENSE) 和 [`.specify/LICENSE`](../../../.specify/LICENSE) 中两份不同的 MIT 许可声明。
 
 ## 使用限制
 
 [英文完整声明](../../../README_EN.md#prohibited-conduct) 明确禁止对实际运行中的系统进行测试，即使已获得授权也不例外。本指南不授予任何例外许可。请参阅[原始声明](https://github.com/RuoJi6/ARTEX/blob/74bdd6d9084a03043d9557963f573817685ccd13/README_EN.md#L731-L753)。
 
-## 关于插图
+## 关于截图
 
-简体中文自述文件中的 13 张原始截图展示的是简体中文界面。本指南的图表均使用简体中文，图表所列信息也可以在本页正文中查阅。
+简体中文自述文件中的 13 张原始截图展示的是简体中文界面。
 
 [项目文档](../../README.md) · [贡献指南](../../../CONTRIBUTING.md) · [变更日志](../../../CHANGELOG.md)
 
