@@ -12,7 +12,7 @@
 > **私下反馈。** 使用下方的社区链接前，请先了解如何[更正个人信息](../../CODE_OF_CONDUCT.md#correcting-or-removing-personal-information)、[举报不当行为](../../CODE_OF_CONDUCT.md#reporting)或[报告安全问题](../../SECURITY.md#reporting-a-vulnerability)。请勿在公开消息中透露姓名或敏感信息。
 
 <p align="center">
-  <a href="mailto:offensivecollective@protonmail.com"><img src="https://img.shields.io/badge/Email-offensivecollective%40protonmail.com-8B89CC?style=for-the-badge&amp;logo=protonmail&amp;logoColor=white" alt="电子邮件"/></a>
+  <a href="mailto:offensivecollective@protonmail.com">Email</a>
   <a href="https://t.me/Artex_Reloaded"><img src="https://img.shields.io/badge/Telegram-Artex__Reloaded-26A5E4?style=for-the-badge&amp;logo=telegram&amp;logoColor=white" alt="Telegram"/></a>
   <a href="https://github.com/OffensiveCollective"><img src="https://img.shields.io/badge/GitHub-OffensiveCollective-181717?style=for-the-badge&amp;logo=github&amp;logoColor=white" alt="GitHub"/></a>
 </p>
