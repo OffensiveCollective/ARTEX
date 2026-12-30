@@ -229,6 +229,15 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	// override row, agents keep their built-in defaults — behavior is unchanged.
 	if m.pg != nil {
 		agent.OpsecEnabled = func() bool { return m.pg.GetBool(settingOpsecEnabled, false) }
+		// Configured output language: setting wins, ARTEX_LANG is the fallback for
+		// deployments that prefer environment wiring. Empty keeps the historical
+		// "infer from the objective" behaviour.
+		agent.OutputLanguage = func() string {
+			if v, ok, err := m.pg.GetSetting(settingOutputLanguage); err == nil && ok && strings.TrimSpace(v) != "" {
+				return strings.TrimSpace(v)
+			}
+			return strings.TrimSpace(os.Getenv("ARTEX_LANG"))
+		}
 		agent.PromptOverride = func(key string) (string, bool) {
 			a, err := m.pg.GetAgentByKey(key)
 			if err != nil || a == nil {
