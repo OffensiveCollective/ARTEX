@@ -208,19 +208,46 @@ func detectPython() string {
 	return ""
 }
 
-// pythonInterpreter resolves the interpreter: user-set > stored auto-detect > live
-// detect. "" only when truly none found.
-func (s *Server) pythonInterpreter() string {
-	if v, ok, _ := s.m.pg.GetSetting(settingPythonInterp); ok && strings.TrimSpace(v) != "" {
-		return strings.TrimSpace(v)
+// pythonUsable reports whether path is an existing, executable file. A stored
+// interpreter path can disappear when the container image changes; keeping it
+// makes every script tool fail with "fork/exec <path>: no such file or directory"
+// instead of re-detecting the interpreter the new image ships.
+func pythonUsable(path string) bool {
+	path = strings.TrimSpace(path)
+	if path == "" {
+		return false
 	}
-	return detectPython()
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() {
+		return false
+	}
+	return info.Mode().Perm()&0o111 != 0
 }
 
-// seedPythonInterpreter stores the auto-detected interpreter on startup if unset
-// (never clobbers a user-set value).
+// pythonInterpreter resolves the interpreter: user-set > stored auto-detect > live
+// detect. A stored value that no longer resolves is healed once with the live
+// detection, so an image upgrade cannot brick the script tools. "" only when
+// truly none found.
+func (s *Server) pythonInterpreter() string {
+	v, ok, _ := s.m.pg.GetSetting(settingPythonInterp)
+	stored := strings.TrimSpace(v)
+	if ok && pythonUsable(stored) {
+		return stored
+	}
+	detected := detectPython()
+	if ok && stored != "" && detected != "" {
+		_ = s.m.pg.SetSetting(settingPythonInterp, detected)
+		log.Printf("[custom-tool] 保存的 python 解释器 %q 不可用，已改用 %s", stored, detected)
+	}
+	return detected
+}
+
+// seedPythonInterpreter stores the auto-detected interpreter on startup when the
+// setting is unset or points at a binary the current image no longer ships (an
+// image upgrade changes the interpreter path, e.g. /usr/local/bin/python3 ->
+// /usr/bin/python3).
 func (s *Server) seedPythonInterpreter() {
-	if v, ok, _ := s.m.pg.GetSetting(settingPythonInterp); ok && strings.TrimSpace(v) != "" {
+	if v, ok, _ := s.m.pg.GetSetting(settingPythonInterp); ok && pythonUsable(v) {
 		return
 	}
 	if p := detectPython(); p != "" {
