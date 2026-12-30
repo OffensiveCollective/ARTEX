@@ -4,7 +4,7 @@
 
 **Do not open a public issue for a security problem.**
 
-Use this repository's private vulnerability reporting: **Security -> Report a vulnerability**. If that is unavailable, contact the maintainers through GitHub and say only that you have a report to send privately.
+Use this repository's [private vulnerability reporting form](https://github.com/OffensiveCollective/ARTEX/security/advisories/new): **Security -> Report a vulnerability**. If the form is unavailable, email **offensivecollective@protonmail.com** with the subject `Private security report request`, the affected project, and a short non-sensitive summary, or ask the maintainers through GitHub for a private channel without disclosing details. Request a suitable private channel before sending sensitive information.
 
 Please include:
 
