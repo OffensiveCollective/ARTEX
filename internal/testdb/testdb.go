@@ -22,6 +22,7 @@ package testdb
 import (
 	"database/sql"
 	"fmt"
+	"hash/fnv"
 	"net/url"
 	"os"
 	"regexp"
