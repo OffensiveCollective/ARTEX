@@ -134,24 +134,67 @@ var unsafeFilenameChars = regexp.MustCompile(`[^\p{Han}\p{L}\p{N}._-]+`)
 
 // FindingFilename 为「一漏洞一文件」生成安全的 .md 文件名,形如
 // `critical_SQL注入_#123.md`。去掉路径分隔符与控制字符,避免 zip 内非法路径。
+// maxExportFilenameBytes is the budget for a generated filename. Filesystems cap a
+// single component at 255 bytes; 200 leaves room for the ".md" suffix and for callers
+// that add a numeric suffix to disambiguate duplicates.
+const maxExportFilenameBytes = 200
+
+// truncateUTF8Bytes cuts a string to at most maxBytes without splitting a rune.
+//
+// Two implementations failed before this one: slicing by bytes (name[:120]) can produce
+// invalid UTF-8, and slicing by runes (the previous version) can produce up to four times
+// the intended bytes, which the filesystem then rejects. This is the version the upstream
+// reference (RuoJi6/ARTEX v0.3.44) converged on; see ARTEX-AUD-003.
+func truncateUTF8Bytes(s string, maxBytes int) string {
+	if maxBytes <= 0 {
+		return ""
+	}
+	if len(s) <= maxBytes {
+		return s
+	}
+	end := 0
+	for end < len(s) {
+		_, size := utf8.DecodeRuneInString(s[end:])
+		if end+size > maxBytes {
+			break
+		}
+		end += size
+	}
+	return s[:end]
+}
+
+// FindingFilename builds a safe .md filename for one finding.
+//
+// The identifier is not decoration: it is what keeps two findings with the same title
+// apart in an export. The previous version truncated the whole name, so a long title ate
+// the identifier and two different findings collided (ARTEX-AUD-003, case T12). Now the
+// suffix is reserved first and only the title is shortened.
 func FindingFilename(f *db.DBFinding) string {
 	sev := nz(f.Severity, "info")
 	title := findingTitle(f)
-	name := fmt.Sprintf("%s_%s_#%d", sev, title, f.ID)
+	title = unsafeFilenameChars.ReplaceAllString(title, "_")
+	title = strings.Trim(title, "._")
+
+	var prefix, suffix string
 	if f.ExportCaseID > 0 {
-		name = fmt.Sprintf("case_%d_%s_%s", f.ExportCaseID, sev, title)
+		prefix = fmt.Sprintf("case_%d_%s_", f.ExportCaseID, sev)
+		suffix = "" // the case id already identifies the record
+	} else {
+		prefix = sev + "_"
+		suffix = fmt.Sprintf("_#%d", f.ID)
 	}
-	name = unsafeFilenameChars.ReplaceAllString(name, "_")
+	if title == "" {
+		title = fmt.Sprintf("finding_%d", f.ID)
+	}
+	budget := maxExportFilenameBytes - len(prefix) - len(suffix) - len(".md")
+	if budget < 16 {
+		// Never drop the identifier to make room: fall back to id-only.
+		return fmt.Sprintf("finding_%d.md", f.ID)
+	}
+	name := prefix + truncateUTF8Bytes(title, budget) + suffix
 	name = strings.Trim(name, "._")
-	if name == "" {
-		name = fmt.Sprintf("finding_%d", f.ID)
-	}
 	// 防御性:再剥一层路径,杜绝 zip slip。
 	name = path.Base(name)
-	if utf8.RuneCountInString(name) > 120 {
-		runes := []rune(name)
-		name = string(runes[:120])
-	}
 	return name + ".md"
 }
 
