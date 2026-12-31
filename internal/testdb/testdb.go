@@ -102,6 +102,31 @@ func SchemaName(pkg, token string) string {
 	return base + suffix
 }
 
+// disposableSuffix is the marker a test database must carry. The schema cleanup uses
+// DROP SCHEMA ... CASCADE, and CASCADE removes objects in *other* schemas that depend
+// on ours (an audit reproduced this: a view created elsewhere over a table of the test
+// schema was removed). That is inherent to PostgreSQL and cannot be prevented from SQL,
+// so the containment boundary is the database itself: the suites only run against a
+// database whose name says it is disposable, and that database must be dedicated to the
+// lab, with no other users.
+const disposableSuffix = "_test"
+
+// requireDisposableDatabase refuses anything that does not look like a throwaway test
+// database. ARTEX_TEST_ALLOW_ANY_DB=1 is the explicit escape hatch for a private lab.
+func requireDisposableDatabase(dsn string) error {
+	if strings.TrimSpace(os.Getenv("ARTEX_TEST_ALLOW_ANY_DB")) == "1" {
+		return nil
+	}
+	cfg, err := pgconn.ParseConfig(dsn)
+	if err != nil {
+		return fmt.Errorf("testdb: cannot parse test DSN: %w", err)
+	}
+	if !strings.HasSuffix(strings.ToLower(cfg.Database), disposableSuffix) {
+		return fmt.Errorf("testdb: database %q does not end in %q; refusing to run. Point ARTEX_TEST_DSN at a disposable database (for example artex_test) or set ARTEX_TEST_ALLOW_ANY_DB=1 in a private lab", cfg.Database, disposableSuffix)
+	}
+	return nil
+}
+
 // SameAsLive reports whether dsn resolves to the same host, port and database the
 // application uses.
 func SameAsLive(dsn string) bool {
@@ -151,6 +176,10 @@ func Main(pkg string, m *testing.M) int {
 	}
 	if SameAsLive(dsn) {
 		fmt.Fprintln(os.Stderr, "testdb: ARTEX_TEST_DSN resolves to the application database; refusing to run")
+		return 1
+	}
+	if err := requireDisposableDatabase(dsn); err != nil {
+		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
 	schema := SchemaName(pkg, runToken)
