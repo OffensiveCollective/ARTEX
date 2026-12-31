@@ -180,6 +180,13 @@ func (s *Store) prepare(ctx context.Context, refs []db.TrafficRef) ([]db.Prepare
 }
 
 func (s *Store) Record(ctx context.Context, in db.RecordFindingInput, refs []db.TrafficRef) (out *db.RecordedFinding, err error) {
+	// Spec 004: the proof level is derived from the role of the traffic the reporter
+	// bound, so "confirmed" later has a mechanical definition instead of a feeling.
+	roles := make([]string, 0, len(refs))
+	for _, ref := range refs {
+		roles = append(roles, ref.Role)
+	}
+	in.EvidenceLevel = db.DeriveEvidenceLevel(roles)
 	err = s.DB.WithEvidenceTx(ctx, func(tx *sql.Tx) error {
 		if err := db.LockTaskEvidenceTx(tx, in.TaskID); err != nil {
 			return err
