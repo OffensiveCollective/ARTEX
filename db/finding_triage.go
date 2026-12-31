@@ -54,6 +54,18 @@ func (d *DB) SetFindingTriage(ctx context.Context, findingID int64, status, acto
 		return out, err
 	}
 	out = FindingTriageResult{FindingID: findingID, FromStatus: current, ToStatus: status, TaskID: taskID}
+	// Spec 004: confirmation also requires that a protected resource was actually
+	// read, which is what evidence_level >= 3 encodes. The traffic gate above and
+	// this one disagree only if a binding was added with the wrong role.
+	if status == FindingConfirmed {
+		level, err := d.EvidenceLevelOf(ctx, findingID)
+		if err != nil {
+			return out, err
+		}
+		if err := ConfirmRequiresEvidenceLevel(level); err != nil {
+			return out, err
+		}
+	}
 	// Spec 005: "confirmed" means the defect is demonstrated, and demonstration is
 	// captured traffic — not the confidence of the model that wrote the report.
 	if status == FindingConfirmed {
