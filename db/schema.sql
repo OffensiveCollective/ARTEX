@@ -1533,6 +1533,20 @@ CREATE TABLE IF NOT EXISTS finding_case_events (
     finding_ids JSONB NOT NULL DEFAULT '[]',
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Triaje de una finding (002): quién la clasificó, desde qué estado y por qué.
+-- Se guarda aparte de finding_case_events porque ese registro exige un caso
+-- (case_id NOT NULL) y el triaje ocurre antes de cualquier agrupación.
+CREATE TABLE IF NOT EXISTS finding_triage_events (
+    id          BIGSERIAL PRIMARY KEY,
+    finding_id  BIGINT NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    task_id     BIGINT REFERENCES tasks(id) ON DELETE SET NULL,
+    actor       TEXT NOT NULL DEFAULT '',
+    from_status TEXT NOT NULL DEFAULT '',
+    to_status   TEXT NOT NULL,
+    reason      TEXT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_finding_triage_finding ON finding_triage_events(finding_id, created_at DESC);
 CREATE TABLE IF NOT EXISTS finding_case_suggestions (
     id BIGSERIAL PRIMARY KEY,
     task_id BIGINT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
