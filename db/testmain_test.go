@@ -2,9 +2,11 @@ package db
 
 import (
 	"database/sql"
+	"fmt"
 	"os"
 	"testing"
 
+	"github.com/Autumn-27/artex/internal/testdb"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -14,6 +16,11 @@ import (
 // avoid cross-package cleanup races (e.g. DELETE FROM assets WHERE id > X
 // from one package deleting assets created by another).
 func TestMain(m *testing.M) {
+	// Each package runs against its own database, reset at the start of the run, so
+	// leftover rows from another package (or a previous run) cannot change results.
+	if _, err := testdb.Isolate("db"); err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: isolate %s: %v\n", "db", err)
+	}
 	dsn, _, err := DSN()
 	if err != nil {
 		// No DB configured — tests that need PG will skip themselves.

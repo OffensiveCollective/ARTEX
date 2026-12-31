@@ -2,9 +2,11 @@ package agent
 
 import (
 	"database/sql"
+	"fmt"
 	"os"
 	"testing"
 
+	"github.com/Autumn-27/artex/internal/testdb"
 	"github.com/Autumn-27/artex/db"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -13,6 +15,11 @@ import (
 // agent test suite so cross-package DELETE cleanup races with db/server
 // packages are avoided when running `go test ./...`.
 func TestMain(m *testing.M) {
+	// Each package runs against its own database, reset at the start of the run, so
+	// leftover rows from another package (or a previous run) cannot change results.
+	if _, err := testdb.Isolate("agent"); err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: isolate %s: %v\n", "agent", err)
+	}
 	dsn, _, err := db.DSN()
 	if err != nil {
 		os.Exit(m.Run())
