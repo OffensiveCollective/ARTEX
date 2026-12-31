@@ -81,6 +81,7 @@ func (s *Server) orchestrationTools() []actool.CoreTool {
 		s.toolGetTaskNodeDetail(),
 		s.toolReadTaskFile(),
 		s.toolUpdateFindingReport(),
+		s.toolSetFindingTriage(),
 		s.toolGetFindingTraffic(),
 		s.toolBindFindingTraffic(),
 		s.toolListProxyPool(),
