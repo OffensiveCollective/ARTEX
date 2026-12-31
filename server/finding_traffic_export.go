@@ -46,7 +46,7 @@ func writeFindingsZipEntries(zw *zip.Writer, findings []*db.DBFinding, stage str
 			name = fmt.Sprintf("%s-%d.md", strings.TrimSuffix(base, ".md"), n+1)
 		}
 		used[base]++
-		reportText, screenshots, err := prepareFindingExportReport(report.SingleFindingMarkdown(f, now), f.ID, workspaceDir)
+		reportText, screenshots, err := prepareFindingExportReport(report.SingleFindingMarkdown(f, now), f.ID, f.TaskID, workspaceDir)
 		if err != nil {
 			return err
 		}
@@ -169,7 +169,7 @@ func copyZipFile(zw *zip.Writer, archivePath, sourcePath string) error {
 	return err
 }
 
-func prepareFindingExportReport(markdown string, findingID int64, workspaceDir string) (string, []exportedScreenshot, error) {
+func prepareFindingExportReport(markdown string, findingID int64, taskID *int64, workspaceDir string) (string, []exportedScreenshot, error) {
 	var out strings.Builder
 	var screenshots []exportedScreenshot
 	seen := map[string]bool{}
@@ -177,7 +177,7 @@ func prepareFindingExportReport(markdown string, findingID int64, workspaceDir s
 	for _, match := range screenshotMarkdownLink.FindAllStringSubmatchIndex(markdown, -1) {
 		out.WriteString(markdown[last:match[0]])
 		raw := markdown[match[4]:match[5]]
-		source, ok := resolveExportScreenshot(workspaceDir, raw)
+		source, ok := resolveExportScreenshot(workspaceDir, taskID, raw)
 		if !ok {
 			out.WriteString(markdown[match[0]:match[1]])
 			last = match[1]
@@ -202,7 +202,46 @@ func prepareFindingExportReport(markdown string, findingID int64, workspaceDir s
 	return out.String(), screenshots, nil
 }
 
-func resolveExportScreenshot(workspaceDir, raw string) (string, bool) {
+// screenshotExt is the whitelist of extensions an exported screenshot may have.
+var screenshotExt = map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".webp": true, ".gif": true}
+
+// containedExportScreenshot accepts a path only when, with symbolic links resolved, it is
+// a regular image inside a findings/screenshots directory of the workspace.
+func containedExportScreenshot(workspaceDir, candidate string) (string, bool) {
+	if !screenshotExt[strings.ToLower(filepath.Ext(candidate))] {
+		return "", false
+	}
+	base, err := filepath.EvalSymlinks(filepath.Clean(workspaceDir))
+	if err != nil {
+		return "", false
+	}
+	resolved, err := filepath.EvalSymlinks(candidate)
+	if err != nil {
+		return "", false
+	}
+	rel, err := filepath.Rel(base, resolved)
+	if err != nil || !filepath.IsLocal(rel) {
+		return "", false
+	}
+	slashed := filepath.ToSlash(rel)
+	if !strings.Contains(slashed, "findings/screenshots/") {
+		return "", false
+	}
+	return resolved, true
+}
+
+// resolveExportScreenshot finds the image a report links to.
+//
+// Ownership decides, not recency (ARTEX-AUD-004). When several files match the same
+// relative path, the one inside this finding's own task tree wins; a session copy is only
+// accepted when the task tree has none, and any remaining ambiguity is reported as
+// unresolved instead of guessing. The previous version picked the most recently modified
+// file, which could put another case's screenshot into an export.
+//
+// Defensive checks adapted from failsafe-security/artex: glob metacharacters are refused
+// so the pattern can only match itself, and every candidate is proven to sit inside the
+// workspace after resolving symlinks.
+func resolveExportScreenshot(workspaceDir string, taskID *int64, raw string) (string, bool) {
 	value := strings.TrimSpace(raw)
 	value = strings.TrimPrefix(value, "workspace://")
 	value = strings.TrimPrefix(value, "file://")
@@ -210,41 +249,47 @@ func resolveExportScreenshot(workspaceDir, raw string) (string, bool) {
 		return "", false
 	}
 	if filepath.IsAbs(value) {
-		candidate := filepath.Clean(value)
-		base := filepath.Clean(workspaceDir)
-		if candidate != base && !strings.HasPrefix(candidate, base+string(os.PathSeparator)) {
-			return "", false
-		}
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
-			return candidate, true
-		}
-		return "", false
+		return containedExportScreenshot(workspaceDir, filepath.Clean(value))
 	}
 	rel := filepath.Clean(strings.TrimPrefix(value, "/"))
 	const prefix = "findings" + string(os.PathSeparator) + "screenshots" + string(os.PathSeparator)
 	if rel == "." || !strings.HasPrefix(rel, prefix) || strings.Contains(rel, ".."+string(os.PathSeparator)) {
 		return "", false
 	}
-	var matches []string
-	for _, root := range []string{"sessions", "tasks"} {
-		found, err := filepath.Glob(filepath.Join(filepath.Clean(workspaceDir), root, "*", rel))
-		if err == nil {
-			matches = append(matches, found...)
-		}
-	}
-	if len(matches) == 0 {
+	if strings.ContainsAny(filepath.ToSlash(rel), "*?[\\") {
 		return "", false
 	}
-	var newest string
-	var newestTime int64
-	for _, candidate := range matches {
-		info, statErr := os.Stat(candidate)
-		if statErr != nil || info.IsDir() {
-			continue
-		}
-		if newest == "" || info.ModTime().UnixNano() > newestTime {
-			newest, newestTime = candidate, info.ModTime().UnixNano()
+	base := filepath.Clean(workspaceDir)
+
+	// 1) The finding's own task tree is authoritative.
+	if taskID != nil && *taskID > 0 {
+		own, _ := filepath.Glob(filepath.Join(base, "tasks", fmt.Sprintf("%d", *taskID), rel))
+		if pick, ok := singleContained(workspaceDir, own); ok {
+			return pick, true
 		}
 	}
-	return newest, newest != ""
+	// 2) A session copy is acceptable only when it is the single candidate.
+	sessions, _ := filepath.Glob(filepath.Join(base, "sessions", "*", rel))
+	if pick, ok := singleContained(workspaceDir, sessions); ok {
+		return pick, true
+	}
+	// 3) Ambiguous or missing: leave it unresolved and let the export report it.
+	return "", false
+}
+
+// singleContained returns the only candidate that is a contained image, and refuses when
+// there is more than one: ownership cannot be established, so we do not guess.
+func singleContained(workspaceDir string, candidates []string) (string, bool) {
+	var found string
+	for _, candidate := range candidates {
+		resolved, ok := containedExportScreenshot(workspaceDir, candidate)
+		if !ok {
+			continue
+		}
+		if found != "" {
+			return "", false // ambiguous
+		}
+		found = resolved
+	}
+	return found, found != ""
 }
