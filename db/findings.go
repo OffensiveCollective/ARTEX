@@ -1,6 +1,7 @@
 package db
 
 import (
+	"log"
 	"context"
 	"database/sql"
 	"encoding/json"
@@ -116,13 +117,37 @@ func (d *DB) AddFinding(taskID, nodeID int64, vulnclass, name, severity, summary
 	if nodeID > 0 {
 		nid = &nodeID
 	}
+	// Fingerprint the defect before inserting so the same bug cannot be recorded
+	// twice for one task. The partial unique index makes this a database fact, not
+	// a best-effort check: a concurrent duplicate loses the insert and we return the
+	// row that won instead of a second record.
+	fingerprint := ""
+	if taskID > 0 {
+		fingerprint = FindingFingerprint(vulnclass, name, assetIDs)
+	}
 	var id int64
 	err := d.QueryRow(
-		`INSERT INTO findings (task_id, node_id, vulnclass, name, severity, summary, evidence, worker, asset_ids)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-		tid, nid, vulnclass, name, normalizeSeverity(severity), summary, evidence, worker, string(aidsJSON),
+		`INSERT INTO findings (task_id, node_id, vulnclass, name, severity, summary, evidence, worker, asset_ids, fingerprint)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+		 ON CONFLICT (task_id, fingerprint) WHERE fingerprint <> '' DO NOTHING
+		 RETURNING id`,
+		tid, nid, vulnclass, name, normalizeSeverity(severity), summary, evidence, worker, string(aidsJSON), fingerprint,
 	).Scan(&id)
-	return id, err
+	if err == nil {
+		return id, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) || fingerprint == "" {
+		return 0, err
+	}
+	// The insert was skipped on purpose: another record already describes this
+	// defect. Returning its id keeps the caller's contract (a usable finding id)
+	// while the log records that no new row was created.
+	if err := d.QueryRow(`SELECT id FROM findings WHERE task_id=$1 AND fingerprint=$2`,
+		taskID, fingerprint).Scan(&id); err != nil {
+		return 0, err
+	}
+	log.Printf("[findings] task %d: 相同缺陷已存在(#%d),未重复登记 (fingerprint=%s)", taskID, id, fingerprint)
+	return id, nil
 }
 
 // findingSelectCols is the column list (with task_description join) every finding
