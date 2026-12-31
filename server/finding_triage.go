@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/intercept"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -56,15 +57,20 @@ func (s *Server) toolSetFindingTriage() actool.CoreTool {
 		})
 }
 
-// triageActor names who classified the finding. The conversation knows the agent
-// key; without a conversation (tests, direct calls) the audit records "unknown".
+// triageActor names who classified the finding: the agent key of the conversation
+// that issued the tool call. Without a conversation (tests, direct calls) the audit
+// records "agent" rather than inventing an identity.
 func (s *Server) triageActor(ctx context.Context) string {
-	key, taskID, err := s.conversationOwner(ctx)
-	if err != nil || strings.TrimSpace(key) == "" {
+	conv := intercept.ConvIDFromContext(ctx)
+	if conv == 0 {
 		return "agent"
 	}
-	if taskID != nil {
-		return key
+	var key string
+	if err := s.m.pg.QueryRow(`SELECT COALESCE(agent_key,'') FROM conversations WHERE id=$1`, conv).Scan(&key); err != nil {
+		return "agent"
+	}
+	if strings.TrimSpace(key) == "" {
+		return "agent"
 	}
 	return key
 }
