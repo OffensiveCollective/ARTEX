@@ -46,7 +46,7 @@ func writeFindingsZipEntries(zw *zip.Writer, findings []*db.DBFinding, stage str
 			name = fmt.Sprintf("%s-%d.md", strings.TrimSuffix(base, ".md"), n+1)
 		}
 		used[base]++
-		reportText, screenshots, err := prepareFindingExportReport(report.SingleFindingMarkdown(f, now), f.ID, workspaceDir)
+		reportText, screenshots, err := prepareFindingExportReport(report.SingleFindingMarkdown(f, now), f.ID, f.TaskID, workspaceDir)
 		if err != nil {
 			return err
 		}
@@ -169,7 +169,7 @@ func copyZipFile(zw *zip.Writer, archivePath, sourcePath string) error {
 	return err
 }
 
-func prepareFindingExportReport(markdown string, findingID int64, workspaceDir string) (string, []exportedScreenshot, error) {
+func prepareFindingExportReport(markdown string, findingID int64, taskID *int64, workspaceDir string) (string, []exportedScreenshot, error) {
 	var out strings.Builder
 	var screenshots []exportedScreenshot
 	seen := map[string]bool{}
@@ -177,7 +177,7 @@ func prepareFindingExportReport(markdown string, findingID int64, workspaceDir s
 	for _, match := range screenshotMarkdownLink.FindAllStringSubmatchIndex(markdown, -1) {
 		out.WriteString(markdown[last:match[0]])
 		raw := markdown[match[4]:match[5]]
-		source, ok := resolveExportScreenshot(workspaceDir, raw)
+		source, ok := resolveExportScreenshot(workspaceDir, taskID, raw)
 		if !ok {
 			out.WriteString(markdown[match[0]:match[1]])
 			last = match[1]
