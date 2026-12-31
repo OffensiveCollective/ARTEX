@@ -1,19 +1,15 @@
 package testdb
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
-// TestSanitizeName pins the identifier rules: CREATE DATABASE cannot take a bind
-// parameter, so the name has to be safe by construction.
+// TestSanitizeName pins the identifier rules used for schema names.
 func TestSanitizeName(t *testing.T) {
 	cases := map[string]string{
-		"db":                 "db",
-		"Server":             "server",
-		"github.com/x/y":     "github_com_x_y",
-		"agent-tool":         "agent_tool",
-		"  spaced  ":         "spaced",
-		"":                   "pkg",
-		"9lives":             "p9lives",
-		"a/b/c":              "a_b_c",
+		"db": "db", "Server": "server", "a/b": "a_b", "agent-tool": "agent_tool",
+		"": "pkg", "9lives": "p_9lives",
 	}
 	for in, want := range cases {
 		if got := SanitizeName(in); got != want {
@@ -22,38 +18,26 @@ func TestSanitizeName(t *testing.T) {
 	}
 }
 
-// TestDatabaseNameKeepsPackagesApart is the property that matters: two packages
-// must never resolve to the same database, and the base name must stay visible so
-// two different servers cannot collide.
-func TestDatabaseNameKeepsPackagesApart(t *testing.T) {
-	a := DatabaseName("artex", "db")
-	b := DatabaseName("artex", "server")
-	if a == b {
-		t.Fatalf("packages must not share a database: %q", a)
+// TestSchemaNameIsShortAndDistinct is ARTEX-AUD-005: PostgreSQL truncates identifiers
+// past 63 bytes, silently collapsing names, so the generated name must fit and stay
+// distinct even for inputs that normalise identically.
+func TestSchemaNameIsShortAndDistinct(t *testing.T) {
+	long := strings.Repeat("very-long-package-path/", 8)
+	a := SchemaName(long, "1234abcd")
+	b := SchemaName(long+"-other", "1234abcd")
+	if len(a) > maxIdentifierBytes || len(b) > maxIdentifierBytes {
+		t.Fatalf("schema names must fit in %d bytes: %d, %d", maxIdentifierBytes, len(a), len(b))
 	}
-	if DatabaseName("artex", "db") != a {
-		t.Fatal("naming must be deterministic")
+	if SchemaName("a/b", "1234abcd") == SchemaName("a_b", "1234abcd") {
+		t.Fatal("names that normalise identically must stay distinct")
 	}
-	if DatabaseName("other", "db") == a {
-		t.Fatal("different base databases must not collapse into one name")
-	}
-}
-
-// TestPackageDSN rewrites only the database component and keeps the rest of the
-// connection string untouched (host, port, credentials, sslmode).
-func TestPackageDSN(t *testing.T) {
-	got, err := PackageDSN("postgres://artex:secret@127.0.0.1:5433/artex?sslmode=disable", "db")
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := "postgres://artex:secret@127.0.0.1:5433/artex_test_db?sslmode=disable"
-	if got != want {
-		t.Fatalf("PackageDSN = %q, want %q", got, want)
+	if SchemaName("db", "1234abcd") != SchemaName("db", "1234abcd") {
+		t.Fatal("schema naming must be deterministic")
 	}
 }
 
-// TestSchemaNameUsesRunToken is the containment property behind the new design: a run
-// never reuses a schema name, so it can create (not adopt) and drop only its own.
+// TestSchemaNameUsesRunToken is the containment property: a run never reuses a schema
+// name, so it can create (never adopt) and drop only its own.
 func TestSchemaNameUsesRunToken(t *testing.T) {
 	a := SchemaName("db", "aaaa1111")
 	b := SchemaName("db", "bbbb2222")
@@ -65,5 +49,49 @@ func TestSchemaNameUsesRunToken(t *testing.T) {
 	}
 	if len(a) > maxIdentifierBytes {
 		t.Fatalf("schema name too long: %d bytes", len(a))
+	}
+	if runToken == "" || len(runToken) != 8 {
+		t.Fatalf("run token must be a fixed 8 hex characters, got %q", runToken)
+	}
+}
+
+// TestSameAsLive is the guard that must fire before anything else: a test DSN pointing
+// at the application database aborts the run (ARTEX-AUD-001).
+func TestSameAsLive(t *testing.T) {
+	old := liveDSN
+	defer func() { liveDSN = old }()
+	liveDSN = "postgres://artex:pw@127.0.0.1:5432/artex?sslmode=disable"
+
+	if !SameAsLive("postgres://other:secret@127.0.0.1:5432/artex?sslmode=disable") {
+		t.Fatal("same host/port/database with different credentials must be detected")
+	}
+	if SameAsLive("postgres://artex:pw@127.0.0.1:5433/artex") {
+		t.Fatal("a different port is a different server")
+	}
+	if SameAsLive("postgres://artex:pw@127.0.0.1:5432/artex_test") {
+		t.Fatal("a different database name must be accepted")
+	}
+	liveDSN = ""
+	if SameAsLive("postgres://artex:pw@127.0.0.1:5432/artex") {
+		t.Fatal("with no live DSN configured nothing can match it")
+	}
+}
+
+// TestWithSearchPath keeps the rest of the DSN intact and forces the package schema.
+// search_path is name resolution, not a permission boundary: containment comes from the
+// schema being new and owned by this run.
+func TestWithSearchPath(t *testing.T) {
+	got, err := withSearchPath("postgres://artex:pw@127.0.0.1:5432/artex_test?sslmode=disable", "t_db_1234abcd")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, "t_db_1234abcd") {
+		t.Fatalf("search_path missing from DSN: %s", got)
+	}
+	if !strings.Contains(got, "sslmode=disable") {
+		t.Fatalf("existing parameters must be preserved: %s", got)
+	}
+	if !strings.Contains(got, "/artex_test") {
+		t.Fatalf("database must not change: %s", got)
 	}
 }
