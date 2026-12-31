@@ -91,18 +91,30 @@ func TestIntegrationRefusesPreExistingSchema(t *testing.T) {
 	assertMarkerValue(t, conn, quoteIdent(schema)+".pre", 7)
 }
 
-// T02 — a role that may not create schemas must fail, and the failure must be an error.
-// The role and the revoked privilege are confined to the test database and restored.
+// T02 — a role without schema-creation rights must fail. The test never changes the
+// database ACL: an earlier version revoked and then unconditionally re-granted CREATE to
+// PUBLIC, widening permissions permanently when they were not granted before
+// (ARTEX-AUD-010). If PUBLIC already holds CREATE, the check cannot be made without
+// mutating global state, so the case is skipped instead.
 func TestIntegrationSchemaPermissionDenied(t *testing.T) {
 	dsn := integrationDSN(t)
 	conn := openTest(t, dsn)
 	db := dbName(t, dsn)
+
+	var publicCanCreate bool
+	if err := conn.QueryRow("SELECT has_database_privilege('public', $1, 'CREATE')", db).Scan(&publicCanCreate); err != nil {
+		t.Fatalf("reading database ACL: %v", err)
+	}
+	if publicCanCreate {
+		t.Skip("PUBLIC already has CREATE on this database; testing denial would require changing the ACL, which this suite refuses to do")
+	}
+
 	role := "restricted_" + runToken
 	mustExec(t, conn, "CREATE ROLE "+quoteIdent(role)+" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE")
-	mustExec(t, conn, "REVOKE CREATE ON DATABASE "+quoteIdent(db)+" FROM PUBLIC")
 	t.Cleanup(func() {
-		conn.Exec("GRANT CREATE ON DATABASE " + quoteIdent(db) + " TO PUBLIC")
-		conn.Exec("DROP ROLE IF EXISTS " + quoteIdent(role))
+		if _, err := conn.Exec("DROP ROLE IF EXISTS " + quoteIdent(role)); err != nil {
+			t.Errorf("role %s was not removed: %v", role, err)
+		}
 	})
 
 	if _, err := conn.Exec("SET ROLE " + quoteIdent(role)); err != nil {
@@ -114,6 +126,37 @@ func TestIntegrationSchemaPermissionDenied(t *testing.T) {
 	}
 	if err == nil {
 		t.Fatal("creating a schema without permission must fail")
+	}
+}
+
+// T17b — the honest half of ARTEX-AUD-009: a dependency created in another schema
+// *during* the run is removed by DROP SCHEMA ... CASCADE, and that is PostgreSQL's
+// behaviour, not a bug we can fix from SQL. The contained blast radius comes from the
+// disposable-database guard; this test documents the semantics instead of pretending
+// the cleanup is narrower than it is.
+func TestIntegrationNewExternalDependencyIsRemovedByCascade(t *testing.T) {
+	dsn := integrationDSN(t)
+	conn := openTest(t, dsn)
+	schema := SchemaName("t17b", runToken)
+	other := "other_" + runToken
+	mustExec(t, conn, "CREATE SCHEMA "+quoteIdent(other))
+	t.Cleanup(func() { conn.Exec("DROP SCHEMA IF EXISTS " + quoteIdent(other) + " CASCADE") })
+
+	prep, err := prepareSchema(dsn, schema)
+	if err != nil {
+		t.Fatalf("prepare: %v", err)
+	}
+	mustExec(t, conn, "CREATE TABLE "+quoteIdent(schema)+".t (id int)")
+	mustExec(t, conn, "CREATE VIEW "+quoteIdent(other)+".v AS SELECT id FROM "+quoteIdent(schema)+".t")
+	if err := prep.Close(); err != nil {
+		t.Fatalf("cleanup: %v", err)
+	}
+	var exists bool
+	if err := conn.QueryRow("SELECT EXISTS (SELECT 1 FROM information_schema.views WHERE table_schema=$1)", other).Scan(&exists); err != nil {
+		t.Fatalf("checking dependent view: %v", err)
+	}
+	if exists {
+		t.Fatal("expected CASCADE to remove the dependent view created during this run; the containment boundary is the disposable database, not the schema")
 	}
 }
 
