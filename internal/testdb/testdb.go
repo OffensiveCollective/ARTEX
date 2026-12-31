@@ -1,169 +1,237 @@
-// Package testdb gives each test package its own PostgreSQL database.
+// Package testdb decides which database the DB-backed test suites may touch.
 //
-// Why: every package of the suite shared one database (`ARTEX_PG_DSN`). Packages
-// already serialise on an advisory lock, so they do not overlap — but state still
-// accumulates between packages and, worse, between runs of the same package.
-// `TestCompanyScopeAttribution` is the clearest example: it passes on an empty
-// database and fails on the second run ("pre-scope asset should be unattributed,
-// got 93"). The CI therefore reported failures that depended on what had run
-// before, not on the code under test.
+// Two incidents shaped this design:
 //
-// The fix is a database per package, reset at the start of each run:
+//  1. The suites used to resolve the same DSN as the running application, so
+//     `go test ./...` could mutate live data (the reference implementation,
+//     scopeweaver, records 250 fixture rows written into production on 2026-10-13).
+//  2. An earlier version of this package, on failing to CREATE DATABASE, fell back
+//     to the *configured* database and dropped its public schema. An external audit
+//     (ARTEX-AUD-001/002/005, counter-review 2026-12-31) reproduced that as data
+//     loss plus a swallowed error, and showed that `DROP SCHEMA ... CASCADE` can
+//     also remove dependent objects outside the dropped schema.
 //
-//	db:     artex_test_db
-//	server: artex_test_server
-//	agent:  artex_test_agent
+// The rules below are narrow and every one of them fails closed:
 //
-// When the server does not allow CREATE DATABASE (managed PostgreSQL, restricted
-// role), Isolate falls back to resetting the schema of the configured database, so
-// a run still starts from a clean slate instead of adding a failure.
+//   - Only ARTEX_TEST_DSN may point the suites at a database. When it is unset the
+//     suites run without one and the application DSN is redirected to a dead
+//     endpoint, so a test that resolves it anyway fails instead of reaching live data.
+//   - A test DSN resolving to the same host/port/database as the application aborts
+//     the run.
+//   - Nothing pre-existing is ever dropped. Each run creates a schema whose name
+//     carries a per-process random token, so it cannot collide with a previous run,
+//     and removes exactly that schema afterwards. If the schema already exists the
+//     run aborts instead of reusing it.
+//   - Preparation and cleanup run under the same advisory lock the suites already
+//     use, so two runs cannot prepare or clean the same database concurrently.
+//   - Any preparation failure is fatal. It is never downgraded to a skip: a suite
+//     that skips everything still reports success.
 package testdb
 
 import (
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"fmt"
-	"hash/fnv"
 	"net/url"
 	"os"
 	"regexp"
 	"strings"
+	"testing"
 
 	"github.com/Autumn-27/artex/config"
+	"github.com/jackc/pgx/v5/pgconn"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
-// EnvDSN is the variable the application reads for its database connection.
-const EnvDSN = "ARTEX_PG_DSN"
+const (
+	// EnvTestDSN is the only variable that may point the suites at a database. It must
+	// name a throwaway database controlled by the operator, with credentials that can
+	// create a schema in it and nothing else.
+	EnvTestDSN = "ARTEX_TEST_DSN"
+	// appDSNKeys are the variables the application reads. They are redirected at the
+	// test schema (or poisoned when there is no test DSN) so code under test cannot
+	// quietly fall back to the application database.
+	appDSNKeys = "ARTEX_PG_DSN"
+	// deadDSN fails immediately: unix socket inside a directory that cannot exist.
+	deadDSN = "postgres:///artex_test_disabled?host=/nonexistent-artex-testdb"
+	// advisoryLockKey serialises preparation and cleanup across suites.
+	advisoryLockKey = 7337741002
+	// maxIdentifierBytes is PostgreSQL's NAMEDATALEN-1; longer names are truncated by
+	// the server, which can silently collapse two distinct names into one.
+	maxIdentifierBytes = 63
+)
 
-var unsafeName = regexp.MustCompile(`[^a-z0-9_]+`)
+var unsafeIdent = regexp.MustCompile(`[^a-z0-9_]+`)
 
-// SanitizeName turns a package path into a safe PostgreSQL identifier fragment:
-// lowercase, ASCII, underscores, no leading digit, max 40 chars.
+// liveDSN is the application DSN captured at init, before any redirection, so the
+// same-database guard cannot be defeated by changing the environment later.
+var liveDSN = func() string {
+	if v, _, err := config.PostgresDSN(); err == nil {
+		return strings.TrimSpace(v)
+	}
+	return ""
+}()
+
+// runToken identifies this process. It makes the schema name unique per run, which is
+// what allows "create fresh, drop only ours" instead of "drop and recreate".
+var runToken = newRunToken()
+
+func newRunToken() string {
+	b := make([]byte, 4)
+	if _, err := rand.Read(b); err != nil {
+		// Randomness is a safety property here: without it we cannot promise the schema
+		// is new, so refuse to guess.
+		panic("testdb: cannot generate a run token: " + err.Error())
+	}
+	return hex.EncodeToString(b)
+}
+
+// SanitizeName turns a package path into a safe identifier fragment.
 func SanitizeName(pkg string) string {
 	s := strings.ToLower(strings.TrimSpace(pkg))
 	s = strings.ReplaceAll(s, "/", "_")
 	s = strings.ReplaceAll(s, "-", "_")
-	s = unsafeName.ReplaceAllString(s, "_")
+	s = unsafeIdent.ReplaceAllString(s, "_")
 	s = strings.Trim(s, "_")
 	if s == "" {
 		s = "pkg"
 	}
 	if s[0] >= '0' && s[0] <= '9' {
-		s = "p" + s
-	}
-	if len(s) > 40 {
-		s = s[:40]
+		s = "p_" + s
 	}
 	return s
 }
 
-// DatabaseName is the database a package should use, derived from the base name
-// so two configurations that point at different servers stay separate.
-func DatabaseName(baseDB, pkg string) string {
-	baseDB = strings.TrimSpace(baseDB)
-	suffix := SanitizeName(pkg)
-	if baseDB == "" {
-		return "artex_test_" + suffix
+// SchemaName is the schema this run owns for a package: readable prefix plus the
+// run token, inside PostgreSQL's identifier limit.
+func SchemaName(pkg, token string) string {
+	base := "t_" + SanitizeName(pkg)
+	limit := maxIdentifierBytes - len(token) - 1
+	if len(base) > limit {
+		base = base[:limit]
 	}
-	return SanitizeName(baseDB) + "_test_" + suffix
+	return base + "_" + token
 }
 
-// PackageDSN rewrites a DSN so it points at the package's own database.
-func PackageDSN(dsn, pkg string) (string, error) {
+// SameAsLive reports whether dsn resolves to the same host, port and database the
+// application uses. Credentials and parameters cannot hide the match.
+func SameAsLive(dsn string) bool {
+	if strings.TrimSpace(liveDSN) == "" {
+		return false
+	}
+	test, err := pgconn.ParseConfig(dsn)
+	if err != nil {
+		return false
+	}
+	live, err := pgconn.ParseConfig(liveDSN)
+	if err != nil {
+		return false
+	}
+	return strings.EqualFold(test.Host, live.Host) &&
+		test.Port == live.Port &&
+		strings.EqualFold(test.Database, live.Database)
+}
+
+// withSearchPath appends the schema so unqualified tables in the code under test land
+// in the package schema. This is name resolution, not a permission boundary: the
+// containment guarantee comes from the schema being new and owned by this run.
+func withSearchPath(dsn, schema string) (string, error) {
 	u, err := url.Parse(dsn)
 	if err != nil {
-		return "", fmt.Errorf("testdb: cannot parse DSN: %w", err)
+		return "", fmt.Errorf("testdb: cannot parse test DSN: %w", err)
 	}
-	baseDB := strings.TrimPrefix(u.Path, "/")
-	u.Path = "/" + DatabaseName(baseDB, pkg)
+	q := u.Query()
+	opts := strings.TrimSpace(q.Get("options"))
+	add := "-csearch_path=" + schema
+	if opts == "" {
+		opts = add
+	} else {
+		opts = opts + " " + add
+	}
+	q.Set("options", opts)
+	u.RawQuery = q.Encode()
 	return u.String(), nil
 }
 
-// adminDSN points at the maintenance database on the same server, which is what
-// CREATE DATABASE has to run from.
-func adminDSN(dsn string) (string, error) {
-	u, err := url.Parse(dsn)
-	if err != nil {
-		return "", err
+// Main is the shared body of the packages' TestMain: `os.Exit(testdb.Main("db", m))`.
+//
+// Without ARTEX_TEST_DSN the suite runs with no database (DB-backed tests skip) and
+// the application DSN is poisoned. With it, the package gets a schema created for this
+// run, and that schema is dropped afterwards — never anything else.
+func Main(pkg string, m *testing.M) int {
+	dsn := strings.TrimSpace(os.Getenv(EnvTestDSN))
+	if dsn == "" {
+		if err := os.Setenv(appDSNKeys, deadDSN); err != nil {
+			fmt.Fprintf(os.Stderr, "testdb: cannot disable the application DSN: %v\n", err)
+			return 1
+		}
+		return m.Run()
 	}
-	u.Path = "/postgres"
-	return u.String(), nil
+	if SameAsLive(dsn) {
+		fmt.Fprintln(os.Stderr, "testdb: ARTEX_TEST_DSN resolves to the application database; refusing to run")
+		return 1
+	}
+	schema := SchemaName(pkg, runToken)
+	cleanup, err := prepareSchema(dsn, schema)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: cannot prepare schema %q: %v\n", schema, err)
+		return 1
+	}
+	defer cleanup()
+	redirected, err := withSearchPath(dsn, schema)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: %v\n", err)
+		return 1
+	}
+	for _, key := range strings.Split(appDSNKeys, ",") {
+		if err := os.Setenv(strings.TrimSpace(key), redirected); err != nil {
+			fmt.Fprintf(os.Stderr, "testdb: cannot redirect %s: %v\n", key, err)
+			return 1
+		}
+	}
+	if err := os.Setenv(EnvTestDSN, redirected); err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: cannot publish the package DSN: %v\n", err)
+		return 1
+	}
+	code := m.Run()
+	cleanup()
+	return code
 }
 
-// Isolate prepares a clean database for the calling package and publishes it
-// through ARTEX_PG_DSN so every existing test helper picks it up unchanged.
-// It returns the DSN it configured. Failures are reported, never fatal: a package
-// without a database keeps its previous behaviour (tests that need PG skip).
-func Isolate(pkg string) (string, error) {
-	base, _, err := config.PostgresDSN()
-	if err != nil || strings.TrimSpace(base) == "" {
-		return "", err
-	}
-	isolated, err := PackageDSN(base, pkg)
-	if err != nil {
-		return "", err
-	}
-	if err := os.Setenv(EnvDSN, isolated); err != nil {
-		return "", err
-	}
-	target, _ := url.Parse(isolated)
-	targetDB := strings.TrimPrefix(target.Path, "/")
-	if err := ensureDatabase(base, targetDB); err != nil {
-		// No CREATE DATABASE permission: fall back to the configured database and
-		// still reset its schema, so the run starts clean.
-		_ = os.Setenv(EnvDSN, base)
-		_ = resetSchema(base)
-		return base, nil
-	}
-	if err := resetSchema(isolated); err != nil {
-		return isolated, err
-	}
-	return isolated, nil
-}
-
-// ensureDatabase creates the target database when it does not exist yet.
-func ensureDatabase(baseDSN, dbName string) error {
-	admin, err := adminDSN(baseDSN)
-	if err != nil {
-		return err
-	}
-	conn, err := sql.Open("pgx", admin)
-	if err != nil {
-		return err
-	}
-	defer conn.Close()
-	var exists bool
-	if err := conn.QueryRow(`SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname=$1)`, dbName).Scan(&exists); err != nil {
-		return err
-	}
-	if exists {
-		return nil
-	}
-	_, err = conn.Exec(`CREATE DATABASE ` + quoteIdent(dbName))
-	return err
-}
-
-// resetSchema drops every object the tests may have left behind. The application
-// re-applies db/schema.sql on open, so the next connection finds a fresh database
-// with the current schema.
-func resetSchema(dsn string) error {
+// prepareSchema creates a schema that provably did not exist and returns the function
+// that removes exactly that schema. CREATE (not DROP+CREATE) is the point: if the name
+// is taken, the run aborts rather than adopting someone else's objects.
+func prepareSchema(dsn, schema string) (func(), error) {
 	conn, err := sql.Open("pgx", dsn)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	defer conn.Close()
 	if err := conn.Ping(); err != nil {
-		return err
+		conn.Close()
+		return nil, err
 	}
-	if _, err := conn.Exec(`DROP SCHEMA IF EXISTS public CASCADE`); err != nil {
-		return err
+	// Preparation and cleanup are part of the critical section: two suites preparing
+	// the same database must not interleave.
+	if _, err := conn.Exec(`SELECT pg_advisory_lock($1)`, advisoryLockKey); err != nil {
+		conn.Close()
+		return nil, err
 	}
-	_, err = conn.Exec(`CREATE SCHEMA public`)
-	return err
+	ident := quoteIdent(schema)
+	if _, err := conn.Exec(`CREATE SCHEMA ` + ident); err != nil {
+		conn.Exec(`SELECT pg_advisory_unlock($1)`, advisoryLockKey)
+		conn.Close()
+		return nil, fmt.Errorf("schema %s already exists or cannot be created: %w", schema, err)
+	}
+	drop := func() {
+		_, _ = conn.Exec(`DROP SCHEMA IF EXISTS ` + ident + ` CASCADE`)
+		_, _ = conn.Exec(`SELECT pg_advisory_unlock($1)`, advisoryLockKey)
+		_ = conn.Close()
+	}
+	return drop, nil
 }
 
-// quoteIdent escapes an identifier used in CREATE DATABASE, which cannot take a
-// bind parameter.
+// quoteIdent escapes an identifier; CREATE/DROP SCHEMA cannot take a bind parameter.
 func quoteIdent(s string) string {
 	return `"` + strings.ReplaceAll(s, `"`, `""`) + `"`
 }
