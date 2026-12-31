@@ -21,6 +21,7 @@
 package testdb
 
 import (
+	"context"
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
@@ -204,10 +205,10 @@ func (p *Preparation) Close() error {
 	}
 	p.once = true
 	var firstErr error
-	if _, err := p.conn.ExecContext(contextTODO(), `DROP SCHEMA IF EXISTS `+quoteIdent(p.schema)+` CASCADE`); err != nil {
+	if _, err := p.conn.ExecContext(context.Background(), `DROP SCHEMA IF EXISTS `+quoteIdent(p.schema)+` CASCADE`); err != nil {
 		firstErr = fmt.Errorf("drop schema %s: %w", p.schema, err)
 	}
-	if _, err := p.conn.ExecContext(contextTODO(), `SELECT pg_advisory_unlock($1)`, advisoryLockKey); err != nil && firstErr == nil {
+	if _, err := p.conn.ExecContext(context.Background(), `SELECT pg_advisory_unlock($1)`, advisoryLockKey); err != nil && firstErr == nil {
 		firstErr = fmt.Errorf("release advisory lock: %w", err)
 	}
 	if err := p.conn.Close(); err != nil && firstErr == nil {
@@ -223,13 +224,13 @@ func prepareSchema(dsn, schema string) (*Preparation, error) {
 	if err != nil {
 		return nil, err
 	}
-	conn, err := db.Conn(contextTODO())
+	conn, err := db.Conn(context.Background())
 	db.Close()
 	if err != nil {
 		return nil, err
 	}
 	var locked bool
-	if err := conn.QueryRowContext(contextTODO(), `SELECT pg_try_advisory_lock($1)`, advisoryLockKey).Scan(&locked); err != nil {
+	if err := conn.QueryRowContext(context.Background(), `SELECT pg_try_advisory_lock($1)`, advisoryLockKey).Scan(&locked); err != nil {
 		conn.Close()
 		return nil, fmt.Errorf("advisory lock: %w", err)
 	}
@@ -237,8 +238,8 @@ func prepareSchema(dsn, schema string) (*Preparation, error) {
 		conn.Close()
 		return nil, fmt.Errorf("another test run is preparing this database (advisory lock %d is held)", advisoryLockKey)
 	}
-	if _, err := conn.ExecContext(contextTODO(), `CREATE SCHEMA `+quoteIdent(schema)); err != nil {
-		_, _ = conn.ExecContext(contextTODO(), `SELECT pg_advisory_unlock($1)`, advisoryLockKey)
+	if _, err := conn.ExecContext(context.Background(), `CREATE SCHEMA `+quoteIdent(schema)); err != nil {
+		_, _ = conn.ExecContext(context.Background(), `SELECT pg_advisory_unlock($1)`, advisoryLockKey)
 		conn.Close()
 		return nil, fmt.Errorf("schema %s already exists or cannot be created: %w", schema, err)
 	}
