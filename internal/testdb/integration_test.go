@@ -83,7 +83,7 @@ func TestIntegrationRefusesPreExistingSchema(t *testing.T) {
 	if _, err := prepareSchema(dsn, schema); err == nil {
 		t.Fatal("preparing a schema that already exists must fail, not adopt it")
 	}
-	assertMarker(t, conn, "", "pre", 7, "pre-existing table must survive")
+	assertMarker(t, conn, schema, "pre", 7, "pre-existing table must survive")
 }
 
 // T02 — a role that may not create schemas must fail, and the failure must be an error
