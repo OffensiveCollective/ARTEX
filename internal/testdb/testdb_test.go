@@ -116,3 +116,25 @@ func TestRequireDisposableDatabase(t *testing.T) {
 		t.Fatalf("the explicit lab escape hatch must work: %v", err)
 	}
 }
+
+// TestCheckConfigIsTheSingleGate pins that both entry points share one decision: the
+// application database is refused, a database that does not declare itself disposable is
+// refused, and only a disposable one is accepted (ARTEX-AUD-009 complement).
+func TestCheckConfigIsTheSingleGate(t *testing.T) {
+	old := liveDSN
+	defer func() { liveDSN = old }()
+	liveDSN = "postgres://artex:pw@127.0.0.1:5432/artex?sslmode=disable"
+
+	if err := CheckConfig("postgres://artex:pw@127.0.0.1:5432/artex?sslmode=disable"); err == nil {
+		t.Fatal("the application database must be refused")
+	}
+	if err := CheckConfig("postgres://u:p@127.0.0.1:5432/other?sslmode=disable"); err == nil {
+		t.Fatal("a database without the disposable suffix must be refused")
+	}
+	if err := CheckConfig("postgres://u:p@127.0.0.1:5432/artex_test?sslmode=disable"); err != nil {
+		t.Fatalf("a disposable database must be accepted: %v", err)
+	}
+	if err := CheckConfig(""); err == nil {
+		t.Fatal("an empty DSN must be refused")
+	}
+}
