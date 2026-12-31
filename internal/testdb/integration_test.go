@@ -63,9 +63,9 @@ func TestIntegrationForeignDataSurvives(t *testing.T) {
 		t.Fatalf("prepare: %v", err)
 	}
 	// T09: abandon the run without cleanup, then check the foreign data.
-	assertMarker(t, conn, foreign, 1, "after prepare")
+	assertMarker(t, conn, quoteIdent(foreign)+".marker", 1, "after prepare")
 	drop()
-	assertMarker(t, conn, foreign, 1, "after cleanup")
+	assertMarker(t, conn, quoteIdent(foreign)+".marker", 1, "after cleanup")
 	assertSchemaGone(t, conn, schema)
 }
 
@@ -83,7 +83,7 @@ func TestIntegrationRefusesPreExistingSchema(t *testing.T) {
 	if _, err := prepareSchema(dsn, schema); err == nil {
 		t.Fatal("preparing a schema that already exists must fail, not adopt it")
 	}
-	assertMarker(t, conn, schema, "pre", 7, "pre-existing table must survive")
+	assertMarker(t, conn, quoteIdent(schema)+".pre", 7, "pre-existing table must survive")
 }
 
 // T02 — a role that may not create schemas must fail, and the failure must be an error
@@ -165,14 +165,10 @@ func dbName(t *testing.T, dsn string) string {
 	return name
 }
 
-func assertMarker(t *testing.T, conn *sql.DB, schema, table string, want int, when string) {
+func assertMarker(t *testing.T, conn *sql.DB, qualified string, want int, when string) {
 	t.Helper()
-	name := quoteIdent(table)
-	if schema != "" {
-		name = quoteIdent(schema) + "." + name
-	}
 	var got int
-	if err := conn.QueryRow("SELECT count(*) FROM " + name).Scan(&got); err != nil {
+	if err := conn.QueryRow("SELECT count(*) FROM " + qualified).Scan(&got); err != nil {
 		t.Fatalf("%s: reading marker: %v", when, err)
 	}
 	if got != want {
