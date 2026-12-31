@@ -19,8 +19,11 @@ func integrationDSN(t *testing.T) string {
 	if dsn == "" {
 		t.Skip("ARTEX_TEST_DSN is not set")
 	}
-	if SameAsLive(dsn) {
-		t.Fatalf("refusing to run: ARTEX_TEST_DSN points at the application database")
+	// AUD-009: the integration entry point must apply the same validation as Main.
+	// A helper that skipped it could run destructive SQL against a database the guard
+	// was meant to refuse.
+	if err := CheckConfig(dsn); err != nil {
+		t.Fatalf("refusing to run: %v", err)
 	}
 	return dsn
 }
