@@ -1,12 +1,12 @@
 package db
 
 import (
-	"fmt"
-	"github.com/Autumn-27/artex/internal/testdb"
 	"database/sql"
+	"fmt"
 	"os"
 	"testing"
 
+	"github.com/Autumn-27/artex/internal/testdb"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
