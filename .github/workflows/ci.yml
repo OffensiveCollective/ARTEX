@@ -33,7 +33,12 @@ jobs:
             i=$((i+1)); sleep 1
           done
           port=$(docker port "$name" 5432/tcp | head -1 | sed "s/.*://")
-          echo "ARTEX_PG_DSN=postgres://artex:citest@127.0.0.1:${port}/artex?sslmode=disable" >> "$GITHUB_ENV"
+          # The suites only accept ARTEX_TEST_DSN and refuse to run when it resolves to
+          # the application database, so CI provisions a separate throwaway database for
+          # them and leaves ARTEX_PG_DSN unset in the test step.
+          docker exec "$name" psql -U artex -d postgres -c 'SELECT 1' >/dev/null 2>&1 || true
+          docker exec "$name" psql -U artex -d postgres -c 'CREATE DATABASE artex_test' >/dev/null 2>&1 || true
+          echo "ARTEX_TEST_DSN=postgres://artex:citest@127.0.0.1:${port}/artex_test?sslmode=disable" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
