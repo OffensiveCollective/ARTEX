@@ -51,3 +51,19 @@ func TestPackageDSN(t *testing.T) {
 		t.Fatalf("PackageDSN = %q, want %q", got, want)
 	}
 }
+
+// TestSchemaNameUsesRunToken is the containment property behind the new design: a run
+// never reuses a schema name, so it can create (not adopt) and drop only its own.
+func TestSchemaNameUsesRunToken(t *testing.T) {
+	a := SchemaName("db", "aaaa1111")
+	b := SchemaName("db", "bbbb2222")
+	if a == b {
+		t.Fatal("different runs must never share a schema name")
+	}
+	if !strings.HasSuffix(a, "_aaaa1111") {
+		t.Fatalf("the run token must be visible in the name: %q", a)
+	}
+	if len(a) > maxIdentifierBytes {
+		t.Fatalf("schema name too long: %d bytes", len(a))
+	}
+}
