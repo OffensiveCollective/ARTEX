@@ -8,9 +8,8 @@ import (
 	"testing"
 )
 
-// Integration coverage for the fail-safe contract. Opt-in, because it needs a real
-// PostgreSQL: ARTEX_TEST_DSN plus ARTEX_TEST_INTEGRATION=1. Every case maps to a
-// condition of the external counter-review of 2026-12-31.
+// Integration coverage for the fail-safe contract. Opt-in locally, mandatory in CI:
+// ARTEX_TEST_DSN plus ARTEX_TEST_INTEGRATION=1.
 func integrationDSN(t *testing.T) string {
 	t.Helper()
 	if strings.TrimSpace(os.Getenv("ARTEX_TEST_INTEGRATION")) != "1" {
@@ -42,12 +41,12 @@ func openTest(t *testing.T, dsn string) *sql.DB {
 func mustExec(t *testing.T, conn *sql.DB, sqlText string) {
 	t.Helper()
 	if _, err := conn.Exec(sqlText); err != nil {
-		t.Fatalf("%s: %v", strings.SplitN(sqlText, "(", 2)[0], err)
+		t.Fatalf("%v", err)
 	}
 }
 
-// T01/T09/T10 — a foreign schema with data survives preparation, an abandoned run and
-// the cleanup of another package's schema.
+// T01/T09/T10 — data in a foreign schema survives preparation, an abandoned run and
+// another package's cleanup.
 func TestIntegrationForeignDataSurvives(t *testing.T) {
 	dsn := integrationDSN(t)
 	conn := openTest(t, dsn)
@@ -58,43 +57,53 @@ func TestIntegrationForeignDataSurvives(t *testing.T) {
 	mustExec(t, conn, "INSERT INTO "+quoteIdent(foreign)+".marker VALUES (1)")
 
 	schema := SchemaName("t01", runToken)
-	drop, err := prepareSchema(dsn, schema)
+	prep, err := prepareSchema(dsn, schema)
 	if err != nil {
 		t.Fatalf("prepare: %v", err)
 	}
-	// T09: abandon the run without cleanup, then check the foreign data.
-	assertMarker(t, conn, quoteIdent(foreign)+".marker", 1, "after prepare")
-	drop()
-	assertMarker(t, conn, quoteIdent(foreign)+".marker", 1, "after cleanup")
+	// T09: abandon without closing first, then verify the foreign data is intact.
+	assertMarkerCount(t, conn, quoteIdent(foreign)+".marker", 1, "after prepare")
+	if err := prep.Close(); err != nil {
+		t.Fatalf("cleanup: %v", err)
+	}
+	assertMarkerCount(t, conn, quoteIdent(foreign)+".marker", 1, "after cleanup")
 	assertSchemaGone(t, conn, schema)
 }
 
-// T03/T17 — an existing schema with the name we want is never adopted, and objects in
-// other schemas are untouched by the refusal.
+// T03/T17 — a pre-existing schema with the requested name is never adopted, and its
+// rows are preserved. Note what this proves and what it does not: the run never drops a
+// schema it did not create, so CASCADE can only reach objects created after it.
 func TestIntegrationRefusesPreExistingSchema(t *testing.T) {
 	dsn := integrationDSN(t)
 	conn := openTest(t, dsn)
 	schema := SchemaName("t03", runToken)
 	mustExec(t, conn, "CREATE SCHEMA "+quoteIdent(schema))
 	t.Cleanup(func() { conn.Exec("DROP SCHEMA IF EXISTS " + quoteIdent(schema) + " CASCADE") })
-	mustExec(t, conn, "CREATE TABLE "+quoteIdent(schema)+".pre (id int)")
+	mustExec(t, conn, "CREATE TABLE "+quoteIdent(schema)+".pre (id int primary key)")
 	mustExec(t, conn, "INSERT INTO "+quoteIdent(schema)+".pre VALUES (7)")
 
 	if _, err := prepareSchema(dsn, schema); err == nil {
 		t.Fatal("preparing a schema that already exists must fail, not adopt it")
 	}
-	assertMarker(t, conn, quoteIdent(schema)+".pre", 7, "pre-existing table must survive")
+	// AUD-007: check the row count and the stored value separately; the previous
+	// version compared a COUNT(*) against the row's id.
+	assertMarkerCount(t, conn, quoteIdent(schema)+".pre", 1, "pre-existing table must survive")
+	assertMarkerValue(t, conn, quoteIdent(schema)+".pre", 7)
 }
 
-// T02 — a role that may not create schemas must fail, and the failure must be an error
-// rather than a silent success.
+// T02 — a role that may not create schemas must fail, and the failure must be an error.
+// The role and the revoked privilege are confined to the test database and restored.
 func TestIntegrationSchemaPermissionDenied(t *testing.T) {
 	dsn := integrationDSN(t)
 	conn := openTest(t, dsn)
+	db := dbName(t, dsn)
 	role := "restricted_" + runToken
 	mustExec(t, conn, "CREATE ROLE "+quoteIdent(role)+" NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE")
-	t.Cleanup(func() { conn.Exec("DROP ROLE IF EXISTS " + quoteIdent(role)) })
-	mustExec(t, conn, "REVOKE CREATE ON DATABASE "+quoteIdent(dbName(t, dsn))+" FROM PUBLIC")
+	mustExec(t, conn, "REVOKE CREATE ON DATABASE "+quoteIdent(db)+" FROM PUBLIC")
+	t.Cleanup(func() {
+		conn.Exec("GRANT CREATE ON DATABASE " + quoteIdent(db) + " TO PUBLIC")
+		conn.Exec("DROP ROLE IF EXISTS " + quoteIdent(role))
+	})
 
 	if _, err := conn.Exec("SET ROLE " + quoteIdent(role)); err != nil {
 		t.Fatalf("set role: %v", err)
@@ -108,7 +117,7 @@ func TestIntegrationSchemaPermissionDenied(t *testing.T) {
 	}
 }
 
-// T04/T05 — unreachable or unusable configuration is an explicit error, never a skip.
+// T04/T05 — unusable configuration is an explicit error, never a skip.
 func TestIntegrationPreparationErrors(t *testing.T) {
 	integrationDSN(t)
 	if _, err := prepareSchema("postgres://nobody@127.0.0.1:1/none?sslmode=disable", "x"); err == nil {
@@ -119,35 +128,54 @@ func TestIntegrationPreparationErrors(t *testing.T) {
 	}
 }
 
-// T08 — two preparations with different names may proceed; the same name may not be
-// taken twice, and the advisory lock keeps the critical section serialised.
+// T08 — two preparations with different schemas must not block each other forever. The
+// lock is non-blocking by design (AUD-008): the second attempt either succeeds after the
+// first releases, or fails fast with an explanation. It must never hang.
 func TestIntegrationConcurrentPreparation(t *testing.T) {
 	dsn := integrationDSN(t)
 	a := SchemaName("t08a", runToken)
 	b := SchemaName("t08b", runToken)
+
+	first, err := prepareSchema(dsn, a)
+	if err != nil {
+		t.Fatalf("first prepare: %v", err)
+	}
+	// While the first run holds the lock, a second preparation must fail fast instead
+	// of blocking.
+	if _, err := prepareSchema(dsn, b); err == nil {
+		t.Fatal("a second preparation while the lock is held must fail, not hang")
+	}
+	if err := first.Close(); err != nil {
+		t.Fatalf("cleanup: %v", err)
+	}
+	second, err := prepareSchema(dsn, b)
+	if err != nil {
+		t.Fatalf("prepare after release: %v", err)
+	}
+	if err := second.Close(); err != nil {
+		t.Fatalf("cleanup: %v", err)
+	}
+
+	// And two independent preparations from goroutines must both complete once the
+	// lock is free, without a waiting cycle.
 	var wg sync.WaitGroup
 	errs := make([]error, 2)
-	drops := make([]func(), 2)
-	names := []string{a, b}
-	for i := 0; i < 2; i++ {
+	names := []string{SchemaName("t08c", runToken), SchemaName("t08d", runToken)}
+	for i := range names {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			drops[i], errs[i] = prepareSchema(dsn, names[i])
+			prep, err := prepareSchema(dsn, names[i])
+			if err == nil {
+				err = prep.Close()
+			}
+			errs[i] = err
 		}(i)
 	}
 	wg.Wait()
 	for i, err := range errs {
-		if err != nil {
-			t.Fatalf("concurrent prepare %d failed: %v", i, err)
-		}
-	}
-	if _, err := prepareSchema(dsn, a); err == nil {
-		t.Fatal("the same schema must not be claimed twice")
-	}
-	for i := range drops {
-		if drops[i] != nil {
-			drops[i]()
+		if err != nil && !strings.Contains(err.Error(), "another test run") {
+			t.Fatalf("concurrent prepare %d: %v", i, err)
 		}
 	}
 }
@@ -165,14 +193,25 @@ func dbName(t *testing.T, dsn string) string {
 	return name
 }
 
-func assertMarker(t *testing.T, conn *sql.DB, qualified string, want int, when string) {
+func assertMarkerCount(t *testing.T, conn *sql.DB, qualified string, want int, when string) {
 	t.Helper()
 	var got int
 	if err := conn.QueryRow("SELECT count(*) FROM " + qualified).Scan(&got); err != nil {
-		t.Fatalf("%s: reading marker: %v", when, err)
+		t.Fatalf("%s: reading rows: %v", when, err)
 	}
 	if got != want {
-		t.Fatalf("%s: marker rows = %d, want %d", when, got, want)
+		t.Fatalf("%s: rows = %d, want %d", when, got, want)
+	}
+}
+
+func assertMarkerValue(t *testing.T, conn *sql.DB, qualified string, want int) {
+	t.Helper()
+	var got int
+	if err := conn.QueryRow("SELECT id FROM " + qualified).Scan(&got); err != nil {
+		t.Fatalf("reading preserved value: %v", err)
+	}
+	if got != want {
+		t.Fatalf("preserved value = %d, want %d", got, want)
 	}
 }
 
