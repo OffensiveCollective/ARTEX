@@ -164,6 +164,25 @@ func withSearchPath(dsn, schema string) (string, error) {
 	return u.String(), nil
 }
 
+// CheckConfig is the single defensive validation applied to any DSN that the suites
+// may use, whether it arrives through Main (the packages' TestMain) or through a direct
+// helper such as the integration tests' own connection. Applying it in one place is the
+// point: an entry point that skips it can run destructive SQL, which an audit
+// demonstrated by pointing an integration helper at a database without the _test suffix.
+//
+// The suffix is a configuration check, not proof: it cannot establish that a database is
+// disposable or exclusively ours. That is why the rule demands a database dedicated to
+// the lab and documented as throwaway; the check only catches the obvious mistake.
+func CheckConfig(dsn string) error {
+	if strings.TrimSpace(dsn) == "" {
+		return fmt.Errorf("testdb: empty DSN")
+	}
+	if SameAsLive(dsn) {
+		return fmt.Errorf("testdb: the test DSN resolves to the application database; refusing to run")
+	}
+	return requireDisposableDatabase(dsn)
+}
+
 // Main is the shared body of the packages' TestMain.
 func Main(pkg string, m *testing.M) int {
 	dsn := strings.TrimSpace(os.Getenv(EnvTestDSN))
@@ -174,11 +193,7 @@ func Main(pkg string, m *testing.M) int {
 		}
 		return m.Run()
 	}
-	if SameAsLive(dsn) {
-		fmt.Fprintln(os.Stderr, "testdb: ARTEX_TEST_DSN resolves to the application database; refusing to run")
-		return 1
-	}
-	if err := requireDisposableDatabase(dsn); err != nil {
+	if err := CheckConfig(dsn); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
