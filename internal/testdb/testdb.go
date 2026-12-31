@@ -1,168 +1,295 @@
-// Package testdb gives each test package its own PostgreSQL database.
+// Package testdb decides which database the DB-backed test suites may touch.
 //
-// Why: every package of the suite shared one database (`ARTEX_PG_DSN`). Packages
-// already serialise on an advisory lock, so they do not overlap — but state still
-// accumulates between packages and, worse, between runs of the same package.
-// `TestCompanyScopeAttribution` is the clearest example: it passes on an empty
-// database and fails on the second run ("pre-scope asset should be unattributed,
-// got 93"). The CI therefore reported failures that depended on what had run
-// before, not on the code under test.
+// Rules, all of them fail-closed:
 //
-// The fix is a database per package, reset at the start of each run:
-//
-//	db:     artex_test_db
-//	server: artex_test_server
-//	agent:  artex_test_agent
-//
-// When the server does not allow CREATE DATABASE (managed PostgreSQL, restricted
-// role), Isolate falls back to resetting the schema of the configured database, so
-// a run still starts from a clean slate instead of adding a failure.
+//   - Only ARTEX_TEST_DSN may point the suites at a database. When it is unset the
+//     suites run without one and the application DSN is redirected to a dead endpoint,
+//     so a test that resolves it anyway fails instead of reaching live data.
+//   - A test DSN resolving to the same host/port/database as the application aborts.
+//   - Nothing pre-existing is ever dropped: the schema name carries a per-process
+//     random token, it is created with CREATE SCHEMA (no DROP first), and if the name
+//     is taken the run aborts instead of adopting someone else's objects.
+//   - The name also carries a hash of the raw package name, so two packages that
+//     sanitise to the same fragment never share a schema (AUD-006).
+//   - Preparation takes a session-scoped advisory lock on a dedicated connection with
+//     pg_try_advisory_lock, and fails fast when it is held; blocking on it deadlocked
+//     the concurrency test (AUD-008).
+//   - Cleanup runs on the same dedicated connection (a pooled sql.DB could execute it
+//     on another connection, where the lock is not held), reports its errors, and runs
+//     exactly once.
+//   - Any preparation failure is fatal; it is never downgraded to a skip.
 package testdb
 
 import (
+	"context"
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
 	"fmt"
+	"hash/fnv"
 	"net/url"
 	"os"
 	"regexp"
 	"strings"
+	"testing"
 
 	"github.com/Autumn-27/artex/config"
+	"github.com/jackc/pgx/v5/pgconn"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
-// EnvDSN is the variable the application reads for its database connection.
-const EnvDSN = "ARTEX_PG_DSN"
+const (
+	EnvTestDSN = "ARTEX_TEST_DSN"
+	appDSNKeys = "ARTEX_PG_DSN"
+	deadDSN    = "postgres:///artex_test_disabled?host=/nonexistent-artex-testdb"
+	// advisoryLockKey serialises preparation and cleanup across suits and runs.
+	advisoryLockKey    = 7337741002
+	maxIdentifierBytes = 63
+)
 
-var unsafeName = regexp.MustCompile(`[^a-z0-9_]+`)
+var unsafeIdent = regexp.MustCompile(`[^a-z0-9_]+`)
 
-// SanitizeName turns a package path into a safe PostgreSQL identifier fragment:
-// lowercase, ASCII, underscores, no leading digit, max 40 chars.
+// liveDSN is the application DSN captured at init, before any redirection.
+var liveDSN = func() string {
+	if v, _, err := config.PostgresDSN(); err == nil {
+		return strings.TrimSpace(v)
+	}
+	return ""
+}()
+
+// runToken identifies this process, so a schema name is never reused across runs.
+var runToken = newRunToken()
+
+func newRunToken() string {
+	b := make([]byte, 4)
+	if _, err := rand.Read(b); err != nil {
+		panic("testdb: cannot generate a run token: " + err.Error())
+	}
+	return hex.EncodeToString(b)
+}
+
 func SanitizeName(pkg string) string {
 	s := strings.ToLower(strings.TrimSpace(pkg))
 	s = strings.ReplaceAll(s, "/", "_")
 	s = strings.ReplaceAll(s, "-", "_")
-	s = unsafeName.ReplaceAllString(s, "_")
+	s = unsafeIdent.ReplaceAllString(s, "_")
 	s = strings.Trim(s, "_")
 	if s == "" {
 		s = "pkg"
 	}
 	if s[0] >= '0' && s[0] <= '9' {
-		s = "p" + s
-	}
-	if len(s) > 40 {
-		s = s[:40]
+		s = "p_" + s
 	}
 	return s
 }
 
-// DatabaseName is the database a package should use, derived from the base name
-// so two configurations that point at different servers stay separate.
-func DatabaseName(baseDB, pkg string) string {
-	baseDB = strings.TrimSpace(baseDB)
-	suffix := SanitizeName(pkg)
-	if baseDB == "" {
-		return "artex_test_" + suffix
-	}
-	return SanitizeName(baseDB) + "_test_" + suffix
+func shortHash(s string) string {
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(s))
+	return fmt.Sprintf("%08x", h.Sum32())
 }
 
-// PackageDSN rewrites a DSN so it points at the package's own database.
-func PackageDSN(dsn, pkg string) (string, error) {
-	u, err := url.Parse(dsn)
-	if err != nil {
-		return "", fmt.Errorf("testdb: cannot parse DSN: %w", err)
+// SchemaName is `t_<sanitised>_<hash of the raw name>_<run token>`, capped to
+// PostgreSQL's identifier limit. The hash is what keeps two packages that normalise to
+// the same fragment apart; the token keeps runs apart.
+func SchemaName(pkg, token string) string {
+	base := "t_" + SanitizeName(pkg)
+	suffix := "_" + shortHash(pkg) + "_" + token
+	limit := maxIdentifierBytes - len(suffix)
+	if len(base) > limit {
+		base = base[:limit]
 	}
-	baseDB := strings.TrimPrefix(u.Path, "/")
-	u.Path = "/" + DatabaseName(baseDB, pkg)
-	return u.String(), nil
+	return base + suffix
 }
 
-// adminDSN points at the maintenance database on the same server, which is what
-// CREATE DATABASE has to run from.
-func adminDSN(dsn string) (string, error) {
-	u, err := url.Parse(dsn)
-	if err != nil {
-		return "", err
-	}
-	u.Path = "/postgres"
-	return u.String(), nil
-}
+// disposableSuffix is the marker a test database must carry. The schema cleanup uses
+// DROP SCHEMA ... CASCADE, and CASCADE removes objects in *other* schemas that depend
+// on ours (an audit reproduced this: a view created elsewhere over a table of the test
+// schema was removed). That is inherent to PostgreSQL and cannot be prevented from SQL,
+// so the containment boundary is the database itself: the suites only run against a
+// database whose name says it is disposable, and that database must be dedicated to the
+// lab, with no other users.
+const disposableSuffix = "_test"
 
-// Isolate prepares a clean database for the calling package and publishes it
-// through ARTEX_PG_DSN so every existing test helper picks it up unchanged.
-// It returns the DSN it configured. Failures are reported, never fatal: a package
-// without a database keeps its previous behaviour (tests that need PG skip).
-func Isolate(pkg string) (string, error) {
-	base, _, err := config.PostgresDSN()
-	if err != nil || strings.TrimSpace(base) == "" {
-		return "", err
-	}
-	isolated, err := PackageDSN(base, pkg)
-	if err != nil {
-		return "", err
-	}
-	if err := os.Setenv(EnvDSN, isolated); err != nil {
-		return "", err
-	}
-	target, _ := url.Parse(isolated)
-	targetDB := strings.TrimPrefix(target.Path, "/")
-	if err := ensureDatabase(base, targetDB); err != nil {
-		// No CREATE DATABASE permission: fall back to the configured database and
-		// still reset its schema, so the run starts clean.
-		_ = os.Setenv(EnvDSN, base)
-		_ = resetSchema(base)
-		return base, nil
-	}
-	if err := resetSchema(isolated); err != nil {
-		return isolated, err
-	}
-	return isolated, nil
-}
-
-// ensureDatabase creates the target database when it does not exist yet.
-func ensureDatabase(baseDSN, dbName string) error {
-	admin, err := adminDSN(baseDSN)
-	if err != nil {
-		return err
-	}
-	conn, err := sql.Open("pgx", admin)
-	if err != nil {
-		return err
-	}
-	defer conn.Close()
-	var exists bool
-	if err := conn.QueryRow(`SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname=$1)`, dbName).Scan(&exists); err != nil {
-		return err
-	}
-	if exists {
+// requireDisposableDatabase refuses anything that does not look like a throwaway test
+// database. ARTEX_TEST_ALLOW_ANY_DB=1 is the explicit escape hatch for a private lab.
+func requireDisposableDatabase(dsn string) error {
+	if strings.TrimSpace(os.Getenv("ARTEX_TEST_ALLOW_ANY_DB")) == "1" {
 		return nil
 	}
-	_, err = conn.Exec(`CREATE DATABASE ` + quoteIdent(dbName))
-	return err
-}
-
-// resetSchema drops every object the tests may have left behind. The application
-// re-applies db/schema.sql on open, so the next connection finds a fresh database
-// with the current schema.
-func resetSchema(dsn string) error {
-	conn, err := sql.Open("pgx", dsn)
+	cfg, err := pgconn.ParseConfig(dsn)
 	if err != nil {
-		return err
+		return fmt.Errorf("testdb: cannot parse test DSN: %w", err)
 	}
-	defer conn.Close()
-	if err := conn.Ping(); err != nil {
-		return err
+	if !strings.HasSuffix(strings.ToLower(cfg.Database), disposableSuffix) {
+		return fmt.Errorf("testdb: database %q does not end in %q; refusing to run. Point ARTEX_TEST_DSN at a disposable database (for example artex_test) or set ARTEX_TEST_ALLOW_ANY_DB=1 in a private lab", cfg.Database, disposableSuffix)
 	}
-	if _, err := conn.Exec(`DROP SCHEMA IF EXISTS public CASCADE`); err != nil {
-		return err
-	}
-	_, err = conn.Exec(`CREATE SCHEMA public`)
-	return err
+	return nil
 }
 
-// quoteIdent escapes an identifier used in CREATE DATABASE, which cannot take a
-// bind parameter.
+// SameAsLive reports whether dsn resolves to the same host, port and database the
+// application uses.
+func SameAsLive(dsn string) bool {
+	if strings.TrimSpace(liveDSN) == "" {
+		return false
+	}
+	test, err := pgconn.ParseConfig(dsn)
+	if err != nil {
+		return false
+	}
+	live, err := pgconn.ParseConfig(liveDSN)
+	if err != nil {
+		return false
+	}
+	return strings.EqualFold(test.Host, live.Host) &&
+		test.Port == live.Port &&
+		strings.EqualFold(test.Database, live.Database)
+}
+
+func withSearchPath(dsn, schema string) (string, error) {
+	u, err := url.Parse(dsn)
+	if err != nil {
+		return "", fmt.Errorf("testdb: cannot parse test DSN: %w", err)
+	}
+	q := u.Query()
+	opts := strings.TrimSpace(q.Get("options"))
+	add := "-csearch_path=" + schema
+	if opts == "" {
+		opts = add
+	} else {
+		opts = opts + " " + add
+	}
+	q.Set("options", opts)
+	u.RawQuery = q.Encode()
+	return u.String(), nil
+}
+
+// CheckConfig is the single defensive validation applied to any DSN that the suites
+// may use, whether it arrives through Main (the packages' TestMain) or through a direct
+// helper such as the integration tests' own connection. Applying it in one place is the
+// point: an entry point that skips it can run destructive SQL, which an audit
+// demonstrated by pointing an integration helper at a database without the _test suffix.
+//
+// The suffix is a configuration check, not proof: it cannot establish that a database is
+// disposable or exclusively ours. That is why the rule demands a database dedicated to
+// the lab and documented as throwaway; the check only catches the obvious mistake.
+func CheckConfig(dsn string) error {
+	if strings.TrimSpace(dsn) == "" {
+		return fmt.Errorf("testdb: empty DSN")
+	}
+	if SameAsLive(dsn) {
+		return fmt.Errorf("testdb: the test DSN resolves to the application database; refusing to run")
+	}
+	return requireDisposableDatabase(dsn)
+}
+
+// Main is the shared body of the packages' TestMain.
+func Main(pkg string, m *testing.M) int {
+	dsn := strings.TrimSpace(os.Getenv(EnvTestDSN))
+	if dsn == "" {
+		if err := os.Setenv(appDSNKeys, deadDSN); err != nil {
+			fmt.Fprintf(os.Stderr, "testdb: cannot disable the application DSN: %v\n", err)
+			return 1
+		}
+		return m.Run()
+	}
+	if err := CheckConfig(dsn); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	schema := SchemaName(pkg, runToken)
+	prep, err := prepareSchema(dsn, schema)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: cannot prepare schema %q: %v\n", schema, err)
+		return 1
+	}
+	redirected, err := withSearchPath(dsn, schema)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: %v\n", err)
+		prep.Close()
+		return 1
+	}
+	for _, key := range strings.Split(appDSNKeys, ",") {
+		if err := os.Setenv(strings.TrimSpace(key), redirected); err != nil {
+			fmt.Fprintf(os.Stderr, "testdb: cannot redirect %s: %v\n", key, err)
+			prep.Close()
+			return 1
+		}
+	}
+	if err := os.Setenv(EnvTestDSN, redirected); err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: cannot publish the package DSN: %v\n", err)
+		prep.Close()
+		return 1
+	}
+	code := m.Run()
+	// Cleanup runs once, here, on the connection that owns the lock. Its failure is
+	// reported and turns the run red: a suite that leaves its schema behind is a bug,
+	// not a warning.
+	if err := prep.Close(); err != nil {
+		fmt.Fprintf(os.Stderr, "testdb: cleanup failed: %v\n", err)
+		if code == 0 {
+			code = 1
+		}
+	}
+	return code
+}
+
+// Preparation is the cleanup handle for a prepared schema.
+type Preparation struct {
+	conn   *sql.Conn
+	schema string
+	once   bool
+}
+
+// Close drops the schema created by this run and releases the lock. It is safe to call
+// on a nil Preparation and only acts once.
+func (p *Preparation) Close() error {
+	if p == nil || p.once {
+		return nil
+	}
+	p.once = true
+	var firstErr error
+	if _, err := p.conn.ExecContext(context.Background(), `DROP SCHEMA IF EXISTS `+quoteIdent(p.schema)+` CASCADE`); err != nil {
+		firstErr = fmt.Errorf("drop schema %s: %w", p.schema, err)
+	}
+	if _, err := p.conn.ExecContext(context.Background(), `SELECT pg_advisory_unlock($1)`, advisoryLockKey); err != nil && firstErr == nil {
+		firstErr = fmt.Errorf("release advisory lock: %w", err)
+	}
+	if err := p.conn.Close(); err != nil && firstErr == nil {
+		firstErr = fmt.Errorf("close connection: %w", err)
+	}
+	return firstErr
+}
+
+// prepareSchema creates a schema that provably did not exist, on a dedicated
+// connection, holding a non-blocking advisory lock for the lifetime of the run.
+func prepareSchema(dsn, schema string) (*Preparation, error) {
+	db, err := sql.Open("pgx", dsn)
+	if err != nil {
+		return nil, err
+	}
+	conn, err := db.Conn(context.Background())
+	db.Close()
+	if err != nil {
+		return nil, err
+	}
+	var locked bool
+	if err := conn.QueryRowContext(context.Background(), `SELECT pg_try_advisory_lock($1)`, advisoryLockKey).Scan(&locked); err != nil {
+		conn.Close()
+		return nil, fmt.Errorf("advisory lock: %w", err)
+	}
+	if !locked {
+		conn.Close()
+		return nil, fmt.Errorf("another test run is preparing this database (advisory lock %d is held)", advisoryLockKey)
+	}
+	if _, err := conn.ExecContext(context.Background(), `CREATE SCHEMA `+quoteIdent(schema)); err != nil {
+		_, _ = conn.ExecContext(context.Background(), `SELECT pg_advisory_unlock($1)`, advisoryLockKey)
+		conn.Close()
+		return nil, fmt.Errorf("schema %s already exists or cannot be created: %w", schema, err)
+	}
+	return &Preparation{conn: conn, schema: schema}, nil
+}
+
 func quoteIdent(s string) string {
 	return `"` + strings.ReplaceAll(s, `"`, `""`) + `"`
 }
