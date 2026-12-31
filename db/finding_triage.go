@@ -54,6 +54,17 @@ func (d *DB) SetFindingTriage(ctx context.Context, findingID int64, status, acto
 		return out, err
 	}
 	out = FindingTriageResult{FindingID: findingID, FromStatus: current, ToStatus: status, TaskID: taskID}
+	// Spec 005: "confirmed" means the defect is demonstrated, and demonstration is
+	// captured traffic — not the confidence of the model that wrote the report.
+	if status == FindingConfirmed {
+		hasProof, err := d.HasProofTraffic(ctx, findingID)
+		if err != nil {
+			return out, err
+		}
+		if err := ConfirmRequiresTraffic(hasProof); err != nil {
+			return out, err
+		}
+	}
 	if current == status {
 		return out, nil
 	}
