@@ -100,3 +100,19 @@ func TestWithSearchPath(t *testing.T) {
 		t.Fatalf("database must not change: %s", got)
 	}
 }
+
+// TestRequireDisposableDatabase is the containment boundary for ARTEX-AUD-009: schema
+// cleanup uses CASCADE, which can reach dependent objects in other schemas, so the
+// suites refuse to run outside a database that declares itself disposable.
+func TestRequireDisposableDatabase(t *testing.T) {
+	if err := requireDisposableDatabase("postgres://u:p@127.0.0.1:5432/artex_test?sslmode=disable"); err != nil {
+		t.Fatalf("a database ending in _test must be accepted: %v", err)
+	}
+	if err := requireDisposableDatabase("postgres://u:p@127.0.0.1:5432/artex?sslmode=disable"); err == nil {
+		t.Fatal("a database that does not declare itself disposable must be refused")
+	}
+	t.Setenv("ARTEX_TEST_ALLOW_ANY_DB", "1")
+	if err := requireDisposableDatabase("postgres://u:p@127.0.0.1:5432/artex?sslmode=disable"); err != nil {
+		t.Fatalf("the explicit lab escape hatch must work: %v", err)
+	}
+}
