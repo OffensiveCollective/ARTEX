@@ -28,8 +28,13 @@ func TestSchemaNameIsShortAndDistinct(t *testing.T) {
 	if len(a) > maxIdentifierBytes || len(b) > maxIdentifierBytes {
 		t.Fatalf("schema names must fit in %d bytes: %d, %d", maxIdentifierBytes, len(a), len(b))
 	}
+	// AUD-006: two packages whose names normalise to the same fragment must still get
+	// different schemas, which the hash of the raw name guarantees.
 	if SchemaName("a/b", "1234abcd") == SchemaName("a_b", "1234abcd") {
 		t.Fatal("names that normalise identically must stay distinct")
+	}
+	if SchemaName("db", "1234abcd") == SchemaName("Db", "1234abcd") {
+		t.Fatal("case differences must not collapse two packages into one schema")
 	}
 	if SchemaName("db", "1234abcd") != SchemaName("db", "1234abcd") {
 		t.Fatal("schema naming must be deterministic")
